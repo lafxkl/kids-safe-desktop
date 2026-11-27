@@ -569,6 +569,42 @@ QString FileModel::makeFolder(const QString &name)
     return QString();
 }
 
+QString FileModel::makeFile(const QString &name)
+{
+    QString trimmed = name.trimmed();
+    if (trimmed.isEmpty()) {
+        return QStringLiteral("名字不能是空的");
+    }
+    if (trimmed.contains(QLatin1Char('/'))) {
+        return QStringLiteral("名字里不能有斜杠");
+    }
+    if (!guardReason().isEmpty()) {
+        return guardReason();
+    }
+
+    // 没写后缀就补 .txt（原因见头文件）：裸名字的文件是 other 类型，点了
+    // 只会「打不开」，那对一个刚学会建文件的孩子来说就是「电脑坏了」。
+    if (!trimmed.endsWith(QLatin1Char('.')) && QFileInfo(trimmed).suffix().isEmpty()) {
+        trimmed += QStringLiteral(".txt");
+    }
+
+    const QString full = m_path + QLatin1Char('/') + trimmed;
+    if (QFileInfo::exists(full)) {
+        return QStringLiteral("这里已经有一个叫「%1」的了").arg(trimmed);
+    }
+
+    // NewOnly：撞名时不覆盖（上面查过一次，但两份检查之间目录可能变了）
+    QFile file(full);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {
+        return QStringLiteral("新建失败，可能是磁盘满了");
+    }
+    file.close();   // 空文件：内容以后用终端 / 小小程序员写，这里先「建出来」
+
+    Q_EMIT notice(QStringLiteral("新建了「%1」").arg(trimmed));
+    reload();
+    return QString();
+}
+
 QString FileModel::makeFolderAt(const QString &dir, const QString &name)
 {
     const QString trimmed = name.trimmed();

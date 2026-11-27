@@ -27,12 +27,27 @@ Item {
     property int hoverRow: -1
 
     // ---- 新建 / 改名 共用的小弹窗 ----
-    property string dialogMode: ""          // "" | "mkdir" | "rename"
+    property string dialogMode: ""          // "" | "mkdir" | "mkfile" | "rename"
     property int dialogRow: -1
     property string dialogTitle: ""
 
     // ---- 删除确认 ----
     property int confirmRow: -1
+
+    // ---- 右键菜单 ----
+    // 只记**路径**不记行号：菜单弹出到用户点确认之间，目录可能被 watcher
+    // 重读过，行号会指向别的文件（和桌面右键同一个理由）。-1 = 点在空白处。
+    property int menuRow: -1
+    property string menuPath: ""
+    property string menuName: ""
+
+    /// 工具条「+」弹出的小菜单：文件夹还是文件
+    readonly property var newItems: [
+        { "action": "mkdir", "label": "新建文件夹", "glyph": "folder",
+          "enabled": Files.writable },
+        { "action": "mkfile", "label": "新建文件", "glyph": "doc",
+          "enabled": Files.writable }
+    ]
 
     // ---- 预览 ----
     property bool previewing: false
@@ -148,6 +163,121 @@ Item {
         case "root":      return "disk";
         default:          return "folder";
         }
+    }
+
+    /*
+     * 右键菜单的内容。
+     *
+     * 两张：落在某一行上 → 那一行的菜单（打开 / 改名 / 删除）；落在空白处
+     * → 新建 / 刷新 / 显示隐藏文件。用的是桌面那份组件
+     * （DesktopContextMenu.qml），只换一套条目。
+     *
+     * 「新建文件夹 / 新建文件」两张菜单里都给：孩子右键一个文件夹想往里放
+     * 东西时，不该先退回工具条去找 + 号。
+     */
+    function contextItems() {
+        const canWrite = Files.writable;
+
+        if (root.menuRow >= 0) {
+            const item = Files.at(root.menuRow);
+            const isDir = item && item.isDir === true;
+            const modifiable = Files.canModify(root.menuRow);
+            return [
+                { "action": "open", "label": "打开", "glyph": isDir ? "folder" : "doc" },
+                { "separator": true },
+                { "action": "rename", "label": "重命名", "glyph": "pencil",
+                  "enabled": modifiable },
+                { "action": "delete", "label": "删除", "glyph": "trash",
+                  "enabled": modifiable },
+                { "separator": true },
+                { "action": "mkdir", "label": "新建文件夹", "glyph": "folder",
+                  "enabled": canWrite },
+                { "action": "mkfile", "label": "新建文件", "glyph": "doc",
+                  "enabled": canWrite },
+                { "separator": true },
+                { "action": "refresh", "label": "刷新", "glyph": "refresh" }
+            ];
+        }
+
+        return [
+            { "action": "mkdir", "label": "新建文件夹", "glyph": "folder",
+              "enabled": canWrite },
+            { "action": "mkfile", "label": "新建文件", "glyph": "doc",
+              "enabled": canWrite },
+            { "separator": true },
+            { "action": "toggleHidden", "label": "显示隐藏文件", "glyph": "eye",
+              "checked": Files.showHidden },
+            { "action": "refresh", "label": "刷新", "glyph": "refresh" }
+        ];
+    }
+
+    /// 弹出右键菜单。row < 0 = 空白处；x / y 是相对本页的坐标。
+    function showContextMenu(row, x, y) {
+        root.menuRow = row;
+        if (row >= 0) {
+            root.menuPath = root.rowPath(row);
+            root.menuName = root.rowName(row);
+        } else {
+            root.menuPath = "";
+            root.menuName = "";
+        }
+        contextMenu.popup(x, y);
+    }
+
+    function handleMenuAction(action) {
+        const path = root.menuPath;
+        const name = root.menuName;
+
+        // 右键到点确认之间目录可能被 watcher 重读过：动手前重新换行号。
+        // 空白处（path 为空）只有新建/刷新那几项，不需要行号。
+        const row = path.length > 0 ? Files.rowOf(path) : -1;
+
+        // 作用于「某一个东西」的项，找不到就不动手 —— 按行号硬来会变成
+        // 「删掉了排在它后面的那个」。
+        if (action === "open" || action === "rename" || action === "delete") {
+            if (row < 0) {
+                root.say("这个已经不在了", true);
+                return;
+            }
+        }
+
+        if (action === "open") {
+            root.openRow(row);
+        } else if (action === "rename") {
+            root.dialogMode = "rename";
+            root.dialogRow = row;
+            root.dialogTitle = "给「" + name + "」改个名字";
+            dialogField.text = name;
+            dialog.open();
+        } else if (action === "delete") {
+            root.confirmRow = row;
+        } else if (action === "mkdir" || action === "mkfile") {
+            root.beginCreate(action);
+        } else if (action === "toggleHidden") {
+            Files.showHidden = !Files.showHidden;
+        } else if (action === "refresh") {
+            Files.refresh();
+            root.say("刷新好了", false);
+        }
+    }
+
+    /*
+     * 打开「新建」对话框。mode = "mkdir" | "mkfile"。
+     *
+     * 名字先填一个默认值并全选：直接回车就是一个「新建文件夹」，想改名
+     * 直接打字就替换掉（和桌面那份一致）。真正的创建在对话框的确定按钮
+     * 里，取消什么都不建 —— 不给目录里留一个待改名的空壳。
+     */
+    function beginCreate(mode) {
+        if (!Files.writable) {
+            root.say(Files.guardReason(), true);
+            return;
+        }
+        root.dialogMode = mode;
+        root.dialogRow = -1;
+        root.dialogTitle = mode === "mkdir" ? "新的文件夹叫什么？" : "新的文件叫什么？";
+        dialogField.text = mode === "mkdir" ? "新建文件夹" : "新文件.txt";
+        dialog.open();
     }
 
     Component.onCompleted: Files.refresh()
@@ -304,12 +434,20 @@ Item {
                     }
                 }
 
-                // 新建文件夹
+                /*
+                 * 新建：点开一个小菜单选「文件夹」还是「文件」。
+                 *
+                 * 不做成两个图标按钮：一个「+」加一个「文档+」在孩子眼里
+                 * 没什么区别，点错率比多点一步高。也不做成「+ 直接建文件夹」
+                 * ——「新建文件」就成了藏起来的入口，找不到等于没有。
+                 */
                 Rectangle {
+                    id: newButton
+
                     Layout.preferredWidth: 38
                     Layout.preferredHeight: 38
                     radius: 11
-                    color: newArea.active ? "#EEF2F7" : "transparent"
+                    color: (newMenu.open || newArea.active) ? "#EEF2F7" : "transparent"
                     opacity: Files.writable ? 1 : 0.35
 
                     GlyphIcon {
@@ -328,11 +466,9 @@ Item {
                                 root.say(Files.guardReason(), true);
                                 return;
                             }
-                            root.dialogMode = "mkdir";
-                            root.dialogRow = -1;
-                            root.dialogTitle = "新建文件夹";
-                            dialogField.text = "";
-                            dialog.open();
+                            // 弹在按钮下方；贴边翻转由菜单自己处理
+                            const p = newButton.mapToItem(root, 0, newButton.height + 6);
+                            newMenu.popup(p.x, p.y);
                         }
                     }
                 }
@@ -657,6 +793,27 @@ Item {
                         TapHandler {
                             onTapped: root.openRow(fileRow.index)
                         }
+
+                        /*
+                         * 这一行的右键。
+                         *
+                         * 用 TapHandler 而不是再盖一个 MouseArea：它只接右键，
+                         * 不参与悬停，也就不会挡住行里那几个悬停按钮的
+                         * HoverHandler（整行盖一层 MouseArea 会挡）。
+                         *
+                         * 落点取行内固定的一点、而不是鼠标精确位置：和桌面
+                         * 右键图标一样，看起来像「这份菜单说的是这一行」。
+                         */
+                        TapHandler {
+                            acceptedButtons: Qt.RightButton
+
+                            onTapped: {
+                                const p = fileRow.mapToItem(root,
+                                                            fileRow.width * 0.42,
+                                                            fileRow.height * 0.8);
+                                root.showContextMenu(fileRow.index, p.x, p.y);
+                            }
+                        }
                     }
                 }
 
@@ -681,6 +838,34 @@ Item {
                               : "这个文件夹是空的"
                         font.pixelSize: 13
                         color: "#A8B4C1"
+                    }
+                }
+
+                /*
+                 * 空白处的右键层（列表下面那一块空地板）。
+                 *
+                 * 只盖「没有行」的那部分：高度 = 列表高度 - 内容高度。行多到
+                 * 需要滚动时这个高度是 0，整块自动隐身，不会挡滚动条和行。
+                 *
+                 * 不给整张列表盖一层透明的 MouseArea：那会挡在行上面，
+                 * 行的 HoverHandler 和悬停按钮就收不到悬停事件了（表现是
+                 * 鼠标划过行不再高亮、改名/删除按钮永远不出现）。行内的右键
+                 * 由 delegate 自己的 TapHandler 处理，见下面的 fileRow。
+                 */
+                MouseArea {
+                    id: blankArea
+
+                    anchors.left: fileList.left
+                    anchors.right: fileList.right
+                    anchors.bottom: fileList.bottom
+                    height: Math.max(0, fileList.height - fileList.contentHeight)
+                    visible: height > 0
+                    acceptedButtons: Qt.RightButton
+
+                    onPressed: (mouse) => {
+                        // 坐标要相对本页：菜单是 anchors.fill 整页的
+                        const p = blankArea.mapToItem(root, mouse.x, mouse.y);
+                        root.showContextMenu(-1, p.x, p.y);
                     }
                 }
 
@@ -856,6 +1041,13 @@ Item {
         function open() {
             opacity = 1;
             dialogField.forceActiveFocus();
+            // 预填了默认名字（新建时）就整段选中：这时打字是「替换」，
+            // 不是接在「新建文件夹」后面又变成「新建文件夹我的日记」。
+            Qt.callLater(function () {
+                if (dialogField.text.length > 0) {
+                    dialogField.selectAll();
+                }
+            });
         }
 
         function close() {
@@ -961,6 +1153,8 @@ Item {
                             let err = "";
                             if (root.dialogMode === "mkdir") {
                                 err = Files.makeFolder(name);
+                            } else if (root.dialogMode === "mkfile") {
+                                err = Files.makeFile(name);
                             } else if (root.dialogMode === "rename") {
                                 err = Files.renameItem(root.dialogRow, name);
                             }
@@ -968,7 +1162,7 @@ Item {
                                 root.say(err, true);
                                 return;
                             }
-                            root.say(root.dialogMode === "mkdir" ? "建好了" : "改好了", false);
+                            root.say(root.dialogMode === "rename" ? "改好了" : "建好了", false);
                             dialog.close();
                         }
 
@@ -1091,5 +1285,44 @@ Item {
                 }
             }
         }
+    }
+
+    // ============================================================
+    // 右键菜单 / 新建菜单
+    //
+    // 和桌面同一个组件（DesktopContextMenu.qml）：分隔线、图标、勾选项、
+    // 贴边翻转、点外收起、Esc 收起都是白拿的。它是 anchors.fill 父项的，
+    // 所以 popup(x, y) 的坐标一律是「相对文件管理器这一页」。
+    //
+    // 不设 z：声明在最后，天然压在所有内容之上；两个菜单同时只能开一个
+    // （点开另一个时，先前那个的全屏 MouseArea 已经没了，菜单自己也知道收起）。
+    // ============================================================
+    DesktopContextMenu {
+        id: contextMenu
+
+        items: root.contextItems()
+
+        onTriggered: (action) => root.handleMenuAction(action)
+
+        // 在菜单外面又右键了一次：换个落点重开。这里没法借 delegate 的
+        // TapHandler（菜单的全屏 MouseArea 在它上面），所以自己用 indexAt
+        // 判落点；判错也只会多显示两项灰的，真正动手前还会再核一次路径。
+        onContextRequested: (x, y) => {
+            const p = fileList.mapFromItem(root, x, y);
+            const row = fileList.indexAt(p.x + fileList.contentX,
+                                         p.y + fileList.contentY);
+            root.showContextMenu(row, x, y);
+        }
+    }
+
+    DesktopContextMenu {
+        id: newMenu
+
+        items: root.newItems
+        onTriggered: (action) => root.handleMenuAction(action)
+
+        // 「+」这张只有两项、也没有「落到某个东西上」的概念，再右键就收起：
+        // 换成列表那张菜单反而是错的动作（用户点的是工具条）。
+        onContextRequested: newMenu.dismiss()
     }
 }

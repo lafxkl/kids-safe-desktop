@@ -105,6 +105,18 @@ public:
     Q_INVOKABLE QString makeFolder(const QString &name);
 
     /**
+     * 在当前目录建一个**空的文本文件**。
+     *
+     * 没写后缀就补 `.txt`：孩子起的名字是「我的日记」而不是「diary.txt」，
+     * 裸名字建出来的文件 kindOf() 认成 other —— 单击只会得到「这里打不开，
+     * 要请家长帮忙」。补上 .txt 之后走的才是内置文本预览（而且系统那头
+     * 「隐藏已知后缀」的心智里，它看起来仍然叫「我的日记」）。
+     *
+     * 和 makeFolder 一样：系统目录拒绝、重名拒绝、成功发 notice 并 reload。
+     */
+    Q_INVOKABLE QString makeFile(const QString &name);
+
+    /**
      * 在**指定目录**建一个文件夹，不影响当前所在目录。
      *
      * 桌面右键的「新建文件夹」用它：桌面要往桌面目录里建东西，但文件管理器
