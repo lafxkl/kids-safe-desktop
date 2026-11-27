@@ -406,7 +406,11 @@ Item {
                                             anchors.right: checkText.left
                                             anchors.rightMargin: 6
                                             text: subRow.modelData.label || ""
-                                            font.pixelSize: 13.5
+                                            // font.pixelSize 是整型。写 13.5 会让整个
+                                            // 组件「Invalid property assignment: int
+                                            // expected」，引用它的桌面页跟着整页建不起来
+                                            // （现象是开机白屏、退回全部应用）。
+                                            font.pixelSize: 14
                                             color: subRow.usable ? "#4A3B32" : "#B5A697"
                                             elide: Text.ElideRight
                                         }

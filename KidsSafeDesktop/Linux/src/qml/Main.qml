@@ -267,7 +267,17 @@ ApplicationWindow {
         nav.push("DesktopPage.qml");
         Qt.callLater(function () {
             if (nav.currentItem === null) {
+                /*
+                 * 关键：先 clear 再放 HomePage。
+                 *
+                 * 建失败的 DesktopPage 仍然算「栈里的一层」—— push 失败了，
+                 * depth 从 0 变成 1，currentItem 却是 null。这时候直接再
+                 * push 一个 HomePage，depth 就成了 2；HomePage 的「回桌面」
+                 * 看到 depth 大于 1 去 popPage()，弹回来的正是那个空壳，
+                 * 于是界面又变成空白。日志里那句 `pop depth 2 -> 1` 就是它。
+                 */
                 console.warn("[nav] 桌面仍然没有建起来，先放回全部应用");
+                nav.clear();
                 nav.push("HomePage.qml");
                 flashTip("桌面还没准备好，请家长看一下日志");
             } else {
@@ -328,6 +338,13 @@ ApplicationWindow {
                                   "错误", navProbe.errorString || "（无）");
                     navProbe.setSource("");
 
+                    /*
+                     * 先 clear 再放 HomePage：建失败的初始页仍然占着一层
+                     * （depth 1，currentItem 为 null）。直接 push 会让 depth
+                     * 变成 2，HomePage 的「回桌面」看到 depth > 1 就 popPage()，
+                     * 弹回来的是那个空壳 —— 界面又空了，看着像「点了没反应」。
+                     */
+                    nav.clear();
                     nav.push("HomePage.qml");
                     if (nav.currentItem === null) {
                         console.warn("[nav] 兜底页也没建起来，检查一下 qrc 资源有没有漏，或者 QML 编译错误");
