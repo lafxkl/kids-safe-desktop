@@ -657,8 +657,14 @@ Item {
                         required property int index
                         required property string name
                         required property bool isDir
-                        required property string size
-                        required property string mtime
+                        // 名字必须和 FileModel::roleNames() 里的一字不差：
+                        // 那里是 sizeText / mtimeText（不是 size / mtime）。
+                        // 对不上时 delegate 创建直接失败，日志只有一行
+                        // 「Cannot create delegate」+「Required property … was
+                        // not initialized」，界面上表现为**整个列表一行都不显示**
+                        // —— 看起来像「新建的文件没建成」。
+                        required property string sizeText
+                        required property string mtimeText
                         required property string kind
 
                         width: fileList.width
@@ -702,7 +708,7 @@ Item {
                                 width: 110
                                 height: parent.height
                                 verticalAlignment: Text.AlignVCenter
-                                text: fileRow.size
+                                text: fileRow.sizeText
                                 font.pixelSize: 12
                                 color: "#93A1B0"
                             }
@@ -711,7 +717,7 @@ Item {
                                 width: 100
                                 height: parent.height
                                 verticalAlignment: Text.AlignVCenter
-                                text: fileRow.mtime
+                                text: fileRow.mtimeText
                                 font.pixelSize: 12
                                 color: "#93A1B0"
                             }

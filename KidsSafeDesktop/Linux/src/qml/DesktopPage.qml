@@ -1257,7 +1257,9 @@ Item {
 
         z: 890
         apps: desk.drawerApps
-        onActivated: desk.activateDrawerApp(entry)
+        // 形参必须显式声明：靠「信号参数自动注入」的写法在 Qt 6 里已废弃，
+        // 日志会刷一行 Injection of parameters into signal handlers is deprecated
+        onActivated: (entry) => desk.activateDrawerApp(entry)
     }
 
     /*
