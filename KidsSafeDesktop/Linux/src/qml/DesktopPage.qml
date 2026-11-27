@@ -464,7 +464,7 @@ Item {
         } else if (action === "allApps") {
             desk.openAllApps();
         } else if (action === "newFolder") {
-            desk.newDesktopFolder();
+            itemDialog.askCreate();
         } else if (action === "openDesktop") {
             desk.openFilesAt(desk.desktopDir);
         } else if (action === "terminalDesktop") {
@@ -488,24 +488,17 @@ Item {
     }
 
     /*
-     * 在桌面目录里建一个文件夹。
+     * 新建文件夹走的是 itemDialog.askCreate()：**先起名、再建目录**。
      *
-     * 用 DesktopFiles（专门盯着桌面目录的那份模型）而不是 Files：Files 是
-     * 文件管理器的当前目录模型，借它建文件夹会把文件管理器正在看的位置
-     * 一起拽到桌面来。
+     * 早先的版本是「先 mkpath 一个叫『新建文件夹』的，再右键改名」，等于把
+     * 命名这一步推给用户另做一次 —— 桌面上先多出一个同名图标，改完名还可能
+     * 留下一个没改的。现在起名对话框里一次说清，确认后才有目录落下，取消就
+     * 什么也不建（取消不该在桌面上留垃圾）。
      *
-     * 建完桌面图标会自动多一个 —— DesktopFiles 的 QFileSystemWatcher 盯着
-     * 桌面目录，mkpath 之后会自己 reload。
+     * 建目录用的是 DesktopFiles（专门盯着桌面目录的那份模型），不是 Files：
+     * Files 是文件管理器当前目录的模型，借它建文件夹会把文件管理器正在看的
+     * 位置一起拽到桌面来。建完 watcher 会自己 reload，图标立刻出现。
      */
-    function newDesktopFolder() {
-        if (!desk.desktopDir) {
-            return;
-        }
-        const err = DesktopFiles.makeFolderAt(desk.desktopDir, "新建文件夹");
-        if (desk.navWin) {
-            desk.navWin.flashTip(err.length > 0 ? err : "在桌面上新建了一个文件夹");
-        }
-    }
 
     /// 打开文件管理器并跳到 path（右键「在文件管理器中打开桌面」）。
     function openFilesAt(path) {
@@ -926,9 +919,11 @@ Item {
     }
 
     // ==================================================================
-    // 3.7 重命名 / 删除 的小对话框
+    // 3.7 新建 / 重命名 / 删除 的小对话框
     //
-    // 两个操作都落在磁盘上，所以要挡住整页、要一次明确的确认：
+    // 三个操作都落在磁盘上，所以要挡住整页、要一次明确的确认：
+    //   · 新建：先起名、再建目录。名字预填「新建文件夹」并全选，直接敲字就
+    //     能替换掉；点取消什么都没建（不给桌面留一个待改名的空壳）。
     //   · 重命名：输入框预填原名、全选，打开就能直接打新的（改名的常规操作）；
     //   · 删除：只给「取消 / 放回收站」，按钮上写清后果 —— 删除走的是
     //     FileModel::removeItem，也就是 ~/.local/share/Trash，不是真的抹掉，
@@ -944,16 +939,32 @@ Item {
         z: 1100
         visible: mode.length > 0
 
-        property string mode: ""      // "rename" | "delete"
+        property string mode: ""      // "create" | "rename" | "delete"
         property string path: ""
         property string draft: ""
+        // 名字不合规时的一句话提醒，显示在输入框下面；一改字就清掉
+        property string hint: ""
+
+        // 需要打字的那两种模式（新建 / 改名）共用同一个输入框
+        readonly property bool typing: mode === "create" || mode === "rename"
+
+        function askCreate() {
+            mode = "create";
+            path = desk.desktopDir;
+            draft = "新建文件夹";
+            hint = "";
+            // 等输入框真正可见再抢焦点：模式和文本都刚变，这一帧还没布局好，
+            // forceActiveFocus 会落空（重命名当初就踩过这个）。
+            Qt.callLater(function () {
+                nameBox.takeFocus(true);
+            });
+        }
 
         function askRename(targetPath, currentName) {
             mode = "rename";
             path = targetPath;
             draft = currentName;
-            // 等输入框真正可见再抢焦点：模式还是 rename 的那一帧，
-            // TextInputBox 可能还没布局好，forceActiveFocus 会落空。
+            hint = "";
             Qt.callLater(function () {
                 nameBox.takeFocus(true);
             });
@@ -963,15 +974,69 @@ Item {
             mode = "delete";
             path = targetPath;
             draft = currentName;
+            hint = "";
         }
 
         function close() {
             mode = "";
             path = "";
             draft = "";
+            hint = "";
+        }
+
+        /*
+         * 新建：名字先过一遍，过了才真的建目录。
+         *
+         * 和重名撞车**不**悄悄变成「名字 (2)」（makeFolderAt 内部是这么兜底
+         * 的，连点两下时有用，但在这里是「我明明起了名字，结果出来另一个」）。
+         * 对话框开着、输入框就在眼前，让用户自己换个名字比背着他改名好。
+         */
+        function commitCreate() {
+            const name = draft.trim();
+            if (name.length === 0) {
+                hint = "先给它起个名字吧";
+                nameBox.takeFocus(false);
+                return;
+            }
+            if (name.indexOf("/") >= 0) {
+                hint = "名字里不能有斜杠";
+                nameBox.takeFocus(false);
+                return;
+            }
+
+            const dir = desk.desktopDir;
+            if (dir.length === 0) {
+                close();
+                if (desk.navWin) {
+                    desk.navWin.flashTip("找不到桌面目录，先在文件管理器里看看");
+                }
+                return;
+            }
+
+            // 已经有一个同名的：就停在对话框里，别建出「名字 (2)」
+            const full = (dir.charAt(dir.length - 1) === "/" ? dir : dir + "/") + name;
+            if (DesktopFiles.rowOf(full) >= 0) {
+                hint = "桌面上已经有一个叫「" + name + "」的了，换个名字吧";
+                nameBox.takeFocus(false);
+                return;
+            }
+
+            const err = DesktopFiles.makeFolderAt(dir, name);
+            if (err.length > 0) {
+                hint = err;
+                return;
+            }
+            close();
+            if (desk.navWin) {
+                desk.navWin.flashTip("建好了「" + name + "」");
+            }
         }
 
         function confirm() {
+            if (mode === "create") {
+                commitCreate();
+                return;
+            }
             if (path.length === 0) {
                 close();
                 return;
@@ -1036,11 +1101,22 @@ Item {
 
                 Text {
                     Layout.fillWidth: true
-                    text: itemDialog.mode === "rename"
-                          ? "给它起个新名字" : "要删掉它吗？"
+                    text: itemDialog.mode === "create" ? "新文件夹叫什么？"
+                          : (itemDialog.mode === "rename" ? "给它起个新名字"
+                                                          : "要删掉它吗？")
                     font.pixelSize: 19
                     font.weight: Font.Bold
                     color: "#4A3B32"
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    visible: itemDialog.mode === "create"
+                    text: "名字起好了才会建出来，桌面上马上就能看到它。"
+                    font.pixelSize: 13
+                    lineHeight: 1.4
+                    color: "#8A7565"
+                    wrapMode: Text.WordWrap
                 }
 
                 Text {
@@ -1058,11 +1134,26 @@ Item {
 
                     Layout.fillWidth: true
                     Layout.topMargin: 2
-                    visible: itemDialog.mode === "rename"
-                    text: itemDialog.mode === "rename" ? itemDialog.draft : ""
+                    visible: itemDialog.typing
+                    text: itemDialog.typing ? itemDialog.draft : ""
                     placeholder: "文件夹名字"
                     fontSize: 15
-                    onEdited: (content) => itemDialog.draft = content
+                    onEdited: (content) => {
+                        itemDialog.draft = content;
+                        // 一改字就把上一次的抱怨收掉：提示留在那儿会像新的错误
+                        itemDialog.hint = "";
+                    }
+                }
+
+                // 名字不合规 / 撞名时的提醒。占一行位置会撑高卡片，所以只在
+                // 真有问题时出现（ColumnLayout 会自己重排）。
+                Text {
+                    Layout.fillWidth: true
+                    visible: itemDialog.hint.length > 0
+                    text: itemDialog.hint
+                    font.pixelSize: 12
+                    color: "#D8452F"
+                    wrapMode: Text.WordWrap
                 }
 
                 RowLayout {
@@ -1101,8 +1192,8 @@ Item {
                         }
                     }
 
-                    // 确认：删除用警示红，改名用品牌橙 —— 两件事严重程度不一样，
-                    // 长得一样会让人手快按错。
+                    // 确认：删除用警示红，新建 / 改名用品牌橙 —— 两件事严重
+                    // 程度不一样，长得一样会让人手快按错。
                     Rectangle {
                         Layout.preferredWidth: 108
                         Layout.preferredHeight: 40
@@ -1113,7 +1204,8 @@ Item {
 
                         Text {
                             anchors.centerIn: parent
-                            text: itemDialog.mode === "delete" ? "放回收站" : "改好了"
+                            text: itemDialog.mode === "delete" ? "放回收站"
+                                  : (itemDialog.mode === "create" ? "建好了" : "改好了")
                             font.pixelSize: 15
                             font.weight: Font.DemiBold
                             color: "white"
