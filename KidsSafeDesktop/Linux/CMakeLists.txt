@@ -381,6 +381,37 @@ qt_add_resources(kidssafe "qml"
         src/qml/SafetyQuiz.js
 )
 
+# ---- qrc 完整性自检 ----
+#
+# src/qml 下新增一个 .qml，却忘了写进上面 qt_add_resources 的 FILES 时，
+# 编译**完全不报错**，只有运行时才会说「Xxx is not a type」；而这个 Xxx
+# 一旦被某个页面引用，那个页面就整个建不起来 —— 桌面白屏、首页顶上来、
+# 「回桌面」点不动，全都是这么来的。踩过不止一次。
+#
+# 这里在 configure 阶段把目录和清单对一遍。清单是写在上面那段里的纯文本，
+# 所以直接搜 CMakeLists.txt 本身：漏了就告警，把问题从运行时挪到配置时。
+file(GLOB_RECURSE KIDSSAFE_QML_ON_DISK
+     RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/qml/*.qml"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/qml/*.js")
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt" KIDSSAFE_CMAKE_TEXT)
+set(KIDSSAFE_QML_MISSING "")
+foreach(_qml IN LISTS KIDSSAFE_QML_ON_DISK)
+    list(FIND KIDSSAFE_CMAKE_TEXT "${_qml}" _hit)
+    if(_hit EQUAL -1)
+        list(APPEND KIDSSAFE_QML_MISSING "${_qml}")
+    endif()
+endforeach()
+if(KIDSSAFE_QML_MISSING)
+    string(REPLACE ";" "\n    " _pretty "${KIDSSAFE_QML_MISSING}")
+    message(WARNING
+        "下面这些文件在 src/qml 里，但没写进 qt_add_resources 的 FILES：\n"
+        "    ${_pretty}\n"
+        "编译不会报错，运行时会报「xxx is not a type」，引用它的页面整页建不起来。")
+else()
+    message(STATUS "qrc 自检：src/qml 下的 QML/JS 全部在资源清单里")
+endif()
+
 include(GNUInstallDirs)
 
 install(TARGETS kidssafe RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
