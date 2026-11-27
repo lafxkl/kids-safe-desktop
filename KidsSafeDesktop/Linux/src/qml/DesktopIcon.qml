@@ -15,6 +15,14 @@ Item {
 
     property string label: ""
     property string glyph: "folder"
+    /*
+     * 系统图标（.desktop 的 Icon 字段），由 C++ 的 ThemeIconProvider 渲染。
+     *
+     * 外部应用没有我们的 glyph 名字，只有这一串主题图标名；给了就优先显示它，
+     * 拿不到（主题缺图标、字段为空）再退回 glyph 手绘。这样「全部应用」抽屉
+     * 里，自家应用和外部应用是同一套白底圆角底座，不会一半方一半圆。
+     */
+    property string iconName: ""
     property color accent: "#3B82F6"
     property bool hovered: false
 
@@ -51,8 +59,29 @@ Item {
             color: "#16000000"
         }
 
+        // 外部应用的真实图标。visible 绑的是 status，没加载出来时下面那个
+        // GlyphIcon 自动接管，不会出现「白方块 + 空白」。
+        Image {
+            id: appIcon
+
+            anchors.centerIn: parent
+            width: 38
+            height: 38
+            sourceSize.width: 76
+            sourceSize.height: 76
+            fillMode: Image.PreserveAspectFit
+            asynchronous: true
+            smooth: true
+            // 图标名可能含空格 / 中文，必须编码后再拼进 image:// URL
+            source: root.iconName.length > 0
+                    ? "image://theme/" + encodeURIComponent(root.iconName)
+                    : ""
+            visible: root.iconName.length > 0 && status === Image.Ready
+        }
+
         GlyphIcon {
             anchors.centerIn: parent
+            visible: !appIcon.visible
             name: root.glyph
             width: 34
             height: 34

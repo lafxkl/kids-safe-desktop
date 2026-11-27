@@ -4,6 +4,22 @@ import QtQuick.Layouts
 import QtQuick.Window
 import KidsSafe 1.0
 
+/*
+ * 「全部应用」的旧页面，现在**只作为启动兜底**存在。
+ *
+ * 日常路径已经不走这里了：桌面上的「全部应用」改成从底部升起的抽屉
+ * （AppDrawer.qml），图标和桌面同一套，不再整页切换。留着这一页是因为
+ * Main.qml 的启动自检会用到它 —— 万一桌面页装配失败（qrc 漏文件、QML 编译
+ * 错误），它顶上来至少让孩子还能点到应用，而不是对着一个空窗口。
+ *
+ * 也就是说：这里改样式只影响「桌面挂了」的那种情况，别指望它能出现在日常
+ * 使用中。真要调应用清单，去 DesktopPage.qml 的 drawerApps。
+ *
+ * 页面栈底是 DesktopPage，本页通常是 push 上来的那一层，右上角的
+ * 「回桌面」弹一下就回去了。但本页也可能是启动兜底时被推上来的**唯一**
+ * 一层 —— 那时栈底就是自己，pop 不动。所以统一走 goDesktop()：栈里还有
+ * 下层就弹回去，只剩自己就请 Main 重新加载桌面（见 Main.qml 的 retryDesktop）。
+ */
 Item {
     id: page
 
@@ -12,6 +28,18 @@ Item {
     // 上取一次窗口，页面里所有跳转都用这个属性；MouseArea、TapHandler、定时器
     // 里表现一致。（deepin / Qt 6.8 实测：MouseArea 里能用、TapHandler 里必 null）
     readonly property var navWin: Window.window
+
+    /// 「回桌面」。栈里有下层就弹回去，只剩自己（启动兜底）就重新加载桌面。
+    function goDesktop() {
+        if (!page.navWin) {
+            return;
+        }
+        if (page.navWin.stackDepth > 1) {
+            page.navWin.popPage();
+            return;
+        }
+        page.navWin.retryDesktop();
+    }
 
     function openApp(app) {
         if (!app) {
@@ -198,14 +226,19 @@ Item {
             }
         }
 
-        // ---- 天气 / 电脑桌面入口 ----
+        // ---- 天气 / 回桌面 ----
         // 全宽一条，和 Windows 首页「时钟下面的天气条」位置对应。
         // 没网、没缓存、家长关掉天气时自身 visible 为 false，RowLayout 会
-        // 跳过它，右边的「我的电脑」还在，不会留一条空白。
+        // 跳过它，右边的「回桌面」还在，不会留一条空白。
         //
-        // 「我的电脑」和天气并排放而不是自己占一行：首页纵向已经很满
-        // （问候 + 天气 + 五个横幅 + 应用网格），再加一条 84px 会把应用区
-        // 压到只剩两行。并排之后零额外高度，位置又比藏在图标墙里显眼。
+        // 右边这张卡以前叫「我的电脑」，点了往栈里推 DesktopPage。现在桌面
+        // 就是栈底，所以它改成「回桌面」—— 这一页是抽屉，拉开之后总得有个
+        // 地方能推回去。放在最显眼的一行，而不是角落里的小箭头：
+        // 孩子找不到「回去」就会一直往深处点。
+        //
+        // 点击走 goDesktop() 而不是直接 popPage()：这一页**还可能**是启动
+        // 兜底时被推上来的唯一一层，那时 popPage() 什么都不做（栈底弹不掉），
+        // 孩子就会卡在这一页上，看起来正是「回不到桌面」。
         RowLayout {
             Layout.fillWidth: true
             spacing: 16
@@ -240,7 +273,7 @@ Item {
 
                         GlyphIcon {
                             anchors.centerIn: parent
-                            name: "monitor"
+                            name: "home"
                             width: 28
                             height: 28
                             color: "white"
@@ -253,7 +286,7 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
-                            text: "我的电脑"
+                            text: "回桌面"
                             font.pixelSize: 18
                             font.weight: Font.Bold
                             color: "white"
@@ -287,7 +320,7 @@ Item {
                 }
 
                 TapHandler {
-                    onTapped: page.navWin.pushPage(Qt.resolvedUrl("DesktopPage.qml"))
+                    onTapped: page.goDesktop()
                 }
             }
         }
@@ -509,39 +542,16 @@ Item {
         toastTimer.restart();
     }
 
+    /*
+     * 计时的起停不在这里，在 DesktopPage（栈底、常驻）：
+     * 本页现在是「按需打开的应用列表」，不点开就不存在，交给它管会出现
+     * 「一直待在桌面却一点时间没扣」。这里只负责把启动失败的原因说出来。
+     */
     Connections {
         target: AppLauncher
-
-        function onRunningChanged() {
-            // 外部应用占用屏幕时暂停计时——时间应该算在那个应用上，
-            // 但总账是同一本，所以这里只是暂停桌面侧的计时段。
-            if (AppLauncher.running) {
-                ScreenTime.pause();
-            } else {
-                Kiosk.toFront();
-                ScreenTime.start();
-            }
-        }
 
         function onLaunchFailed(reason) {
             page.showToast(reason);
         }
     }
-
-    Connections {
-        target: ScreenTime
-
-        function onLimitReached() {
-            page.navWin.pushPage(Qt.resolvedUrl("LockoutPage.qml"));
-        }
-    }
-
-    // 引导还没走完时，这一页只是垫在引导盖层下面（见 Main.qml），
-    // 那时候不该开始扣时间。
-    Component.onCompleted: {
-        if (Settings.onboardingDone) {
-            ScreenTime.start();
-        }
-    }
-
 }

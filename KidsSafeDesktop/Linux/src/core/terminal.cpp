@@ -7,6 +7,7 @@
 #include <QStandardPaths>
 
 #include <cerrno>
+#include <utility>
 
 #ifdef Q_OS_LINUX
 #include <fcntl.h>
@@ -135,7 +136,7 @@ void Terminal::start()
     m_fg = kDefaultFg;
     m_bold = false;
     m_html.clear();
-    m_crPending = false;
+    m_col = 0;
     m_caretOn = true;
 
     struct winsize ws = {};
@@ -202,7 +203,37 @@ void Terminal::start()
     m_html = buildHtml();
     Q_EMIT outputChanged();
     Q_EMIT runningChanged();
+
+    /*
+     * 有排队的命令就敲进去。
+     *
+     * 稍等一下再写：shell 刚 fork 出来还没打印提示符，命令先到的话，
+     * 屏幕上会先出现命令、后出现 `kidsafe:~$`，顺序看着像卡了一下。
+     * 120ms 内部署完 PS1 绰绰有余，而且命令本身是被 bash 缓冲的，
+     * 万一早到了也不会丢。
+     */
+    if (!m_pendingCommand.isEmpty()) {
+        const QString line = m_pendingCommand;
+        m_pendingCommand.clear();
+        QTimer::singleShot(120, this, [this, line]() {
+            if (m_master >= 0) {
+                writeBytes(line.toUtf8() + '\n');
+            }
+        });
+    }
 #endif
+}
+
+void Terminal::runWhenReady(const QString &line)
+{
+    if (line.isEmpty()) {
+        return;
+    }
+    if (m_master >= 0) {
+        writeBytes(line.toUtf8() + '\n');
+        return;
+    }
+    m_pendingCommand = line;
 }
 
 void Terminal::stop()
@@ -419,14 +450,25 @@ void Terminal::handleAscii(char c)
          * 每一行文字在换行前都被自己抹掉，屏幕上只剩一串空行 —— 孩子敲完
          * 命令按回车，那一行立刻变成空白，看起来就是「打字不显示」。
          *
-         * 现在只记一个「下次写字要回到行首」的标记：
-         *   · `\r\n` ：\n 直接把这一行收走，标记在 newLine 里清掉；
-         *   · `\r` + 文字（readline 重绘一整行）：写字前才把旧内容丢掉。
+         * 现在只是把光标挪回行首。真要擦掉旧内容，得等后面跟着可见字符时
+         * 才会发生：appendText 从光标处写，光标右边的东西自然被截掉。
+         * 于是 `\r\n` 这种「什么都没写的回车」仍然保留整行。
          */
-        m_crPending = true;
+        m_col = 0;
         break;
     case '\b':
-        backspace();
+        /*
+         * 退格 = 光标左移一格，**不删字**。
+         *
+         * 真实的终端也是这个语义：字还在屏上，只是光标退回去了，后面那个
+         * 空格（readline 擦除时会写一个）再把它盖掉。以前这里直接砍掉行尾
+         * 一个字符，看起来「能用」，其实是拿「砍尾巴」冒充「移光标」——
+         * 一旦对方发的退格比我们以为的多（比如它挪的是宽字符、或者连着挪
+         * 好几格），砍掉的就不只是自家打的字，而是连提示符一起吃掉了。
+         */
+        if (m_col > 0) {
+            --m_col;
+        }
         break;
     case '\t':
         appenTab();
@@ -443,26 +485,69 @@ void Terminal::handleAscii(char c)
 
 void Terminal::handleCsi(char final)
 {
+    // CSI 参数缺省时几乎都按 1 算：\e[C 就是「右移一格」
+    auto arg = [this](int fallback) {
+        if (m_seq.isEmpty()) {
+            return fallback;
+        }
+        bool ok = false;
+        const int v = m_seq.toInt(&ok);
+        return ok ? v : fallback;
+    };
+
     switch (final) {
     case 'm':
         applySgr(m_seq);
         break;
     case 'J': {
-        // 2 / 3 是清整屏；0 是从光标清到末尾，这里近似成清当前行
-        const int mode = m_seq.isEmpty() ? 0 : m_seq.toInt();
+        const int mode = arg(0);
         if (mode == 2 || mode == 3) {
             clearScreen();
-        } else {
+        } else if (mode != 1) {
+            // 0：从光标擦到屏幕末尾。光标在哪就留到哪 —— 以前这里整行清掉，
+            // 于是 readline 删完字顺手发的 \e[K 会把提示符一起抹走。
+            truncateCurrent(m_col);
+        }
+        // 1（擦光标左边）不做：readline 和 bash 都不发这个
+        break;
+    }
+    case 'K': {
+        const int mode = arg(0);
+        if (mode == 2) {
             m_current.clear();
+            m_col = 0;
+        } else if (mode != 1) {
+            // 0：擦到行尾。这是 readline 删字符时的收尾动作，见下面 \b 的注释
+            truncateCurrent(m_col);
         }
         break;
     }
-    case 'K':
-        m_current.clear();
+    case 'C':  // 光标右移 n 格
+        m_col = qMin(currentLength(), m_col + qMax(1, arg(1)));
+        break;
+    case 'D':  // 光标左移 n 格
+        m_col = qMax(0, m_col - qMax(1, arg(1)));
+        break;
+    case 'G':  // 光标跳到第 n 列（从 1 起算）
+        m_col = qBound(0, arg(1) - 1, currentLength());
+        break;
+    case 'P':
+        /*
+         * DCH：删掉光标右边 n 个字，后面的往前挪。readline 在终端声明了
+         * dc 能力时会用它代替「重画 + \e[K」。
+         *
+         * xterm 的 terminfo 一般没有 dc，所以这条路平时走不到；但不实现它
+         * 的后果很难看 —— 退格之后字还留在屏上，只是光标退了一格，看着像
+         * 终端卡住了。多这十几行，换「换一个终端环境也不会坏」。
+         */
+        eraseAtCursor(qMax(1, arg(1)));
         break;
     default:
-        // 光标移动（A-D/H/f）、隐藏光标（h/l）、滚动区域（r）统统忽略：
-        // 我们不是完整终端，没有光标坐标可动。
+        // 剩下的（A/B 上下移、H/f 行定位、h/l 隐藏光标、r 滚动区域）忽略：
+        // 我们不是完整终端，没有行坐标可动。
+        //
+        // 少见的例外是清屏序列 \e[H\e[2J：H 被忽略不影响结果，后面那个 2J
+        // 会把整屏清掉，光标也跟着归零。
         break;
     }
 }
@@ -527,11 +612,31 @@ void Terminal::appendText(const QString &text)
     if (text.isEmpty()) {
         return;
     }
-    if (m_crPending) {
-        // 上一个字符是 \r：这次写字从行首开始，旧内容（readline 重绘前的
-        // 那一版）整段丢掉
-        m_current.clear();
-        m_crPending = false;
+
+    /*
+     * 从光标处写。
+     *
+     * 光标在行尾（最常见：bash 回显你刚敲的字）→ 直接接上去；
+     * 光标在中间（readline 重绘整行：\r 回行首再重打一遍，或者删掉一个字
+     * 之后把后面的内容往前挪）→ 先把它右边的东西截掉再写。
+     *
+     * 「截掉再写」听起来粗暴，但正是对方的用法：它要么从行首重打整行，
+     * 要么只重打改动位置之后剩下的那几个字，两种都是从光标处一路往后覆盖。
+     */
+    const int len = currentLength();
+    if (m_col > len) {
+        m_col = len;
+    } else if (m_col < len) {
+        truncateCurrent(m_col);
+    }
+    appendSpan(text);
+    m_col += int(text.size());
+}
+
+void Terminal::appendSpan(const QString &text)
+{
+    if (text.isEmpty()) {
+        return;
     }
     if (!m_current.isEmpty()) {
         Span &last = m_current.last();
@@ -547,13 +652,99 @@ void Terminal::appendText(const QString &text)
     m_current.append(span);
 }
 
+int Terminal::currentLength() const
+{
+    int n = 0;
+    for (const Span &span : m_current) {
+        n += int(span.text.size());
+    }
+    return n;
+}
+
+void Terminal::truncateCurrent(int col)
+{
+    if (col < 0) {
+        col = 0;
+    }
+    QList<Span> kept;
+    int left = col;
+    for (const Span &span : std::as_const(m_current)) {
+        if (left <= 0) {
+            break;
+        }
+        Span copy = span;
+        if (copy.text.size() > left) {
+            copy.text.truncate(left);
+        }
+        left -= int(copy.text.size());
+        kept.append(copy);
+    }
+    m_current = kept;
+    if (m_col > col) {
+        m_col = col;
+    }
+}
+
+void Terminal::eraseAtCursor(int count)
+{
+    if (count <= 0 || m_current.isEmpty()) {
+        return;
+    }
+    const int from = m_col;
+    const int to = from + count;
+
+    // 拼回去的时候顺手把同色的相邻段合起来，别让段数越删越多
+    auto appendKept = [](QList<Span> &list, const Span &span) {
+        if (span.text.isEmpty()) {
+            return;
+        }
+        if (!list.isEmpty()) {
+            Span &last = list.last();
+            if (last.color == span.color && last.bold == span.bold) {
+                last.text += span.text;
+                return;
+            }
+        }
+        list.append(span);
+    };
+
+    QList<Span> kept;
+    int pos = 0;
+    for (const Span &span : std::as_const(m_current)) {
+        const int start = pos;
+        const int end = start + int(span.text.size());
+        pos = end;
+
+        if (end <= from || start >= to) {
+            // 整段都在删除区外面
+            appendKept(kept, span);
+            continue;
+        }
+        if (start < from) {
+            Span head = span;
+            head.text = span.text.left(from - start);
+            appendKept(kept, head);
+        }
+        if (end > to) {
+            // 右边那截接到左边后面 —— 这就是「删除」在屏幕上看到的效果
+            Span tail = span;
+            tail.text = span.text.mid(to - start);
+            appendKept(kept, tail);
+        }
+    }
+    m_current = kept;
+    if (m_col > currentLength()) {
+        m_col = currentLength();
+    }
+}
+
 void Terminal::newLine()
 {
-    m_crPending = false;
     Line line;
     line.spans = m_current;
     m_lines.append(line);
     m_current.clear();
+    m_col = 0;
 
     if (m_lines.size() > m_maxLines) {
         // 一次多丢一点，避免每行都触发一次 removeFirst（O(n)）
@@ -561,27 +752,10 @@ void Terminal::newLine()
     }
 }
 
-void Terminal::backspace()
-{
-    if (m_current.isEmpty()) {
-        return;
-    }
-    Span &last = m_current.last();
-    if (!last.text.isEmpty()) {
-        last.text.chop(1);
-    }
-    if (last.text.isEmpty()) {
-        m_current.removeLast();
-    }
-}
-
 void Terminal::appenTab()
 {
-    int column = 0;
-    for (const Span &span : m_current) {
-        column += span.text.size();
-    }
-    const int spaces = 8 - (column % 8);
+    // 从光标所在的列算还差几个空格到下一个 8 的整数倍
+    const int spaces = 8 - (m_col % 8);
     appendText(QString(spaces, QLatin1Char(' ')));
 }
 
@@ -589,6 +763,7 @@ void Terminal::clearScreen()
 {
     m_lines.clear();
     m_current.clear();
+    m_col = 0;
 }
 
 QString Terminal::buildHtml() const
@@ -596,22 +771,24 @@ QString Terminal::buildHtml() const
     QString out;
     out.reserve(48 * 1024);
 
-    auto emitSpans = [&out](const QList<Span> &spans) {
+    // 一段文字 → 富文本。行首空格会被 HTML 折叠，换成 &nbsp; 才能保住缩进。
+    auto spansHtml = [](const QString &text, const QColor &color, bool bold) {
+        QString escaped = text.toHtmlEscaped();
+        escaped.replace(QStringLiteral("  "), QStringLiteral("&nbsp;&nbsp;"));
+        if (bold) {
+            return QStringLiteral("<b><span style=\"color:%1\">%2</span></b>")
+                .arg(color.name(), escaped);
+        }
+        return QStringLiteral("<span style=\"color:%1\">%2</span>").arg(color.name(), escaped);
+    };
+
+    auto emitSpans = [&out, &spansHtml](const QList<Span> &spans) {
         if (spans.isEmpty()) {
             out += QStringLiteral("&nbsp;");
             return;
         }
         for (const Span &span : spans) {
-            QString escaped = span.text.toHtmlEscaped();
-            // 行首空格会被 HTML 折叠，换成 &nbsp; 才能保住缩进
-            escaped.replace(QStringLiteral("  "), QStringLiteral("&nbsp;&nbsp;"));
-            if (span.bold) {
-                out += QStringLiteral("<b><span style=\"color:%1\">%2</span></b>")
-                           .arg(span.color.name(), escaped);
-            } else {
-                out += QStringLiteral("<span style=\"color:%1\">%2</span>")
-                           .arg(span.color.name(), escaped);
-            }
+            out += spansHtml(span.text, span.color, span.bold);
         }
     };
 
@@ -621,7 +798,9 @@ QString Terminal::buildHtml() const
     }
 
     /*
-     * 最后一行还没换行，光标就落在这行的末尾。
+     * 最后一行还没换行，光标就落在这行的**第 m_col 个字符**之间 ——
+     * 不一定在末尾。删字时光标停在中间、右边还留着没重画完的内容，这时
+     * 把光标画在行尾就会「跑到字后面」，看着像卡住了。
      *
      * 光标用实心方块字符（U+2588）而不是「带背景色的 span」：QML 的富文本
      * 子集对 bgcolor 的支持随版本变，而这个字符在 Linux 上常见的等宽字体
@@ -635,11 +814,32 @@ QString Terminal::buildHtml() const
             // 空行也要撑出行高，否则光标那一行会被压扁
             out += QStringLiteral("&nbsp;");
         }
-    } else {
-        emitSpans(m_current);
-        if (caretOn()) {
-            out += caretHtml();
+        return out;
+    }
+
+    int col = 0;
+    bool caretDrawn = false;
+    for (const Span &span : m_current) {
+        const int start = col;
+        const int end = start + int(span.text.size());
+        col = end;
+        if (!caretOn() || caretDrawn || m_col < start || m_col > end) {
+            out += spansHtml(span.text, span.color, span.bold);
+            continue;
         }
+        // 按颜色切开的段可能正好盖住光标，得把它劈成两半
+        const int cut = m_col - start;
+        if (cut > 0) {
+            out += spansHtml(span.text.left(cut), span.color, span.bold);
+        }
+        out += caretHtml();
+        if (cut < span.text.size()) {
+            out += spansHtml(span.text.mid(cut), span.color, span.bold);
+        }
+        caretDrawn = true;
+    }
+    if (caretOn() && !caretDrawn) {
+        out += caretHtml();
     }
     return out;
 }

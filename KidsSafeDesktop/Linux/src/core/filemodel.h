@@ -103,6 +103,17 @@ public:
     Q_INVOKABLE QString preview(int row, int maxBytes = 200000);
 
     Q_INVOKABLE QString makeFolder(const QString &name);
+
+    /**
+     * 在**指定目录**建一个文件夹，不影响当前所在目录。
+     *
+     * 桌面右键的「新建文件夹」用它：桌面要往桌面目录里建东西，但文件管理器
+     * 可能正开在别的地方，为了建一个文件夹就把它跳到桌面很奇怪。
+     * 成功后发 notice（和 makeFolder 一样），界面只需要接那条提示。
+     * 名字冲突时自动加「(2)」，孩子连点两下不会得到一句「已经有一个叫这个的了」。
+     */
+    Q_INVOKABLE QString makeFolderAt(const QString &dir, const QString &name);
+
     Q_INVOKABLE QString renameItem(int row, const QString &newName);
     Q_INVOKABLE QString removeItem(int row);
 

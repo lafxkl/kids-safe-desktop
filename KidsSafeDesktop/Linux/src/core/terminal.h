@@ -59,6 +59,16 @@ public:
 
     Q_INVOKABLE void start();
     Q_INVOKABLE void stop();
+
+    /**
+     * 跑一条命令：终端已经起来就直接敲，还没起来就排队，等 shell 就绪再敲。
+     *
+     * 桌面右键的「在终端中打开」用它。QML 那边没法保证「窗口刚建出来的
+     * 这一帧」Term 已经 forkpty 完成（页面是异步实例化的），自己用 Timer
+     * 猜一个延迟迟早会在慢机器上失效 —— 排队的语义是确定的。
+     * 只用于我们自己生成的命令（cd 之类），不接受用户输入拼接。
+     */
+    Q_INVOKABLE void runWhenReady(const QString &line);
     Q_INVOKABLE void clear();
 
     /// 敲进来的一段可见文字（可能一次多个字符，输入法提交中文时就是这样）。
@@ -103,11 +113,21 @@ private:
     void handleCsi(char final);
     void applySgr(const QString &params);
 
+    /// 在**光标处**写字：光标不在行尾时，右边的旧内容会被截掉（readline 重绘
+    /// 一整行就是这么用的）。光标位置由 m_col 维护，见下面那段注释。
     void appendText(const QString &text);
+    /// 只在行尾接一段，不动光标以外的东西（appendText 内部用）
+    void appendSpan(const QString &text);
     void newLine();
-    void backspace();
     void appenTab();
     void clearScreen();
+
+    /// 当前行有几个字符
+    int currentLength() const;
+    /// 只留当前行的前 col 个字符（\e[K「擦到行尾」就是它）
+    void truncateCurrent(int col);
+    /// 删掉光标右边 count 个字，后面的往前挪（\e[P，DCH）
+    void eraseAtCursor(int count);
 
     void writeBytes(const QByteArray &data);
     void markOutput();
@@ -123,6 +143,23 @@ private:
 
     QList<Line> m_lines;
     QList<Span> m_current;
+
+    /*
+     * 当前行里的光标列（按字符算，从 0 起）。屏幕上的字是「一串带颜色的
+     * 字符」，光标在哪儿**必须**单独记一个数 —— 不能像以前那样假设
+     * 「光标永远在行尾」。
+     *
+     * 这个假设错得很具体：bash 的 readline 删字符时不是「退格+空格」，
+     * 而是「退格把光标挪回去，再发 \e[K（擦到行尾）」。以前 \e[K 被当成
+     * 「清掉这一行」，于是孩子把打错的命令删干净，连提示符
+     * `kidsafe:~$` 一起没了，屏幕只剩一个光标；再按回车 bash 重新打一遍
+     * 提示符，看着就像「按回车才出现用户名」。
+     *
+     * 有了 m_col 之后：\b 是「左移一格」（不删字），\e[K 是「删到行尾」，
+     * 提示符不在光标右边，就永远不会被误删。
+     */
+    int m_col = 0;
+
     QColor m_fg;
     bool m_bold = false;
 
@@ -132,9 +169,6 @@ private:
     QString m_seq;          ///< CSI / OSC 累积的参数
     QByteArray m_pending;   ///< 没凑齐的 UTF-8 多字节序列
     int m_need = 0;         ///< 当前这个字符共占几字节（由首字节决定）
-    /// 上一个字符是 \r（回到行首）。真正「抹掉这一行」要等到后面跟着可见
-    /// 字符时才做 —— PTY 把 \n 翻成 \r\n，一见 \r 就清行会把整屏文字抹光。
-    bool m_crPending = false;
 
     // 输入镜像（用来在回车前检查命令）
     QString m_typing;
@@ -148,4 +182,7 @@ private:
     QTimer m_coalesce;             ///< 把一串输出合并成一次界面刷新
     QTimer m_caret;                ///< 光标闪烁
     bool m_caretOn = true;
+
+    /// 终端还没起来时排队等着的命令（见 runWhenReady）
+    QString m_pendingCommand;
 };

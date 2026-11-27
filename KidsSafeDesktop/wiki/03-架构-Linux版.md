@@ -42,10 +42,13 @@ Linux 版是**独立实现**，不是把 MAUI 界面套一层壳。选 Qt 6 + Ki
 
 ```
 Main.qml              根窗口 + StackView 导航 + 护眼遮罩
-DesktopPage.qml       儿童桌面：壁纸 + 图标 + 程序坞 + 窗口管理
+DesktopPage.qml       主页：儿童桌面（壁纸 + 图标 + 程序坞 + 窗口管理 + 家长入口）
+  AppDrawer.qml       「全部应用」抽屉（从底部升起，图标与桌面同一套）
+  DesktopContextMenu.qml  桌面右键菜单（分组 / 子菜单 / 勾选 / 贴边翻转）
   DesktopWindow.qml   一扇窗口（拖动 / 最大化 / 关闭）
-  DesktopIcon.qml     桌面图标
+  DesktopIcon.qml     桌面图标（手绘 glyph，或外部应用的系统图标）
   DockButton.qml      程序坞按钮
+HomePage.qml          「全部应用」旧页面，现在只作启动兜底（桌面页装配失败时顶上）
 *Page.qml              各功能页
 *GamePage.qml         小游戏（数一数 / 拼图 / 找颜色 / 算术 / 打地鼠 / 华容道 / 象棋）
 GameShell.qml         小游戏公共外壳（返回 / 计分 / 提示条）

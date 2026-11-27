@@ -31,6 +31,21 @@ Item {
     signal requestClose()
     signal requestActivate()
 
+    /*
+     * 把窗口这块矩形里的右键截下来。
+     *
+     * 桌面层有一张「右键弹桌面菜单」的全屏 MouseArea（z 3），窗口是 z 5，
+     * 看起来窗口在上面就够了 —— 但指针事件不是「谁在上面谁吃掉」：窗口里
+     * 没有控件接受右键时，Qt 会继续往下派给桌面层，结果「在终端里右键」
+     * 会弹出一张桌面菜单。这里用一个只声明右键的空 MouseArea 收住它，
+     * 什么都不做（真桌面上窗口的右键菜单该由窗口自己的内容提供）。
+     * 声明在 frame 之前，z 序低于内容，左键完全不经过它。
+     */
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+    }
+
     // 打开时的入场动画。0.96 → 1 的缩放比从 0 开始更「稳」，
     // 大窗口从小放大有点像东西砸下来。
     opacity: 0

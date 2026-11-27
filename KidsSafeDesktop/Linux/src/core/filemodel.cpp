@@ -554,6 +554,55 @@ QString FileModel::makeFolder(const QString &name)
     return QString();
 }
 
+QString FileModel::makeFolderAt(const QString &dir, const QString &name)
+{
+    const QString trimmed = name.trimmed();
+    if (trimmed.isEmpty()) {
+        return QStringLiteral("名字不能是空的");
+    }
+    if (trimmed.contains(QLatin1Char('/'))) {
+        return QStringLiteral("名字里不能有斜杠");
+    }
+
+    const QFileInfo dirInfo(dir);
+    if (!dirInfo.isDir()) {
+        return QStringLiteral("这里不能放东西");
+    }
+    if (!dirInfo.isWritable()) {
+        return QStringLiteral("这里是只读的，不能新建");
+    }
+
+    const QDir target(dir);
+    QString full = target.filePath(trimmed);
+    // 撞名就往后加编号：孩子连点两下「新建文件夹」不该收到一句错误
+    for (int n = 2; QFileInfo::exists(full) && n < 100; ++n) {
+        full = target.filePath(QStringLiteral("%1 (%2)").arg(trimmed).arg(n));
+    }
+    if (QFileInfo::exists(full)) {
+        return QStringLiteral("文件夹太多了，先整理一下吧");
+    }
+    if (!QDir().mkpath(full)) {
+        return QStringLiteral("新建失败，可能是磁盘满了");
+    }
+
+    Q_EMIT notice(QStringLiteral("新建了「%1」").arg(QFileInfo(full).fileName()));
+    // 只在恰好盯着这个目录时重读；盯着别处就交给 watcher，不要为一个
+    // 新建动作把视图跳走。比较前两边都把尾部斜杠去掉："/tmp/" 和 "/tmp"
+    // 是同一个地方，字符串比不出来就会白白少刷一次。
+    QString here = m_path;
+    while (here.size() > 1 && here.endsWith(QLatin1Char('/'))) {
+        here.chop(1);
+    }
+    QString want = dirInfo.absoluteFilePath();
+    while (want.size() > 1 && want.endsWith(QLatin1Char('/'))) {
+        want.chop(1);
+    }
+    if (here == want) {
+        reload();
+    }
+    return QString();
+}
+
 QString FileModel::renameItem(int row, const QString &newName)
 {
     if (row < 0 || row >= m_rows.size()) {

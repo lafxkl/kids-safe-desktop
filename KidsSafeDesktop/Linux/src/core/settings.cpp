@@ -59,6 +59,14 @@ void Settings::load()
     // 默认 zh_CN。老配置里没有这一项，读出来就是中文 —— 这样升级上来的
     // 用户不会突然变成英文界面，也不会突然看到吉里吉里入口。
     m_language = group.readEntry("Language", QStringLiteral("zh_CN"));
+
+    // 壁纸只认三张，配置文件被手改成别的值就回到默认那张。
+    m_wallpaperId = group.readEntry("WallpaperId", QStringLiteral("morning"));
+    if (m_wallpaperId != QLatin1String("morning")
+        && m_wallpaperId != QLatin1String("noon")
+        && m_wallpaperId != QLatin1String("dusk")) {
+        m_wallpaperId = QStringLiteral("morning");
+    }
 }
 
 void Settings::save()
@@ -92,6 +100,7 @@ void Settings::save()
     group.writeEntry("EyeCareEndHour", m_eyeCareEndHour);
 
     group.writeEntry("Language", m_language);
+    group.writeEntry("WallpaperId", m_wallpaperId);
 
     m_config->sync();
 
@@ -319,6 +328,22 @@ void Settings::setEyeCareEndHour(int value)
         return;
     }
     m_eyeCareEndHour = value;
+    save();
+}
+
+void Settings::setWallpaperId(const QString &value)
+{
+    // 白名单：QML 那边是按 id 去查配色的，认不出的 id 会得到一张没画完的
+    // 壁纸（没有渐变颜色）。所以宁可退回默认，也不要把怪值存进去。
+    QString id = value.trimmed().toLower();
+    if (id != QLatin1String("morning") && id != QLatin1String("noon")
+        && id != QLatin1String("dusk")) {
+        id = QStringLiteral("morning");
+    }
+    if (m_wallpaperId == id) {
+        return;
+    }
+    m_wallpaperId = id;
     save();
 }
 

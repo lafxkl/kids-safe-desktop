@@ -90,6 +90,22 @@ ApplicationWindow {
         }
 
         /*
+         * 连点防抖：同一个页面 350ms 内只进一次。
+         *
+         * 桌面上的图标和程序坞都是「单击即打开」，孩子手快会连点两下，
+         * 第二下就压出一层一模一样的页面 —— 返回一次还在原页面，看着像
+         * 「返回按钮坏了」（栈 depth 越点越深，正是早先白屏那次事故的现象）。
+         * 只按「同一地址 + 很短的窗口」判重，正常跳转不受影响。
+         */
+        const pushUrl = String(url);
+        const now = Date.now();
+        if (pushUrl === lastPushUrl && now - lastPushAt < 350) {
+            return;
+        }
+        lastPushUrl = pushUrl;
+        lastPushAt = now;
+
+        /*
          * 语言闸门：简体中文模式不允许进「故事剧场」（吉里吉里）。
          *
          * 列表里已经按 Settings.allowVn 删掉了那张卡片，这里是最后一道 ——
@@ -143,10 +159,34 @@ ApplicationWindow {
 
     // 页面打不开时的一句话提示（3 秒后自己淡出）。不挡住任何输入。
     function flashNavError(text) {
+        flashTip(text);
+    }
+
+    /*
+     * 顶部的一条小提示，3 秒淡出。
+     *
+     * 和 flashNavError 是同一个东西，只是名字更中性 —— 桌面上「已在桌面上
+     * 新建了文件夹」「换好壁纸了」这类成功反馈也走它，函数名叫 Error 会让
+     * 后来的人以为只能用来报错。
+     */
+    function flashTip(text) {
         navToastText.text = text;
         navToast.opacity = 1;
         navToastTimer.restart();
     }
+
+    /*
+     * 当前栈深度。
+     *
+     * 给「回桌面」这类按钮判断用的：depth > 1 说明自己是压在上面的一层，
+     * 弹一下就能回去；depth == 1 说明栈里只有自己 —— 那是启动兜底的状态
+     * （桌面没建起来，HomePage 顶上来当栈底），弹是弹不动的，得重新加载桌面。
+     */
+    readonly property int stackDepth: nav.depth
+
+    // 连点防抖用的两个值，见 pushPage 里的注释
+    property string lastPushUrl: ""
+    property double lastPushAt: 0
 
     /*
      * 返回上一页：只认「弹当前页」，不接受 item 参数。
@@ -206,26 +246,105 @@ ApplicationWindow {
         console.log("[nav] popToRoot depth", before, "->", nav.depth);
     }
 
+    /*
+     * 重新加载桌面。
+     *
+     * 只有一个调用场景：启动时桌面页没建起来，栈底被 HomePage 顶了。那种
+     * 状态下首页右上角的「回桌面」弹不动（depth == 1），孩子就会卡在一个
+     * 长得和以前一样、却回不去的页面上 —— 这也是「主页显示不对、回不到桌面」
+     * 的由来。
+     *
+     * 做法是清栈重推，而不是 replace：clear() 之后 currentItem 一定是 null，
+     * 「到底建起来没有」这个判断才干净；replace 在 Qt 6 里对失败的目标会留下
+     * 一个空壳，再判断就分不清了。
+     *
+     * 重推仍然失败时把 HomePage 放回去 —— 孩子至少还有东西能点，不会面对
+     * 一个空窗口。
+     */
+    function retryDesktop() {
+        console.log("[nav] 重新加载桌面");
+        nav.clear();
+        nav.push("DesktopPage.qml");
+        Qt.callLater(function () {
+            if (nav.currentItem === null) {
+                console.warn("[nav] 桌面仍然没有建起来，先放回全部应用");
+                nav.push("HomePage.qml");
+                flashTip("桌面还没准备好，请家长看一下日志");
+            } else {
+                console.log("[nav] 桌面重新加载成功 depth", nav.depth);
+            }
+        });
+    }
+
     // ---- 第一层：页面栈 ----
     StackView {
         id: nav
         anchors.fill: parent
         /*
-         * 栈底永远是桌面，锁定页是**压上去**的一层。
+         * 栈底是「小朋友的电脑」桌面，不是应用列表。
          *
-         * 早先这里写的是 `initialItem: ScreenTime.lockedOut ? "LockoutPage.qml"
-         * : "HomePage.qml"`，把锁定页当成栈底。看着省事，实际有个死结：
-         * 栈底弹不掉，于是「家长解锁 15 分钟」过完密码、时间也确实加上了，
-         * 界面还是那张「今天的时间用完啦」——家长没有任何路可走。
-         * 改成压一层之后，解锁时 popToRoot() 就能回到真正的桌面。
+         * 以前栈底是 HomePage（问候语 + 天气 + 五条横幅 + 应用磁贴墙）。那样
+         * 做出来的东西更像「一个应用」，而不像「一台电脑」：孩子打开电脑，
+         * 第一眼该看到的是桌面、程序和能同时开着的窗口，其它功能收进
+         * 「全部应用」里去找 —— 和真电脑一致，也和 Windows 版一致。
+         *
+         * 锁定页仍然是**压上去**的一层，理由见下面那段（栈底弹不掉，锁定页
+         * 一旦成了栈底，家长延长完时长也回不到桌面）。
          */
-        initialItem: "HomePage.qml"
+        initialItem: "DesktopPage.qml"
 
+        /*
+         * 启动自检：初始页真的建起来了没有。
+         *
+         * StackView 的 initialItem 建失败时**不会**抛异常，也不会留空栈报错：
+         * 它只是安静地什么都不放，窗口里就剩一层底色 —— 看起来像「启动之后
+         * 什么都没显示」。踩过一次（DesktopPage 里重复写了 Component.onCompleted），
+         * 日志里只有一行 `Property value set multiple times`，很容易被当成
+         * 无害告警划过去。
+         *
+         * 所以这里兜一道：初始页是空的就退回「全部应用」，至少孩子点得到东西；
+         * 两条路都断的话，桌面会留一条可见提示，家长看日志能直接定位。
+         *
+         * 为什么套 Qt.callLater：StackView 自己也是在 componentComplete 里才建
+         * 初始页的，谁先谁后各版本不一定，onCompleted 里直接看 currentItem 会
+         * 在「其实建好了」的情况下读到 null，反过来多压一层页面。
+         */
         Component.onCompleted: {
-            if (ScreenTime.lockedOut) {
-                nav.push("LockoutPage.qml");
-                console.log("[nav] 今日时长已用完，桌面之上压入锁定页");
-            }
+            Qt.callLater(function () {
+                if (nav.currentItem === null) {
+                    console.warn("[nav] 初始页没有建起来，退回全部应用");
+
+                    /*
+                     * 把真正的原因打出来。
+                     *
+                     * StackView 只会给一句「初始页是空的」，具体是哪一行
+                     * QML 编译失败它不说；而 DesktopPage 一旦失败，日志里
+                     * 往往只有一条看着人畜无害的告警。这里用一个临时 Loader
+                     * 把同一个文件再建一次（失败是瞬间的，代价可以忽略），
+                     * 拿到 errorString —— 里面带文件名和行号。
+                     */
+                    navProbe.setSource("DesktopPage.qml");
+                    console.error("[nav] 桌面页自检：状态", navProbe.status,
+                                  "错误", navProbe.errorString || "（无）");
+                    navProbe.setSource("");
+
+                    nav.push("HomePage.qml");
+                    if (nav.currentItem === null) {
+                        console.warn("[nav] 兜底页也没建起来，检查一下 qrc 资源有没有漏，或者 QML 编译错误");
+                        flashNavError("启动出问题了，请告诉家长");
+                    } else {
+                        flashTip("桌面没打开，先在这里选应用");
+                    }
+                    return;
+                }
+
+                console.log("[nav] 初始页就绪 depth", nav.depth);
+
+                if (ScreenTime.lockedOut) {
+                    nav.push("LockoutPage.qml");
+                    console.log("[nav] 今日时长已用完，桌面之上压入锁定页");
+                }
+            });
         }
 
         pushEnter: Transition {
@@ -249,6 +368,21 @@ ApplicationWindow {
         replaceExit: Transition {
             NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 180 }
         }
+    }
+
+    /*
+     * 诊断用：只在「桌面没建起来」那一次临时建一份 DesktopPage，
+     * 好把带行号的错误打进日志（StackView 自己不说原因）。
+     * 平时 source 是空的，不占内存、不占屏幕。
+     */
+    Loader {
+        id: navProbe
+
+        visible: false
+        width: 0
+        height: 0
+        asynchronous: false
+        source: ""
     }
 
     // ---- 第二层：首次引导 ----
@@ -288,7 +422,7 @@ ApplicationWindow {
                 return;
             }
             // item 为 null 说明盖层本来就没加载（老用户直接进桌面），
-            // 那种情况下 ScreenTime 已经在 HomePage 里起过了。
+            // 那种情况下 ScreenTime 已经在 DesktopPage 里起过了。
             if (onboarding.item === null) {
                 return;
             }

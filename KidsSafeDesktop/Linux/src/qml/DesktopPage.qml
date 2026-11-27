@@ -1,13 +1,16 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Window
 import KidsSafe 1.0
 
 /*
- * 儿童桌面。
+ * 儿童桌面 —— 本应用的主页（页面栈的栈底）。
  *
- * 这是「儿童桌面环境」的第一版：一张壁纸、几个图标、一个程序坞，以及
- * 三扇能同时开着、能拖、能最大化的窗口（文件管理器 / 终端 / 任务管理器）。
+ * 一张壁纸、几个图标、一个程序坞，以及三扇能同时开着、能拖、能最大化的窗口
+ * （文件管理器 / 终端 / 任务管理器）。故事屋、游戏乐园、安全学堂这些「内容
+ * 功能」不摆在桌面上，统一收进「全部应用」抽屉（AppDrawer.qml）—— 桌面只放
+ * 工具，和真电脑的分工一致。
  *
  * 为什么不做成「点图标全屏切页面」——那本质上还是一个应用，不是桌面。
  * 孩子第一次用电脑，最需要建立的概念是「同时可以有好几件事开着」：
@@ -17,11 +20,17 @@ import KidsSafe 1.0
  * 真的顶层窗口 —— 开了没人管，盖满屏幕还拖不动。所有「窗口」都是画在
  * 这个页面里的卡片，z 序、拖动、最大化由本页统一管（详见 DesktopWindow.qml）。
  *
- * 三层结构，从下往上：
+ * 几层结构，从下往上：
  *   1. 壁纸（渐变 + 太阳 + 山丘 + 飘动的云），纯装饰，不接收鼠标；
- *   2. 桌面图标（左列）与窗口工作区；
- *   3. 顶部状态条与底部程序坞 —— z 最高，窗口最大化后也够得着，
- *      否则最大化一开，孩子就再也点不到「回主页」了。
+ *   2. 桌面图标（左列，工具 + 全部应用 + 桌面目录里的文件夹）与窗口工作区；
+ *   3. 「全部应用」抽屉（z 890）—— 盖住窗口，但在顶栏/程序坞下面；
+ *   4. 顶部状态条与底部程序坞（z 900）—— 窗口最大化、抽屉展开后也够得着，
+ *      否则一展开孩子就再也点不到「家长」和「全部应用」了；
+ *   5. 右键菜单（z 1000）—— 压在一切之上，但低于外部应用的启动遮罩（1200）。
+ *
+ * 计时（ScreenTime）由本页负责起停：它是常驻的栈底，一开机就在；挂在
+ * 按需打开的东西上（比如以前挂在 HomePage）会出现「一直待在桌面却一点
+ * 时间没扣」。外部应用的拉起和等待遮罩也在本页，因为「点应用」发生在这里。
  */
 Item {
     id: desk
@@ -62,10 +71,116 @@ Item {
     ]
 
     // ------------------------------------------------------------------
+    // 壁纸：三套配色
+    // ------------------------------------------------------------------
+    /*
+     * 换壁纸是右键菜单里唯一的纯外观选项，也是孩子第一次意识到「这台电脑
+     * 是我的」的地方 —— 所以它必须真的能记住（id 存在 Settings 里）。
+     *
+     * 三张都刻意保持「浅」：桌面上的字是深棕、图标底座是半透明白，换成
+     * 深色壁纸就得把所有文字颜色、图标底座、状态条重新配一遍 —— 那是换
+     * 主题，不是换壁纸。孩子要的是「换一个天空」，不是「换一个世界」。
+     *
+     * 颜色写在 QML 里、设置里只存 id：改某一套的配色不用动配置文件。
+     */
+    readonly property var wallpapers: [
+        {
+            "id": "morning", "name": "晨曦",
+            "sky": ["#FFF8EC", "#FFEFD8", "#FFDDB6"],
+            "sunOuter": "#FFCE8A", "sunInner": "#FFC46B",
+            "hillFar": "#FFE7C6", "hillMid": "#FFD9AC", "hillNear": "#F7C58F"
+        },
+        {
+            "id": "noon", "name": "午后",
+            "sky": ["#F4FBFF", "#DEF0FE", "#C6E5FA"],
+            "sunOuter": "#FFECA6", "sunInner": "#FFD977",
+            "hillFar": "#DEEDDD", "hillMid": "#C7E1C6", "hillNear": "#AED0AE"
+        },
+        {
+            "id": "dusk", "name": "黄昏",
+            "sky": ["#FFF2DF", "#FFDBB4", "#F8BE92"],
+            "sunOuter": "#FFA166", "sunInner": "#FF8046",
+            "hillFar": "#F9CDA0", "hillMid": "#F1AE80", "hillNear": "#E48F67"
+        }
+    ]
+
+    readonly property var wallpaper: {
+        const id = Settings.wallpaperId;
+        for (let i = 0; i < desk.wallpapers.length; ++i) {
+            if (desk.wallpapers[i].id === id) {
+                return desk.wallpapers[i];
+            }
+        }
+        return desk.wallpapers[0];
+    }
+
+    /// 右下角那块「点左边的图标打开工具」的说明牌。右键菜单里可以关掉，
+    /// 这一项只活在本次会话里 —— 它是提示，不是设置，重启回来继续提示是对的。
+    property bool showTips: true
+
+    /*
+     * 桌面目录。
+     *
+     * 取自 Files.places 里 glyph == "desktop" 那一条 —— 它已经是
+     * QStandardPaths::DesktopLocation 换算过的结果（中文系统里真的叫「桌面」，
+     * 不是 ~/Desktop）。没有这一条就返回空串，右键菜单里跟目录相关的几项
+     * 会置灰：宁可不给，也不要给一个点下去报错的按钮。
+     */
+    readonly property string desktopDir: {
+        const places = Files.places || [];
+        for (let i = 0; i < places.length; ++i) {
+            if (places[i].glyph === "desktop") {
+                return places[i].path;
+            }
+        }
+        return "";
+    }
+
+    // ------------------------------------------------------------------
     // 时钟：状态条右上角。10 秒刷一次就够 —— 只显示到分钟，秒针是多余的。
     // ------------------------------------------------------------------
     property string nowTime: ""
     property string nowDate: ""
+
+    /*
+     * 抽屉里的应用清单。
+     *
+     * 顺序 = 摆放顺序：先自家内容（孩子用得最多），再家长放行的外部应用。
+     *
+     * 用 JS 拼而不是写死在 AppDrawer 里：外部应用是运行期从设置里读的，
+     * 家长在后台勾一个，这里要立刻多一格；把两项数据拼在一个数组里，
+     * 抽屉那边就只认「一个列表」，不用区分内置/外部两套 delegate。
+     *
+     * 外部应用没有 glyph 名字，靠 iconName 走 image://theme/；拿不到图标时
+     * DesktopIcon 会退回 glyph（这里给 "star"）+ 首字兜底，不会出现空方块。
+     */
+    readonly property var drawerApps: {
+        const list = [
+            { "label": Settings.t("banner.story"), "glyph": "book", "accent": "#8E7CFF",
+              "url": "StoryHousePage.qml" },
+            { "label": Settings.t("banner.media"), "glyph": "music", "accent": "#F06292",
+              "url": "MediaHubPage.qml" },
+            { "label": Settings.t("banner.safety"), "glyph": "shield", "accent": "#FF9F6B",
+              "url": "SafetyWorldPage.qml" },
+            { "label": Settings.t("banner.games"), "glyph": "gamepad", "accent": "#5AC8E8",
+              "url": "GamesHubPage.qml" },
+            { "label": Settings.t("banner.eye"), "glyph": "eye", "accent": "#7E57C2",
+              "url": "EyeExercisePage.qml" }
+        ];
+
+        const ext = Settings.allowedApps || [];
+        for (let i = 0; i < ext.length; ++i) {
+            list.push({
+                "label": ext[i].name || "",
+                "name": ext[i].name || "",
+                "glyph": "star",
+                "iconName": ext[i].icon || "",
+                "accent": ext[i].accent || "#4C8BF5",
+                "exec": ext[i].exec || ""
+            });
+        }
+        return list;
+    }
 
     function tickClock() {
         const d = new Date();
@@ -73,8 +188,6 @@ Item {
         const week = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
         desk.nowDate = week[d.getDay()] + " " + (d.getMonth() + 1) + "月" + d.getDate() + "日";
     }
-
-    Component.onCompleted: tickClock()
 
     Timer {
         interval: 10000
@@ -190,16 +303,184 @@ Item {
         }
     }
 
+    /*
+     * 打开「全部应用」抽屉。
+     *
+     * 这里以前是 push HomePage.qml —— 整页换成一个问候语 + 天气 + 彩色横幅的
+     * 页面，和桌面完全两套长相，孩子会以为点进了另一个软件。现在改成从底部
+     * 升起一层抽屉，桌面还在背后（见 AppDrawer.qml 的注释）。
+     */
+    function openAllApps() {
+        appDrawer.open = true;
+    }
+
+    /*
+     * 抽屉里点了某一项。
+     *
+     * 先把抽屉收起来再走：不收的话，内置页面 push 上来会盖住一个还在滑回去
+     * 的抽屉（露一半很怪），外部应用启动遮罩也会和抽屉叠在一起。
+     * 外部应用看 exec（.desktop 的 Exec，也可能是家长填的网址，统一交给
+     * AppLauncher），内置页面看 url。
+     */
+    function activateDrawerApp(entry) {
+        if (!entry) {
+            return;
+        }
+        appDrawer.open = false;
+
+        if (entry.exec !== undefined && entry.exec !== "") {
+            AppLauncher.launch(entry.exec, entry.name || entry.label || "");
+            return;
+        }
+        if (entry.url && desk.navWin) {
+            desk.navWin.pushPage(Qt.resolvedUrl(entry.url));
+        }
+    }
+
+    /// 家长入口：先验密码，验过才进后台。和首页那颗「家长」同一个流程。
+    function openParent() {
+        if (!desk.navWin) {
+            return;
+        }
+        desk.navWin.pushPage(Qt.resolvedUrl("ParentGatePage.qml"), {
+            "purpose": "dashboard"
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // 桌面右键菜单
+    // ------------------------------------------------------------------
+
+    /*
+     * 菜单内容。
+     *
+     * 一个原则：**每一项都得真的能点、真的有用**。真桌面菜单里那些
+     * 「粘贴 / 全选 / 排列图标 / 排序方式」在这里没有对应概念（我们不
+     * 维护选中状态、桌面图标是自动排的），照抄过来就是一排点了没反应的
+     * 灰条 —— 孩子会以为电脑坏了。少几项、但每项都灵，比长得像重要。
+     *
+     * 返回的是普通 JS 数组，DesktopContextMenu 只负责画。
+     */
+    function contextItems() {
+        const wp = [];
+        for (let i = 0; i < desk.wallpapers.length; ++i) {
+            const w = desk.wallpapers[i];
+            wp.push({
+                "action": "wallpaper:" + w.id,
+                "label": w.name,
+                "checked": Settings.wallpaperId === w.id
+            });
+        }
+
+        // 没有桌面目录时，跟目录有关的三项统一置灰
+        const hasDesk = desk.desktopDir.length > 0;
+
+        return [
+            { "action": "allApps", "label": "打开「全部应用」", "glyph": "grid" },
+            { "separator": true },
+            { "action": "newFolder", "label": "新建文件夹", "glyph": "plus",
+              "enabled": hasDesk },
+            { "action": "openDesktop", "label": "在文件管理器中打开桌面", "glyph": "folder",
+              "enabled": hasDesk },
+            { "action": "terminalDesktop", "label": "在终端中打开桌面", "glyph": "terminal",
+              "enabled": hasDesk },
+            { "separator": true },
+            { "action": "wallpaper", "label": "更换壁纸", "glyph": "palette",
+              "submenu": wp },
+            { "action": "toggleTips", "label": "显示桌面提示", "glyph": "eye",
+              "checked": desk.showTips },
+            { "separator": true },
+            { "action": "refresh", "label": "刷新桌面", "glyph": "refresh" },
+            { "separator": true },
+            { "action": "parent", "label": "家长设置…", "glyph": "guard" }
+        ];
+    }
+
+    function handleContextAction(action) {
+        if (action === "allApps") {
+            desk.openAllApps();
+        } else if (action === "newFolder") {
+            desk.newDesktopFolder();
+        } else if (action === "openDesktop") {
+            desk.openFilesAt(desk.desktopDir);
+        } else if (action === "terminalDesktop") {
+            desk.openTerminalAt(desk.desktopDir);
+        } else if (action === "toggleTips") {
+            desk.showTips = !desk.showTips;
+        } else if (action === "refresh") {
+            desk.tickClock();
+            DesktopFiles.refresh();
+            if (desk.navWin) {
+                desk.navWin.flashTip("桌面已经刷新啦");
+            }
+        } else if (action === "parent") {
+            desk.openParent();
+        } else if (action.indexOf("wallpaper:") === 0) {
+            Settings.wallpaperId = action.substring(10);
+            if (desk.navWin) {
+                desk.navWin.flashTip("换好壁纸了");
+            }
+        }
+    }
+
+    /*
+     * 在桌面目录里建一个文件夹。
+     *
+     * 用 DesktopFiles（专门盯着桌面目录的那份模型）而不是 Files：Files 是
+     * 文件管理器的当前目录模型，借它建文件夹会把文件管理器正在看的位置
+     * 一起拽到桌面来。
+     *
+     * 建完桌面图标会自动多一个 —— DesktopFiles 的 QFileSystemWatcher 盯着
+     * 桌面目录，mkpath 之后会自己 reload。
+     */
+    function newDesktopFolder() {
+        if (!desk.desktopDir) {
+            return;
+        }
+        const err = DesktopFiles.makeFolderAt(desk.desktopDir, "新建文件夹");
+        if (desk.navWin) {
+            desk.navWin.flashTip(err.length > 0 ? err : "在桌面上新建了一个文件夹");
+        }
+    }
+
+    /// 打开文件管理器并跳到 path（右键「在文件管理器中打开桌面」）。
+    function openFilesAt(path) {
+        if (!path) {
+            return;
+        }
+        const err = Files.navigate(path);
+        desk.launch("files");
+        if (err && err.length > 0 && desk.navWin) {
+            desk.navWin.flashTip(err);
+        }
+    }
+
+    /// 打开终端并 cd 到 path。已经开着就直接在那条 shell 里执行。
+    function openTerminalAt(path) {
+        desk.launch("terminal");
+        if (!path) {
+            return;
+        }
+        // 路径里可能有空格或中文，交给 shell 之前用单引号包起来；
+        // 路径本身若带单引号，按 shell 的规矩拆成 '\''。
+        // 不用正则（/'/g）：QML 里正则和字符串引号混在一行，读的人容易数错。
+        const safe = "'" + path.split("'").join("'\\''") + "'";
+        Term.runWhenReady("cd " + safe);
+    }
+
     // ==================================================================
     // 1. 壁纸
     // ==================================================================
     Rectangle {
         anchors.fill: parent
 
+        // 颜色来自 desk.wallpaper：右键「更换壁纸」改 Settings.wallpaperId，
+        // 这里的绑定会自动重算，三套配色的过渡是瞬时切换（不做渐变淡入：
+        // 壁纸淡入的那半秒里，桌面图标会浮在两张壁纸中间，很怪）。
         gradient: Gradient {
-            GradientStop { position: 0.00; color: "#FFF8EC" }
-            GradientStop { position: 0.45; color: "#FFEFD8" }
-            GradientStop { position: 1.00; color: "#FFDDB6" }
+            GradientStop { position: 0.00; color: desk.wallpaper.sky[0] }
+            GradientStop { position: 0.45; color: desk.wallpaper.sky[1] }
+            GradientStop { position: 1.00; color: desk.wallpaper.sky[2] }
         }
     }
 
@@ -211,7 +492,7 @@ Item {
         width: parent.width * 0.30
         height: width
         radius: width / 2
-        color: "#FFCE8A"
+        color: desk.wallpaper.sunOuter
         opacity: 0.34
     }
 
@@ -221,7 +502,7 @@ Item {
         width: parent.width * 0.16
         height: width
         radius: width / 2
-        color: "#FFC46B"
+        color: desk.wallpaper.sunInner
         opacity: 0.42
     }
 
@@ -234,6 +515,14 @@ Item {
         anchors.bottom: parent.bottom
         height: Math.max(200, parent.height * 0.34)
         renderStrategy: Canvas.Cooperative
+
+        /*
+         * Canvas 不会因为「里面读到的属性」变了就自己重画 —— onPaint 只认
+         * 显式的 requestPaint()。所以把壁纸 id 抄成一个属性，靠它的变化事件
+         * 触发重绘；直接读 desk.wallpaper.hillFar 的话，换壁纸后山还是旧颜色。
+         */
+        property string tone: desk.wallpaper.id
+        onToneChanged: requestPaint()
 
         onPaint: {
             const ctx = hills.getContext("2d");
@@ -253,7 +542,7 @@ Item {
             ctx.quadraticCurveTo(w * 0.84, h * 0.10, w, h * 0.50);
             ctx.lineTo(w, h);
             ctx.closePath();
-            ctx.fillStyle = "#FFE7C6";
+            ctx.fillStyle = desk.wallpaper.hillFar;
             ctx.fill();
 
             // 第二层：稍微靠近、稍微深一点，峰谷与第一层错开
@@ -265,7 +554,7 @@ Item {
             ctx.quadraticCurveTo(w * 0.92, h * 0.54, w, h * 0.66);
             ctx.lineTo(w, h);
             ctx.closePath();
-            ctx.fillStyle = "#FFD9AC";
+            ctx.fillStyle = desk.wallpaper.hillMid;
             ctx.fill();
 
             // 第三层：最近的一道缓坡，压住画面底部
@@ -276,7 +565,7 @@ Item {
             ctx.quadraticCurveTo(w * 0.90, h * 0.97, w, h * 0.90);
             ctx.lineTo(w, h);
             ctx.closePath();
-            ctx.fillStyle = "#F7C58F";
+            ctx.fillStyle = desk.wallpaper.hillNear;
             ctx.fill();
         }
 
@@ -314,16 +603,36 @@ Item {
         }
     }
 
-    // ==================================================================
-    // 2. 桌面图标（左列）
-    // ==================================================================
-    Column {
+    /*
+     * 桌面图标。
+     *
+     * 用 Grid（列优先）而不是原来的 Column：桌面目录里可能有孩子自己建的
+     * 文件夹，多出来的图标要往**右**长第二列，而不是一直往下钻到程序坞
+     * 底下看不见 —— 真桌面的图标也是先铺满一列再开下一列。
+     * rows 按可用高度算：窗口矮的时候一列只放得下四个，正好是固定工具的
+     * 数量，桌面文件夹从第二列开始。
+     */
+    Grid {
         id: desktopIcons
 
         x: 20
         y: topBar.height + 22
         spacing: 12
         z: 2
+
+        flow: Grid.TopToBottom
+        // 132 = 程序坞（74 + 底边 16）+ 图标到底边留的 42
+        rows: Math.max(1, Math.floor((desk.height - y - 132) / 116))
+
+        /*
+         * 右键菜单开着的时候禁掉图标。
+         *
+         * HoverHandler 不吃鼠标，所以全屏的菜单层拦不住「鼠标划过下面的图标
+         * 让它放大」—— 菜单开着、图标在背后一张张弹起来，很乱。enabled: false
+         * 会让 HoverHandler 和 TapHandler 一起停掉，外观不变（DesktopIcon 不按
+         * enabled 改颜色），菜单一收起立刻恢复。
+         */
+        enabled: !contextMenu.open
 
         Repeater {
             model: desk.tools
@@ -339,13 +648,45 @@ Item {
             }
         }
 
-        // 回主界面的入口。桌面图标里也放一份，因为孩子从「全部应用」进来后，
-        // 第一反应往往是回到原来那个彩色主页，而不是去点右上角。
+        // 「全部应用」入口。桌面只放工具，故事屋 / 游戏乐园 / 安全学堂 / 眼保健操
+        // 和外部应用都在抽屉里 —— 和真电脑一样，桌面上摆的是常用的，
+        // 其余的进「开始菜单」找。
         DesktopIcon {
             label: "全部应用"
             glyph: "grid"
             accent: "#8A7565"
-            onActivated: desk.navWin.popPage()
+            onActivated: desk.openAllApps()
+        }
+
+        /*
+         * 桌面目录里的文件夹。
+         *
+         * 只显示文件夹，不显示文件：文件要按类型配图标、双击要决定「用哪个
+         * 程序打开」，那是文件管理器的活。文件夹只有一件事可做 —— 进去看看，
+         * 而我们有现成的文件管理器。这也让右键「新建文件夹」有了落点：
+         * 建完立刻在这里出现一个图标，孩子看得见结果。
+         *
+         * 没有桌面目录时 DesktopFiles 会停在家目录，所以这里必须再判断一次
+         * isDir —— 不能只靠「模型里有什么」。
+         */
+        Repeater {
+            model: DesktopFiles
+
+            DesktopIcon {
+                required property string name
+                required property string filePath
+                required property bool isDir
+
+                // 两道条件缺一不可：isDir 过滤掉文件；desktopDir 为空时
+                // DesktopFiles 会停在家目录（构造函数默认），不拦住的话
+                // 家目录里的一堆文件夹会跑到桌面上来。
+                visible: isDir && desk.desktopDir.length > 0
+                label: name
+                glyph: "folder"
+                accent: "#E0A23C"
+
+                onActivated: desk.openFilesAt(filePath)
+            }
         }
     }
 
@@ -363,7 +704,7 @@ Item {
         color: "#40FFFFFF"
         border.width: 1
         border.color: "#4DFFFFFF"
-        visible: openWindows.count === 0
+        visible: desk.showTips && openWindows.count === 0
 
         Text {
             id: tips
@@ -457,7 +798,114 @@ Item {
     }
 
     // ==================================================================
-    // 4. 顶部状态条
+    // 3.5 桌面右键
+    //
+    // 单独一层 MouseArea，只认右键，z 压在桌面图标（2）之上、窗口（5）之下：
+    //   · 右键落在图标上 —— 照样弹桌面菜单（图标没有自己的菜单，统一一份
+    //     更省事，孩子也不用记「哪个地方该右键」）；
+    //   · 右键落在窗口里 —— 窗口在 z 5，事件在那一层就被窗口自己的控件接走了，
+    //     不会掉到这里来；
+    //   · 只声明 Qt.RightButton，所以左键完全不经过它，图标照常单击打开。
+    //     （MouseArea 对「没声明接受的按钮」会 ignore，事件继续往下传。）
+    // ==================================================================
+    MouseArea {
+        anchors.fill: parent
+        z: 3
+        acceptedButtons: Qt.RightButton
+
+        // 用 onPressed 而不是 onClicked：右键菜单在真桌面上是「按下就出来」，
+        // 等松手才弹会有一拍延迟；而且按下后如果手抖挪了两像素，clicked
+        // 就不触发了 —— 菜单干脆不出来。
+        onPressed: (mouse) => {
+            // 抽屉展开时右键：不弹菜单。抽屉本身是模态的一块，在它上面再叠
+            // 一层菜单，两个浮层抢焦点，点哪儿都像没反应。
+            if (appDrawer.open) {
+                return;
+            }
+            contextMenu.popup(mouse.x, mouse.y);
+        }
+    }
+
+    // ==================================================================
+    // 3.6 右键菜单本体
+    //
+    // z 1000：压过窗口（≤400）、抽屉（890）、顶栏和程序坞（900），但仍然
+    // 低于外部应用的启动遮罩（1200）—— 遮罩出来的时候，屏幕上不该还有
+    // 一张可以点的菜单。
+    // ==================================================================
+    DesktopContextMenu {
+        id: contextMenu
+
+        z: 1000
+        items: desk.contextItems()
+
+        onTriggered: (action) => desk.handleContextAction(action)
+
+        // 在菜单外面又点了一次右键：换个位置重开。真桌面就是这个行为 ——
+        // 菜单跟着鼠标走，不用先点一下把旧的关掉。
+        onContextRequested: (x, y) => contextMenu.popup(x, y)
+    }
+
+    // ==================================================================
+    // 4. 「全部应用」抽屉
+    //
+    // z 压在顶栏/程序坞（900）下面、窗口（≤400）上面：遮罩把桌面和窗口压暗，
+    // 顶栏和程序坞留在最前面 —— 抽屉升起来的时候，「家长」和程序坞照样能点。
+    // 详见图纸 AppDrawer.qml 的头注释。
+    // ==================================================================
+    AppDrawer {
+        id: appDrawer
+
+        z: 890
+        apps: desk.drawerApps
+        onActivated: desk.activateDrawerApp(entry)
+    }
+
+    /*
+     * 拉起外部应用时的等待遮罩。
+     *
+     * 这段原来在 HomePage 里；抽屉接管「点应用」之后，启动就发生在本页，
+     * 遮罩也得跟过来，否则点完图标什么反馈都没有（外部应用起来要一两秒）。
+     * z 高于一切：这期间屏幕上不该还有别的东西在动。
+     */
+    Rectangle {
+        id: launchingOverlay
+
+        anchors.fill: parent
+        z: 1200
+        visible: AppLauncher.running
+        color: "#EEFFF8EE"
+
+        ColumnLayout {
+            anchors.centerIn: parent
+            spacing: 18
+
+            BusyIndicator {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: 56
+                Layout.preferredHeight: 56
+                running: launchingOverlay.visible
+            }
+
+            Text {
+                Layout.alignment: Qt.AlignHCenter
+                text: "正在打开 " + AppLauncher.runningName
+                font.pixelSize: 23
+                font.weight: Font.DemiBold
+                color: "#4A3B32"
+            }
+
+            Text {
+                Layout.alignment: Qt.AlignHCenter
+                text: "玩完记得回来哦"
+                font.pixelSize: 15
+                color: "#9B8574"
+            }
+        }
+    }
+
+    // ==================================================================
+    // 5. 顶部状态条
     // ==================================================================
     Rectangle {
         id: topBar
@@ -471,6 +919,12 @@ Item {
         gradient: Gradient {
             GradientStop { position: 0.0; color: "#4DFFFFFF" }
             GradientStop { position: 1.0; color: "#00FFFFFF" }
+        }
+
+        // 吃掉落在状态条上的右键。不吃的话事件会穿到下面那层桌面右键，
+        // 在孩子点「家长」旁边时弹出一张桌面菜单，位置和场合都不对。
+        TapHandler {
+            acceptedButtons: Qt.RightButton
         }
 
         RowLayout {
@@ -504,45 +958,137 @@ Item {
                 Layout.fillWidth: true
             }
 
+            /*
+             * 天气：只剩状态条里的一个小胶囊。
+             *
+             * 原来首页有一整条带逐小时预报的卡片（WeatherCard.qml），首页并进
+             * 桌面后那条卡片就没了去处 —— 但天气本身不能凭空消失。桌面上要的
+             * 是「一眼看到几度」，逐小时属于「想看才看」，所以这里只留
+             * 图标 + 温度，完整卡片留给 HomePage（启动兜底页）继续用。
+             *
+             * 家长在后台关掉天气、或者没有数据时整块隐藏，不留空位。
+             */
+            RowLayout {
+                Layout.alignment: Qt.AlignVCenter
+                spacing: 5
+                visible: Settings.weatherEnabled && Weather.available
+
+                GlyphIcon {
+                    Layout.preferredWidth: 16
+                    Layout.preferredHeight: 16
+                    name: Weather.glyph
+                    // 统一用状态条这套棕，不按天气换色：这条上已经有时钟和
+                    // 剩余时间两块，再来一个彩色图标会显得乱。
+                    color: "#8A6A3A"
+                }
+
+                Text {
+                    text: Weather.tempText
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                    color: "#6B5A4C"
+                }
+            }
+
             Text {
                 text: desk.nowDate + "  " + desk.nowTime
                 font.pixelSize: 13
                 color: "#7A6759"
             }
 
-            // 回主页。做成一个明显的胶囊按钮，而不是角落里的小图标 ——
-            // 孩子要「逃离」桌面时不该去找。
+            // 剩余时间。
+            //
+            // 这块原来是首页那颗橙色胶囊，桌面变主页之后**不能丢**：孩子要在
+            // 第一眼就看得到「今天还能玩多久」，时间快用完时才有心理准备；
+            // 家长也靠它一眼判断要不要进后台加时长。做成窄胶囊，够一行放下
+            // 「还能玩 25:00」，不和右上角那颗「家长」抢位置。
             Rectangle {
-                Layout.preferredWidth: homeText.implicitWidth + 30
+                Layout.preferredHeight: 30
+                Layout.preferredWidth: timeChip.implicitWidth + 28
+                radius: 15
+                color: ScreenTime.lockedOut ? "#FFD9D2" : "#FFE0B2"
+                border.width: 1
+                border.color: ScreenTime.lockedOut ? "#F5B7B1" : "#FFCC94"
+
+                RowLayout {
+                    id: timeChip
+
+                    anchors.centerIn: parent
+                    spacing: 6
+
+                    GlyphIcon {
+                        Layout.preferredWidth: 14
+                        Layout.preferredHeight: 14
+                        name: "hourglass"
+                        color: ScreenTime.lockedOut ? "#C0392B" : "#E65100"
+                    }
+
+                    Text {
+                        text: ScreenTime.lockedOut
+                              ? "今天的时间用完啦"
+                              : ("还能玩 " + ScreenTime.remainingText)
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                        color: ScreenTime.lockedOut ? "#C0392B" : "#E65100"
+                    }
+                }
+            }
+
+            // 家长入口。
+            //
+            // 这个位置原来是「回主页」——桌面成了主页以后它就没事可做了
+            // （点了还是这一页）。正好留给家长：右上角、够显眼但不刺眼，
+            // 孩子看得到、进不去。
+            //
+            // 交互和首页那颗「家长」完全一样：先走 ParentGatePage 验密码
+            // （purpose = dashboard），验过才进家长后台。别在这里做成「直接
+            // 进后台」或者「长按 3 秒」之类的隐藏手势 —— 家长换个鼠标就没辙，
+            // 而孩子迟早会试出来。
+            Rectangle {
+                Layout.preferredWidth: parentRow.implicitWidth + 28
                 Layout.preferredHeight: 30
                 radius: 15
-                color: homeHover.hovered ? "#FFFFFF" : "#D9FFFFFF"
+                color: parentHover.hovered ? "#FFFFFF" : "#D9FFFFFF"
                 border.width: 1
                 border.color: "#66FFFFFF"
 
-                Text {
-                    id: homeText
+                RowLayout {
+                    id: parentRow
 
                     anchors.centerIn: parent
-                    text: "回主页"
-                    font.pixelSize: 13
-                    font.weight: Font.DemiBold
-                    color: "#4A3B32"
+                    spacing: 6
+
+                    // 小盾牌：一眼看出「这是大人用的」，比只写「家长」更明确
+                    GlyphIcon {
+                        Layout.preferredWidth: 14
+                        Layout.preferredHeight: 14
+                        name: "guard"
+                        color: "#8A7565"
+                    }
+
+                    Text {
+                        id: parentText
+
+                        text: "家长"
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                        color: "#4A3B32"
+                    }
                 }
 
                 HoverHandler {
-                    id: homeHover
+                    id: parentHover
                 }
 
                 TapHandler {
-                    onTapped: desk.navWin.popPage()
+                    onTapped: desk.openParent()
                 }
             }
         }
     }
 
     // ==================================================================
-    // 5. 底部程序坞
+    // 6. 底部程序坞
     // ==================================================================
     Rectangle {
         id: dock
@@ -557,6 +1103,11 @@ Item {
         color: "#D9FFFFFF"
         border.width: 1
         border.color: "#73FFFFFF"
+
+        // 和状态条一样：程序坞上的右键不该弹桌面菜单
+        TapHandler {
+            acceptedButtons: Qt.RightButton
+        }
 
         // 投影：坞是浮在壁纸上的，没有阴影会和背景糊在一起
         Rectangle {
@@ -599,7 +1150,7 @@ Item {
                 glyph: "grid"
                 accent: "#8A7565"
                 tip: "全部应用"
-                onActivated: desk.navWin.popPage()
+                onActivated: desk.openAllApps()
             }
         }
     }
@@ -623,5 +1174,69 @@ Item {
         id: taskManagerPage
 
         TaskManagerPage {}
+    }
+
+    // ==================================================================
+    // 计时：屏幕上这块时间归本页管
+    //
+    // 这段原来在 HomePage 里。现在 HomePage 只剩启动兜底，平时根本不实例化，
+    // 计时交给它会出现「今天一直待在桌面，时间却一点没扣」。
+    // 桌面是栈底、开机就在，起停放在这里才靠得住。
+    // ==================================================================
+    Connections {
+        target: AppLauncher
+
+        function onRunningChanged() {
+            // 外部应用占着屏幕时暂停计时：那段时间算在那个应用上，
+            // 但总账是同一本，所以这里只是暂停结束后的自动恢复点。
+            if (AppLauncher.running) {
+                ScreenTime.pause();
+            } else {
+                Kiosk.toFront();
+                ScreenTime.start();
+            }
+        }
+
+        /*
+         * 外部应用没起来（Exec 写错、程序被卸载、家长填的网址打不开）时
+         * 说一句。原来这条在 HomePage 里，抽屉接管启动之后必须跟过来 ——
+         * 否则点完图标，遮罩退掉、什么都没发生，孩子只会一直点。
+         */
+        function onLaunchFailed(reason) {
+            if (desk.navWin) {
+                desk.navWin.flashNavError(reason);
+            }
+        }
+    }
+
+    Connections {
+        target: ScreenTime
+
+        function onLimitReached() {
+            // 只推一次：桌面常驻，HomePage 之类被弹走的页面已经不管这事了，
+            // 不会出现两层锁定页叠在一起。
+            if (desk.navWin) {
+                desk.navWin.pushPage(Qt.resolvedUrl("LockoutPage.qml"));
+            }
+        }
+    }
+
+    /*
+     * 启动收尾：先校一次时钟，再看要不要开始计时。
+     *
+     * 注意：这个文件里 **只能有这一个** Component.onCompleted。同一个对象对
+     * 同一个属性赋两次值，QML 只给一行 `Property value set multiple times`，
+     * 看着像无害告警，实测却是整页都没建起来 —— StackView 拿不到初始页，
+     * 开机就是一片空窗口（踩过一次）。以后要加启动逻辑，写进这里，
+     * 别在文件别处再开一个。
+     */
+    Component.onCompleted: {
+        tickClock();
+
+        // 引导还没走完时，这一页只是垫在引导盖层下面（见 Main.qml），
+        // 那时候不该开始扣时间。
+        if (Settings.onboardingDone) {
+            ScreenTime.start();
+        }
     }
 }

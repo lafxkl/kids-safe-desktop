@@ -306,6 +306,8 @@ qt_add_resources(kidssafe "qml"
         # （报 XxxPage / DesktopWindow is not a type），编译期完全不报错 ——
         # qrc 里没有这个文件，QML 引擎只能在运行时才说找不到。
         src/qml/DesktopPage.qml
+        src/qml/AppDrawer.qml
+        src/qml/DesktopContextMenu.qml
         src/qml/DesktopWindow.qml
         src/qml/DesktopIcon.qml
         src/qml/DockButton.qml

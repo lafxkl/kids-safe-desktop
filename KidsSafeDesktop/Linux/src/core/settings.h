@@ -57,6 +57,14 @@ class Settings : public QObject
     Q_PROPERTY(int eyeCareStartHour READ eyeCareStartHour WRITE setEyeCareStartHour NOTIFY changed)
     Q_PROPERTY(int eyeCareEndHour READ eyeCareEndHour WRITE setEyeCareEndHour NOTIFY changed)
 
+    // ── 桌面外观 ───────────────────────────────────────────────
+    /// 壁纸风格：`morning`（晨曦，默认）/ `noon`（午后）/ `dusk`（黄昏）。
+    ///
+    /// 只存 id 不存颜色：配色写在 QML 里，这里存的是「选了哪一张」。
+    /// 之所以放进设置而不是只留在内存：孩子挑好一张壁纸，下次开机应该还是
+    /// 那一张 —— 会退回去的个性化等于没有。
+    Q_PROPERTY(QString wallpaperId READ wallpaperId WRITE setWallpaperId NOTIFY changed)
+
     // ── 语言 ───────────────────────────────────────────────────
     /// 启动时选的语言：`zh_CN`（默认）或 `en_US`。
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY changed)
@@ -123,6 +131,9 @@ public:
     QString language() const { return m_language; }
     void setLanguage(const QString &value);
 
+    QString wallpaperId() const { return m_wallpaperId; }
+    void setWallpaperId(const QString &value);
+
     bool english() const { return m_language.startsWith(QLatin1String("en"), Qt::CaseInsensitive); }
 
     bool vnAllowed() const { return english(); }
@@ -178,4 +189,6 @@ private:
     /// 界面语言。默认中文：老用户升级上来不会突然变成英文，
     /// 也不会突然多出一个吉里吉里入口。
     QString m_language = QStringLiteral("zh_CN");
+
+    QString m_wallpaperId = QStringLiteral("morning");
 };

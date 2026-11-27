@@ -495,6 +495,27 @@ int main(int argc, char *argv[])
     // 桌面上的三个工具。都做成单例：kiosk 里一次只可能开一个窗口，
     // 每个页面各 new 一份会让「终端」在切页面时留下孤儿 shell 进程。
     auto *files = new FileModel(&app);
+    /*
+     * 桌面专用的另一份目录模型。
+     *
+     * FileModel 表示「当前正看着的那一个目录」，文件管理器和桌面共用一份的
+     * 话，右键「新建文件夹」、桌面图标刷新都会把文件管理器正在看的位置
+     * 跟着拽走。单开一份、固定在桌面目录，两边互不干扰。
+     *
+     * 没有桌面目录（精简安装、纯 kiosk 镜像）时不导航：模型停在它自己的
+     * 默认目录，QML 那边靠 Files.places 里有没有「桌面」来决定要不要画
+     * 文件夹图标，不会误把家目录的文件夹铺到桌面上。
+     */
+    auto *desktopFiles = new FileModel(&app);
+    const QString deskDir = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
+    if (!deskDir.isEmpty() && QFileInfo(deskDir).isDir()) {
+        const QString err = desktopFiles->navigate(deskDir);
+        if (!err.isEmpty()) {
+            qWarning() << "[desktop] 桌面目录打不开：" << err;
+        }
+    } else {
+        qInfo() << "[desktop] 没有桌面目录，桌面只显示固定工具";
+    }
     auto *procs = new ProcModel(&app);
     auto *term = new Terminal(&app);
     // 开机自启 / 崩溃自愈：只写用户目录（XDG autostart 或 systemd --user 单元）。
@@ -525,6 +546,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("KidsSafe", 1, 0, "Reports", reports);
     qmlRegisterSingletonInstance("KidsSafe", 1, 0, "Netplay", netplay);
     qmlRegisterSingletonInstance("KidsSafe", 1, 0, "Files", files);
+    qmlRegisterSingletonInstance("KidsSafe", 1, 0, "DesktopFiles", desktopFiles);
     qmlRegisterSingletonInstance("KidsSafe", 1, 0, "Processes", procs);
     qmlRegisterSingletonInstance("KidsSafe", 1, 0, "Term", term);
     qmlRegisterSingletonInstance("KidsSafe", 1, 0, "Startup", startup);
@@ -544,6 +566,16 @@ int main(int argc, char *argv[])
     qInfo() << "[app] 启动，模式："
             << (windowed ? "窗口（调试）"
                          : (kiosk->sessionMode() ? "kiosk 会话" : "全屏"));
+
+    /*
+     * 构建戳：__DATE__ / __TIME__ 是**编译这份二进制**的时间，不是运行时间。
+     *
+     * 排障时最常见的一幕是「改了没生效」—— 实际跑的是旧二进制（PATH 里
+     * /usr/local/bin 的旧安装），或者 QML 没重新 configure 进 qrc。日志里
+     * 有这一行，对一下就知道看的是不是当次构建，不用再靠猜。
+     */
+    qInfo().noquote() << "[app] 构建于" << QStringLiteral(__DATE__ " " __TIME__)
+                      << "| Qt" << QStringLiteral(QT_VERSION_STR);
 
 #ifdef KIDSSAFE_WEBENGINE
     // 网页渲染走的是 GPU 还是软件。排障第一条就看这里：
