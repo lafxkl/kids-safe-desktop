@@ -28,6 +28,16 @@ Item {
 
     signal activated()
 
+    /*
+     * 在图标上按了右键。
+     *
+     * 不带坐标：桌面那边要把菜单弹在图标旁边，用 item.mapToItem 自己算更准
+     * （图标有缩放、有布局偏移，把本地坐标传出去反而容易算歪）。固定工具
+     * （文件管理器 / 终端 / 任务管理器 / 全部应用）不接这个信号 —— 它们不是
+     * 磁盘上的东西，改名和删除对它们没有意义。
+     */
+    signal contextRequested()
+
     implicitWidth: 96
     implicitHeight: 104
 
@@ -111,9 +121,21 @@ Item {
     }
 
     TapHandler {
-        // 只认左键。右键在儿童机上没有约定俗成的含义，
-        // 绑一个「删除」之类的操作反而危险。
+        // 只认左键。单击直接打开 —— 这里不用双击，理由见头注释。
         acceptedButtons: Qt.LeftButton
         onTapped: root.activated()
+    }
+
+    // 右键：交给外面弹「打开 / 重命名 / 删除」那套菜单。
+    //
+    // 用 MouseArea 而不是第二个 TapHandler：MouseArea 在**按下**的那一刻就
+    // 拿走右键，桌面那层全屏右键 MouseArea 因此收不到。TapHandler 要等手势
+    // 判定完才 accept，中间那几帧可能已经被下面那层接走了 —— 表现就是
+    // 「右键图标弹出的是桌面菜单」。只声明 RightButton，所以它不看左键，
+    // 左键照旧交给上面的 TapHandler（单击打开）。
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+        onPressed: root.contextRequested()
     }
 }

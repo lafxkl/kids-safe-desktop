@@ -250,6 +250,21 @@ QVariantMap FileModel::at(int row) const
     };
 }
 
+int FileModel::rowOf(const QString &path) const
+{
+    if (path.isEmpty()) {
+        return -1;
+    }
+    // 比较前统一成绝对路径：界面上拼出来的路径可能带多余斜杠或「..」。
+    const QString wanted = QFileInfo(path).absoluteFilePath();
+    for (int i = 0; i < m_rows.size(); ++i) {
+        if (m_rows.at(i).path == wanted) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 void FileModel::watchCurrent()
 {
     // addPath 一个已经盯着的路径会返回 false 并打一行 warning，先比一下再动。

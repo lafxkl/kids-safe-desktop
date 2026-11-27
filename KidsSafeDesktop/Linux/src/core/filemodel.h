@@ -131,6 +131,16 @@ public:
      */
     Q_INVOKABLE QVariantMap at(int row) const;
 
+    /**
+     * 按绝对路径找行号，找不到返回 -1。
+     *
+     * 桌面上右键一个文件夹 → 弹菜单 → 用户确认改名/删除，中间隔着几百毫秒
+     * 甚至几秒。这期间目录可能被 watcher 重读过（别的程序也在往桌面写东西），
+     * 当初记下的行号就指向别人了 —— 结果删掉的是另一个文件夹。所以界面只
+     * 记路径，动手之前再换一次行号。
+     */
+    Q_INVOKABLE int rowOf(const QString &path) const;
+
 signals:
     void pathChanged();
     void countChanged();

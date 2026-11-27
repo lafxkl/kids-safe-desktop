@@ -136,6 +136,18 @@ Item {
         return "";
     }
 
+    /*
+     * 右键落在某个桌面文件夹上时，这一对记的是那个文件夹。
+     *
+     * 只记路径（外加名字给对话框显示）：菜单弹出到用户点确认之间可能过去
+     * 好几秒，期间目录被 watcher 重读过，行号就会指向别的东西 —— 那样删掉
+     * 的会是另一个文件夹。所以动手前用 DesktopFiles.rowOf(路径) 重新换行号。
+     *
+     * 空串 = 现在弹的是「桌面空白处」那份菜单。
+     */
+    property string menuTargetPath: ""
+    property string menuTargetName: ""
+
     // ------------------------------------------------------------------
     // 时钟：状态条右上角。10 秒刷一次就够 —— 只显示到分钟，秒针是多余的。
     // ------------------------------------------------------------------
@@ -362,6 +374,11 @@ Item {
      * 返回的是普通 JS 数组，DesktopContextMenu 只负责画。
      */
     function contextItems() {
+        // 右键落在某个文件夹上：换成那个文件夹的菜单
+        if (desk.menuTargetPath.length > 0) {
+            return desk.itemContextItems();
+        }
+
         const wp = [];
         for (let i = 0; i < desk.wallpapers.length; ++i) {
             const w = desk.wallpapers[i];
@@ -396,8 +413,55 @@ Item {
         ];
     }
 
+    /*
+     * 右键落在桌面文件夹上时的菜单。
+     *
+     * 和空白处那份分开，因为这里每一项都作用于**某一个**文件夹：改的是眼前
+     * 这个东西，所以「打开 / 重命名 / 删除」排前面；桌面级的「新建 / 刷新」
+     * 放后面当顺手的入口。真桌面也是这个排法。
+     *
+     * 删除只删文件夹、走回收站（FileModel::removeItem 是 rename 进
+     * ~/.local/share/Trash，不是 unlink），所以「手滑删了」还能捞回来。
+     * 桌面上的固定工具（文件管理器 / 终端 / 任务管理器 / 全部应用）根本
+     * 不接右键，它们不是磁盘上的东西，没有「重命名」可言。
+     */
+    function itemContextItems() {
+        return [
+            { "action": "itemOpen", "label": "打开", "glyph": "folder" },
+            { "separator": true },
+            { "action": "itemRename", "label": "重命名", "glyph": "pencil" },
+            { "action": "itemDelete", "label": "删除", "glyph": "trash" },
+            { "separator": true },
+            { "action": "newFolder", "label": "新建文件夹", "glyph": "plus" },
+            { "action": "refresh", "label": "刷新桌面", "glyph": "refresh" }
+        ];
+    }
+
+    /*
+     * 在文件夹图标旁边弹出它的菜单。
+     *
+     * 位置取图标自身的 55% / 35% 处（不是左上角）：菜单盖住图标一角，
+     * 一眼能看出「这份菜单说的是这个图标」，比弹在鼠标精确坐标更像桌面。
+     */
+    function showItemMenu(item, name, path) {
+        desk.menuTargetName = name;
+        desk.menuTargetPath = path;
+        const p = item.mapToItem(desk, item.width * 0.55, item.height * 0.35);
+        contextMenu.popup(p.x, p.y);
+    }
+
     function handleContextAction(action) {
-        if (action === "allApps") {
+        // 先取出来再处理：动作里可能又去改这些属性（比如刷新后重新点菜单）
+        const targetPath = desk.menuTargetPath;
+        const targetName = desk.menuTargetName;
+
+        if (action === "itemOpen") {
+            desk.openFilesAt(targetPath);
+        } else if (action === "itemRename") {
+            itemDialog.askRename(targetPath, targetName);
+        } else if (action === "itemDelete") {
+            itemDialog.askDelete(targetPath, targetName);
+        } else if (action === "allApps") {
             desk.openAllApps();
         } else if (action === "newFolder") {
             desk.newDesktopFolder();
@@ -673,6 +737,8 @@ Item {
             model: DesktopFiles
 
             DesktopIcon {
+                id: folderIcon
+
                 required property string name
                 required property string filePath
                 required property bool isDir
@@ -686,6 +752,10 @@ Item {
                 accent: "#E0A23C"
 
                 onActivated: desk.openFilesAt(filePath)
+
+                // 右键：重命名 / 删除 / 打开。传图标自己进去，菜单才能弹在
+                // 图标边上；菜单只记路径，不记行号（见 menuTargetPath 的注释）。
+                onContextRequested: desk.showItemMenu(folderIcon, name, filePath)
             }
         }
     }
@@ -798,19 +868,19 @@ Item {
     }
 
     // ==================================================================
-    // 3.5 桌面右键
+    // 3.5 桌面右键（空白处）
     //
-    // 单独一层 MouseArea，只认右键，z 压在桌面图标（2）之上、窗口（5）之下：
-    //   · 右键落在图标上 —— 照样弹桌面菜单（图标没有自己的菜单，统一一份
-    //     更省事，孩子也不用记「哪个地方该右键」）；
-    //   · 右键落在窗口里 —— 窗口在 z 5，事件在那一层就被窗口自己的控件接走了，
-    //     不会掉到这里来；
+    // 单独一层 MouseArea，只认右键，z 压在桌面图标（2）**之下**、壁纸之上：
+    //   · 右键落在文件夹图标上 —— 图标自己的 TapHandler 先接住，弹的是
+    //     「打开 / 重命名 / 删除」那份菜单，不会掉到这里来；
+    //   · 右键落在固定工具上 —— 它们没有右键处理，事件继续往下走，弹桌面菜单；
+    //   · 右键落在窗口里 —— 窗口在 z 5，事件在那一层就被窗口自己的控件接走了；
     //   · 只声明 Qt.RightButton，所以左键完全不经过它，图标照常单击打开。
     //     （MouseArea 对「没声明接受的按钮」会 ignore，事件继续往下传。）
     // ==================================================================
     MouseArea {
         anchors.fill: parent
-        z: 3
+        z: 1
         acceptedButtons: Qt.RightButton
 
         // 用 onPressed 而不是 onClicked：右键菜单在真桌面上是「按下就出来」，
@@ -822,6 +892,10 @@ Item {
             if (appDrawer.open) {
                 return;
             }
+            // 空白处 = 「桌面」这份菜单。清掉图标目标，否则会把上一次那个
+            // 文件夹的菜单又弹一遍。
+            desk.menuTargetPath = "";
+            desk.menuTargetName = "";
             contextMenu.popup(mouse.x, mouse.y);
         }
     }
@@ -842,8 +916,241 @@ Item {
         onTriggered: (action) => desk.handleContextAction(action)
 
         // 在菜单外面又点了一次右键：换个位置重开。真桌面就是这个行为 ——
-        // 菜单跟着鼠标走，不用先点一下把旧的关掉。
-        onContextRequested: (x, y) => contextMenu.popup(x, y)
+        // 菜单跟着鼠标走，不用先点一下把旧的关掉。这里要顺手清掉图标目标：
+        // 菜单外面是桌面空白处，弹的应该是「桌面」那份，不是刚才那个文件夹的。
+        onContextRequested: (x, y) => {
+            desk.menuTargetPath = "";
+            desk.menuTargetName = "";
+            contextMenu.popup(x, y);
+        }
+    }
+
+    // ==================================================================
+    // 3.7 重命名 / 删除 的小对话框
+    //
+    // 两个操作都落在磁盘上，所以要挡住整页、要一次明确的确认：
+    //   · 重命名：输入框预填原名、全选，打开就能直接打新的（改名的常规操作）；
+    //   · 删除：只给「取消 / 放回收站」，按钮上写清后果 —— 删除走的是
+    //     FileModel::removeItem，也就是 ~/.local/share/Trash，不是真的抹掉，
+    //     家长还能从回收站找回来。
+    //
+    // z 1100：在右键菜单（1000）之上 —— 菜单已经收起，但它淡出的那一帧
+    // 还在，对话框必须压过去；低于外部应用的启动遮罩（1200）。
+    // ==================================================================
+    Item {
+        id: itemDialog
+
+        anchors.fill: parent
+        z: 1100
+        visible: mode.length > 0
+
+        property string mode: ""      // "rename" | "delete"
+        property string path: ""
+        property string draft: ""
+
+        function askRename(targetPath, currentName) {
+            mode = "rename";
+            path = targetPath;
+            draft = currentName;
+            // 等输入框真正可见再抢焦点：模式还是 rename 的那一帧，
+            // TextInputBox 可能还没布局好，forceActiveFocus 会落空。
+            Qt.callLater(function () {
+                nameBox.takeFocus(true);
+            });
+        }
+
+        function askDelete(targetPath, currentName) {
+            mode = "delete";
+            path = targetPath;
+            draft = currentName;
+        }
+
+        function close() {
+            mode = "";
+            path = "";
+            draft = "";
+        }
+
+        function confirm() {
+            if (path.length === 0) {
+                close();
+                return;
+            }
+            // 重新换行号：菜单弹出到这里可能已经过了几秒，行号早就不作数了。
+            const row = DesktopFiles.rowOf(path);
+            if (row < 0) {
+                close();
+                if (desk.navWin) {
+                    desk.navWin.flashTip("这个文件夹已经不在了");
+                }
+                return;
+            }
+
+            const renaming = (mode === "rename");
+            const err = renaming ? DesktopFiles.renameItem(row, draft)
+                                 : DesktopFiles.removeItem(row);
+            close();
+            if (desk.navWin) {
+                desk.navWin.flashTip(err.length > 0
+                                     ? err
+                                     : (renaming ? "改好名字了" : "放进回收站了"));
+            }
+        }
+
+        // 遮罩：点外面 = 取消。右键也一起吃掉，否则会穿到桌面上再弹一张菜单。
+        Rectangle {
+            anchors.fill: parent
+            color: "#593A2C1F"
+
+            TapHandler {
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onTapped: itemDialog.close()
+            }
+        }
+
+        Rectangle {
+            id: dialogCard
+
+            anchors.centerIn: parent
+            width: 400
+            height: dialogColumn.implicitHeight + 46
+            radius: 22
+            color: "#FFFDF8"
+            border.width: 1
+            border.color: "#EBDCC8"
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: -6
+                z: -1
+                radius: parent.radius + 6
+                color: "#1F000000"
+            }
+
+            ColumnLayout {
+                id: dialogColumn
+
+                anchors.fill: parent
+                anchors.margins: 24
+                spacing: 12
+
+                Text {
+                    Layout.fillWidth: true
+                    text: itemDialog.mode === "rename"
+                          ? "给它起个新名字" : "要删掉它吗？"
+                    font.pixelSize: 19
+                    font.weight: Font.Bold
+                    color: "#4A3B32"
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    visible: itemDialog.mode === "delete"
+                    text: "「" + itemDialog.draft + "」会被放进回收站，\n家长可以从回收站把它找回来。"
+                    font.pixelSize: 13
+                    lineHeight: 1.4
+                    color: "#8A7565"
+                    wrapMode: Text.WordWrap
+                }
+
+                TextInputBox {
+                    id: nameBox
+
+                    Layout.fillWidth: true
+                    Layout.topMargin: 2
+                    visible: itemDialog.mode === "rename"
+                    text: itemDialog.mode === "rename" ? itemDialog.draft : ""
+                    placeholder: "文件夹名字"
+                    fontSize: 15
+                    onEdited: (content) => itemDialog.draft = content
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 8
+                    spacing: 10
+
+                    Item {
+                        Layout.fillWidth: true
+                        implicitHeight: 1
+                    }
+
+                    // 取消：次要按钮，描边不填色
+                    Rectangle {
+                        Layout.preferredWidth: 92
+                        Layout.preferredHeight: 40
+                        radius: 14
+                        color: cancelHover.hovered ? "#F3EADF" : "transparent"
+                        border.width: 1
+                        border.color: "#E3D3BF"
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "取消"
+                            font.pixelSize: 15
+                            color: "#7A6759"
+                        }
+
+                        HoverHandler {
+                            id: cancelHover
+                        }
+
+                        TapHandler {
+                            acceptedButtons: Qt.LeftButton
+                            onTapped: itemDialog.close()
+                        }
+                    }
+
+                    // 确认：删除用警示红，改名用品牌橙 —— 两件事严重程度不一样，
+                    // 长得一样会让人手快按错。
+                    Rectangle {
+                        Layout.preferredWidth: 108
+                        Layout.preferredHeight: 40
+                        radius: 14
+                        color: (itemDialog.mode === "delete")
+                               ? (okHover.hovered ? "#D8452F" : "#E2603D")
+                               : (okHover.hovered ? "#E08B2D" : "#EBA640")
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: itemDialog.mode === "delete" ? "放回收站" : "改好了"
+                            font.pixelSize: 15
+                            font.weight: Font.DemiBold
+                            color: "white"
+                        }
+
+                        HoverHandler {
+                            id: okHover
+                        }
+
+                        TapHandler {
+                            acceptedButtons: Qt.LeftButton
+                            onTapped: itemDialog.confirm()
+                        }
+                    }
+                }
+            }
+        }
+
+        // 键盘也能走完：回车确认、Esc 取消。Shortcut 比 TextEdit 先拿到键，
+        // 所以在改名框里按回车是「提交」，不会变成插入一个换行。
+        Shortcut {
+            sequence: "Return"
+            enabled: itemDialog.visible
+            onActivated: itemDialog.confirm()
+        }
+
+        Shortcut {
+            sequence: "Enter"
+            enabled: itemDialog.visible
+            onActivated: itemDialog.confirm()
+        }
+
+        Shortcut {
+            sequence: "Esc"
+            enabled: itemDialog.visible
+            onActivated: itemDialog.close()
+        }
     }
 
     // ==================================================================

@@ -42,6 +42,22 @@ Item {
     implicitHeight: multiline ? 110 : 48
 
     /*
+     * 让输入区拿到键盘焦点，并把光标放到末尾（可选全选）。
+     *
+     * 桌面「重命名」对话框打开时要直接能敲字 —— 不聚焦的话，用户得先点一下
+     * 输入框，等于每次改名多一步。改名的常规操作是「全部选中、直接打新的」，
+     * 所以 selectAll 单独给一个开关。
+     */
+    function takeFocus(selectAll) {
+        edit.forceActiveFocus();
+        if (selectAll) {
+            edit.selectAll();
+        } else {
+            edit.cursorPosition = edit.text.length;
+        }
+    }
+
+    /*
      * 外部改值（例如提交成功后清空）要能落进编辑区。TextEdit 上那条
      * text: box.text 的绑定在用户敲字后不一定还活着，所以这里再补一次
      * 显式同步——值相同时不动，不会把光标弹回开头。
