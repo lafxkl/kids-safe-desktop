@@ -12,7 +12,7 @@ namespace KidsSafeDesktop.Services;
 ///
 /// 三个原则：
 /// 1) **默认打官网**：数据要「同步到官网」，就不能跟着家长自建的服务器走——
-///    那台服务器开发者看不到。地址固定为 https://kids.siguangblog.cc，
+///    那台服务器开发者看不到。地址固定为 https://api.siguangblog.cc，
 ///    需要指向别处（自建/联调）时用偏好项 feedback.base_url 覆盖。
 /// 2) **断网不丢**：提交失败先落到本机队列（AppDataDirectory/feedback_queue.json），
 ///    下次打开家长面板或下次提交时自动补传，用户不用重填一遍。
@@ -20,8 +20,8 @@ namespace KidsSafeDesktop.Services;
 /// </summary>
 public sealed class FeedbackService : IFeedbackService
 {
-    /// <summary>官网地址（与 nginx 反代的 /api/ 同域，避免跨域与证书问题）。</summary>
-    public const string OfficialBase = "https://kids.siguangblog.cc";
+    /// <summary>接口地址（2026-11-30 起独立到 api 域名，服务端 AllowAnyOrigin）。</summary>
+    public const string OfficialBase = "https://api.siguangblog.cc";
 
     private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(12) };
 

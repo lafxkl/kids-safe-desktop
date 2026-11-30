@@ -254,8 +254,9 @@
 (function () {
   'use strict';
 
-  // file:// 直接打开时（本地预览）没有同源 /api，退回线上地址
-  var API = location.protocol === 'file:' ? 'https://kids.siguangblog.cc' : '';
+  // 接口在独立域名上（2026-11-30 起）：官网只放页面，API 走 api.siguangblog.cc。
+  // 服务端 AllowAnyOrigin，跨域没问题；file:// 本地预览也能连上。
+  var API = 'https://api.siguangblog.cc';
 
   // ── 表单状态 ────────────────────────────────────────────────
   var state = {

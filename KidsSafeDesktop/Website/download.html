@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>下载与部署 · 儿童安全桌面（客户端 + 服务端）</title>
-<meta name="description" content="儿童安全桌面客户端下载与家庭服务端部署：Android APK、Windows 安装版与免安装版直接下载；服务端源码部署步骤、配置项与安全边界。全部开源在 Gitee。" />
+<meta name="description" content="儿童安全桌面客户端下载与家庭服务端部署：Android APK、Windows 安装版与免安装版直接下载；服务端源码部署步骤、配置项与安全边界。全部开源在 Gitee 与 GitHub。" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png" />
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -100,7 +100,7 @@
   .pick .p a.go{display:inline-block;font-weight:800;font-size:14.5px}
 
   /* 下载卡片 */
-  .dls{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .dls{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:16px}
   .dl{background:#fff;border:1px solid #F4E5D3;border-radius:20px;padding:22px;
       box-shadow:0 8px 26px rgba(176,96,54,.07);display:flex;flex-direction:column}
   .dl .top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -296,11 +296,11 @@
 <section id="client">
   <div class="wrap">
     <h2 class="sec-title">一、客户端下载</h2>
-    <p class="sec-sub" style="--i:1">手机、平板、Windows 电脑都能装，同一个版本、同一套内容</p>
+    <p class="sec-sub" style="--i:1">手机、平板、Windows 电脑、鸿蒙设备都能装，同一套内容</p>
 
     <div class="verline" style="--i:2">
       <b>v1.20</b>（versionCode 21）　·　约 93 MB　·　2026-11-13 更新<br/>
-      安卓与 Windows 同版本；签名未变更，可直接覆盖安装
+      安卓与 Windows 同版本，签名未变更，可直接覆盖安装；鸿蒙端是独立工程（1.0.0 开发版，见下方 HAP）
     </div>
 
     <div class="dls">
@@ -324,6 +324,17 @@
         <div class="meta"><b>约 140 MB</b> · zip</div>
         <a class="btn alt" href="downloads/KidsSafeDesktop-1.20-win.zip">下载压缩包</a>
         <div class="note">解压到任意目录后双击主程序；因为不写注册表，所以没有右键启动项。</div>
+      </div>
+      <div class="dl" style="--i:6">
+        <div class="top"><span class="ico">🌸</span><h3>HarmonyOS 鸿蒙</h3></div>
+        <div class="sub">HarmonyOS 5 / NEXT · 手机 / 平板</div>
+        <div class="meta"><b>约 19 MB</b> · hap（开发版）</div>
+        <a class="btn alt" href="downloads/KidsSafeDesktop-1.0.0-harmony.hap">下载 HAP</a>
+        <div class="note">
+          当前是<b>未签名</b>构建，普通设备不能直接安装：用 DevEco Studio 打开仓库里的
+          <code>Harmony/</code> 工程，配置签名（自动签名或 AGC 证书）后重新打包/重签即可。
+          只做内容管理，不含系统级锁机（鸿蒙消费级设备不开放该能力）。
+        </div>
       </div>
     </div>
 
@@ -535,6 +546,7 @@ dotnet out/KidsSafeServer.dll</pre>
     <a href="https://pd.qq.com/s/doahjnw75" target="_blank" rel="noopener">QQ 频道</a>
     <a href="https://kids.lanzouu.com/iW1St4ft5cef" target="_blank" rel="noopener">蓝奏云备用下载</a>
     <a href="https://gitee.com/lafxluc/kids-safe-desktop" target="_blank" rel="noopener">Gitee</a>
+    <a href="https://github.com/lafxkl/kids-safe-desktop" target="_blank" rel="noopener">GitHub</a>
   </div>
 </footer>
 

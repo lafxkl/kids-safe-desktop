@@ -24,7 +24,7 @@ namespace {
 QString defaultBase()
 {
     const auto env = qEnvironmentVariable("KIDSSAFE_FEEDBACK_URL").trimmed();
-    return env.isEmpty() ? QStringLiteral("https://kids.siguangblog.cc") : env;
+    return env.isEmpty() ? QStringLiteral("https://api.siguangblog.cc") : env;
 }
 
 QString newId()

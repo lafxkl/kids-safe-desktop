@@ -8,9 +8,10 @@
     为什么用容器：目标机是 CentOS 7（glibc 2.17），.NET 8+ 的自包含程序在那上面起不来
     （报 GLIBC_2.28 not found）。镜像里自带 glibc，绕开系统版本问题，也不用在服务器上装 SDK。
 
-    访问方式：容器只监听 127.0.0.1:5180，由 nginx 的 80 端口反代 /api/ 与 /patches/。
-    所以现在用 http://<服务器IP>/api/health 就能访问；以后加域名，把同样的 location
-    复制到域名 vhost 即可，客户端只改「服务器地址」一个地方。
+    访问方式：容器只监听 127.0.0.1:5180，由 nginx 反代 /api/ 与 /patches/。
+    2026-11-30 起接口挂在独立域名 https://api.siguangblog.cc（HTTPS，Let's Encrypt 证书）；
+    客户端「家长服务器」地址填这个域名。官网 kids.siguangblog.cc 只放页面，
+    它的反馈/评论页也直接请求 api 域名（服务端 AllowAnyOrigin）。
 
 .PARAMETER Server
     root@1.2.3.4。省略时读 Scripts\deploy.config.json 的 server。
@@ -104,33 +105,57 @@ Step '解压并重启容器'
 $envArgs = '-e ASPNETCORE_URLS=http://0.0.0.0:5180 -e ASPNETCORE_ENVIRONMENT=Production'
 if ($AdminKey) { $envArgs += " -e Feedback__AdminKey=$AdminKey" }
 
-$remote = @"
+$remote = @'
 set -e
-mkdir -p $RemoteDir/app
-tar xzf /tmp/kidssafe-server.tar.gz -C $RemoteDir/app
+mkdir -p __REMOTE_DIR__/app
+tar xzf /tmp/kidssafe-server.tar.gz -C __REMOTE_DIR__/app
 rm -f /tmp/kidssafe-server.tar.gz
-mkdir -p $RemoteDir/app/wwwroot/patches $RemoteDir/app/data
+mkdir -p __REMOTE_DIR__/app/wwwroot/patches __REMOTE_DIR__/app/data
+
+# 账号库在 MySQL 8.0 容器里，两个容器走同一个 docker 网络。
+# 连接串（含密码）只放服务器本地 __REMOTE_DIR__/mysql.env（chmod 600），
+# 不进仓库、不进部署包；没有这个文件时服务端自动退回 data/accounts.json。
+NET=kidssafe-net
+docker network inspect $NET >/dev/null 2>&1 || docker network create $NET >/dev/null
+ENV_FILE=__REMOTE_DIR__/mysql.env
+DB_ENV=""
+if [ -f "$ENV_FILE" ]; then
+  set -a; . "$ENV_FILE"; set +a
+  # 注意整段要加引号：连接串里有分号和空格，不加引号会被 shell 拆成多个参数
+  DB_ENV="ConnectionStrings__Accounts=Server=$KIDSSAFE_DB_HOST;Port=3306;Database=$KIDSSAFE_DB_NAME;User ID=$KIDSSAFE_DB_USER;Password=$KIDSSAFE_DB_PASS;CharSet=utf8mb4;SslMode=None;AllowPublicKeyRetrieval=true"
+  if ! docker ps --format '{{.Names}}' | grep -qx kidssafe-mysql; then
+    echo "!! kidssafe-mysql 没在运行：账号接口会连不上库，先 docker start kidssafe-mysql"
+  fi
+fi
+
 docker rm -f kidssafe-server >/dev/null 2>&1 || true
 docker run -d --name kidssafe-server --restart unless-stopped \
+  --network $NET \
   -p 127.0.0.1:5180:5180 \
-  -v $RemoteDir/app:/app \
-  $envArgs \
+  -v __REMOTE_DIR__/app:/app \
+  __ENV_ARGS__ ${DB_ENV:+-e "$DB_ENV"} \
   -w /app \
   mcr.microsoft.com/dotnet/aspnet:10.0 dotnet KidsSafeServer.dll >/dev/null
-sleep 5
+sleep 6
 echo '--- health ---'
 curl -sS --max-time 8 http://127.0.0.1:5180/api/health || (docker logs --tail 30 kidssafe-server; exit 1)
-"@
+'@
+$remote = $remote.Replace('__REMOTE_DIR__', $RemoteDir).Replace('__ENV_ARGS__', $envArgs)
 & ssh @sshArgs $Server $remote
 if ($LASTEXITCODE -ne 0) { Fail '远端部署失败，看上面 docker logs' }
 Ok '容器已重启'
 
-Step '从公网验证（走域名与 IP）'
-$hostOnly = ($Server -split '@')[-1]
-$domain   = 'kids.siguangblog.cc'
+Step '从公网验证（走接口域名、IP 与官网域名）'
+$hostOnly  = ($Server -split '@')[-1]
+$apiDomain = 'api.siguangblog.cc'
+$siteDomain = 'kids.siguangblog.cc'
+if ($cfg) {
+    if ($cfg.apiDomain) { $apiDomain  = $cfg.apiDomain }
+    if ($cfg.domain)    { $siteDomain = $cfg.domain }
+}
 
-# 域名优先：官网的反馈页 / 评论区都调同源 /api/，这条通则整条链路才算通。
-$bases = @("https://$domain", "http://$hostOnly")
+# 接口域名优先；IP 与官网域名各留一条兜底，顺便确认老地址还能用。
+$bases = @("https://$apiDomain", "http://$hostOnly", "https://$siteDomain")
 $verified = $false
 foreach ($base in $bases) {
     try {
@@ -149,7 +174,7 @@ if (-not $verified) {
 }
 
 Write-Host ""
-Write-Host "  客户端「家长服务器」地址填：https://$domain" -ForegroundColor Cyan
-Write-Host "  反馈管理页：https://$domain/feedback-admin.html（密钥见服务器 appsettings.json 的 Feedback:AdminKey）" -ForegroundColor Cyan
+Write-Host "  客户端「家长服务器」地址填：https://$apiDomain" -ForegroundColor Cyan
+Write-Host "  反馈管理页：https://$siteDomain/feedback-admin.html（密钥见服务器 appsettings.json 的 Feedback:AdminKey）" -ForegroundColor Cyan
 Write-Host "  发补丁：build-patch.bat … 然后把输出目录同步到 $RemoteDir/app/wwwroot/patches/<平台>/current" -ForegroundColor Cyan
 Write-Host ""

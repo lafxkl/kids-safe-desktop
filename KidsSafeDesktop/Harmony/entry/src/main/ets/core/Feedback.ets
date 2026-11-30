@@ -10,7 +10,7 @@ const DOMAIN: number = 0x0100;
  * 上报地址：与 Windows / 安卓 / Linux 同一个接口、同一份后台数据。
  * 联调时改这里即可；正式版不要指向家长自建服务器 —— 那台机器开发者看不到。
  */
-const BASE_URL: string = 'https://kids.siguangblog.cc';
+const BASE_URL: string = 'https://api.siguangblog.cc';
 
 /**
  * 版本号：鸿蒙端没有统一的运行时版本读取入口，这里跟 build-profile.json5 手工对齐。
