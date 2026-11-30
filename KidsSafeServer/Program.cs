@@ -24,7 +24,18 @@ var profiles = new ProfileStore(
     Path.Combine(dataDir, "profile.json"),        // 老的单账号配置（未注册时的 default 账号）
     Path.Combine(dataDir, "profiles"));           // 每个正式账号一份 {accountId}.json
 
-var accounts = new AccountStore(Path.Combine(dataDir, "accounts.json"));
+// 账号存储：配了 ConnectionStrings:Accounts 就走 MySQL 8.0，否则退回 data/accounts.json。
+// 开发机不装 MySQL 也能跑；线上把连接串塞进环境变量即可（见 appsettings.sample.json）。
+var accountsConn = builder.Configuration.GetConnectionString("Accounts");
+IAccountStore accounts;
+if (!string.IsNullOrWhiteSpace(accountsConn))
+{
+    accounts = new MySqlAccountStore(accountsConn, Path.Combine(dataDir, "accounts.json"));
+}
+else
+{
+    accounts = new AccountStore(Path.Combine(dataDir, "accounts.json"));
+}
 var tokenService = new TokenService(
     builder.Configuration["Auth:Secret"],
     Path.Combine(dataDir, "auth.key"));           // 没配密钥就自动生成并持久化，重启不掉线
@@ -238,6 +249,149 @@ app.MapDelete("/api/auth/devices/{id}", (string id, string? token, HttpContext c
         : Results.NotFound(new { ok = false, error = "没有这台设备" });
 });
 
+// ── 账号管理后台（/admin.html）────────────────────────────────────────
+// 只认 owner 账号的令牌：普通家长（parent）和设备令牌一律 401，避免家长之间互相改密码。
+// 页面本身是静态文件，没有令牌也能打开，但所有接口都会挡下来。
+
+bool IsOwner(HttpContext ctx, string? token) => SessionOf(ctx, token) is { Role: "owner" };
+
+IResult NeedOwner() => Results.Json(new { ok = false, error = "需要管理员账号登录" }, statusCode: 401);
+
+// 总览：账号列表 + 顶部统计。一次请求拿全，页面不用连着打好几个接口。
+app.MapGet("/api/admin/overview", (string? token, HttpContext ctx) =>
+{
+    if (!IsOwner(ctx, token)) return NeedOwner();
+
+    var now = DateTimeOffset.UtcNow;
+    var all = auth.Store.All();
+    ctx.Response.Headers.CacheControl = "no-store";
+
+    return Results.Ok(new
+    {
+        ok = true,
+        serverVersion = Releases.ServerVersion,
+        registrationOpen = auth.RegistrationOpen,
+        pinLoginEnabled = auth.PinLoginEnabled,
+        stats = new
+        {
+            accounts = all.Count,
+            owners = all.Count(a => a.Role == "owner"),
+            parents = all.Count(a => a.Role == "parent"),
+            devices = all.Sum(a => a.Devices.Count),
+            active7d = all.Count(a => a.LastLoginAt is { } t && t > now.AddDays(-7)),
+            active30d = all.Count(a => a.LastLoginAt is { } t && t > now.AddDays(-30)),
+            new30d = all.Count(a => a.CreatedAt > now.AddDays(-30))
+        },
+        accounts = all.Select(a => new
+        {
+            id = a.Id,
+            username = a.Username,
+            displayName = a.DisplayName,
+            role = a.Role,
+            createdAt = a.CreatedAt,
+            lastLoginAt = a.LastLoginAt,
+            // 配对码只在有效期内回给页面；过期的直接当没有
+            pairCode = a.PairCode is not null && a.PairCodeExpiresAt > now ? a.PairCode : null,
+            pairCodeExpiresAt = a.PairCodeExpiresAt,
+            devices = a.Devices.Select(d => new
+            {
+                id = d.Id,
+                name = d.Name,
+                pairedAt = d.PairedAt,
+                lastSeenAt = d.LastSeenAt
+            })
+        })
+    });
+});
+
+// 管理员直接建号：不经过开放注册，注册开关关着也能用。
+app.MapPost("/api/admin/accounts", (AdminCreateAccountRequest req, string? token, HttpContext ctx) =>
+{
+    if (!IsOwner(ctx, token)) return NeedOwner();
+
+    var error = AccountRules.ValidateUsername(req.Username)
+                ?? AccountRules.ValidatePassword(req.Password);
+    if (error is not null) return Results.Json(new { ok = false, error }, statusCode: 400);
+
+    var key = req.Username!.Trim().ToLowerInvariant();
+    if (auth.Store.FindByUsername(key) is not null)
+        return Results.Json(new { ok = false, error = "该账号已被使用" }, statusCode: 400);
+
+    var (hash, salt) = PasswordHasher.Create(req.Password!);
+    var account = new Account
+    {
+        Id = auth.Store.NewId(),
+        Username = key,
+        DisplayName = AccountRules.CleanDisplayName(req.DisplayName, key),
+        PasswordHash = hash,
+        Salt = salt,
+        Role = string.Equals(req.Role, "owner", StringComparison.OrdinalIgnoreCase) ? "owner" : "parent",
+        CreatedAt = DateTimeOffset.UtcNow
+    };
+
+    try
+    {
+        auth.Store.Add(account);
+    }
+    catch (InvalidOperationException ex)
+    {
+        return Results.Json(new { ok = false, error = ex.Message }, statusCode: 400);
+    }
+
+    return Results.Ok(new { ok = true, id = account.Id, username = account.Username });
+});
+
+app.MapPost("/api/admin/accounts/{id}/password", (string id, AdminPasswordRequest req, string? token, HttpContext ctx) =>
+{
+    if (!IsOwner(ctx, token)) return NeedOwner();
+    var error = auth.SetPassword(id, req.Password);
+    return error is null
+        ? Results.Ok(new { ok = true })
+        : Results.Json(new { ok = false, error }, statusCode: 400);
+});
+
+app.MapPost("/api/admin/accounts/{id}/role", (string id, AdminRoleRequest req, string? token, HttpContext ctx) =>
+{
+    if (!IsOwner(ctx, token)) return NeedOwner();
+    var error = auth.SetRole(id, req.Role);
+    return error is null
+        ? Results.Ok(new { ok = true, role = req.Role })
+        : Results.Json(new { ok = false, error }, statusCode: 400);
+});
+
+app.MapPost("/api/admin/accounts/{id}/profile", (string id, ProfileRequest req, string? token, HttpContext ctx) =>
+{
+    if (!IsOwner(ctx, token)) return NeedOwner();
+    var error = auth.RenameAccount(id, req.DisplayName);
+    return error is null
+        ? Results.Ok(new { ok = true, displayName = req.DisplayName })
+        : Results.Json(new { ok = false, error }, statusCode: 400);
+});
+
+// 踢掉一台设备：该设备的令牌立刻失效（Resolve 找不到设备记录即拒绝）
+app.MapDelete("/api/admin/accounts/{id}/devices/{deviceId}", (string id, string deviceId, string? token, HttpContext ctx) =>
+{
+    if (!IsOwner(ctx, token)) return NeedOwner();
+    return auth.RemoveDevice(id, deviceId)
+        ? Results.Ok(new { ok = true })
+        : Results.NotFound(new { ok = false, error = "没有这台设备" });
+});
+
+app.MapDelete("/api/admin/accounts/{id}", (string id, string? token, HttpContext ctx) =>
+{
+    if (!IsOwner(ctx, token)) return NeedOwner();
+
+    // 防止把自己删掉后连后台都进不去：当前登录的账号一律不允许删
+    var me = SessionOf(ctx, token);
+    if (me is not null && me.AccountId == id)
+        return Results.Json(new { ok = false, error = "不能删除当前登录的账号" }, statusCode: 400);
+
+    var error = auth.DeleteAccount(id);
+    return error is null
+        ? Results.Ok(new { ok = true, id })
+        : Results.Json(new { ok = false, error }, statusCode: 400);
+});
+
 // ── 配置读写：每个账号一份，设备令牌只读 ──
 app.MapGet("/api/settings", (string? token, HttpContext ctx) =>
 {
@@ -440,6 +594,7 @@ app.MapGet("/download", () => Results.Redirect("/download.html"));
 app.MapGet("/docs", () => Results.Redirect("/docs.html"));
 app.MapGet("/server", () => Results.Redirect("/docs.html"));
 app.MapGet("/login", () => Results.Redirect("/login.html"));
+app.MapGet("/admin", () => Results.Redirect("/admin.html"));
 
 // ── 受控儿童内容 API（仅返回人工审核、安全的目录，不引用任何第三方）──
 app.MapGet("/api/content/audio", () => Results.Ok(ContentSeed.Audio()));
@@ -669,6 +824,7 @@ app.Urls.Add(string.IsNullOrWhiteSpace(urls) ? "http://0.0.0.0:5180" : urls);
 var lan = app.Urls.FirstOrDefault() ?? "http://127.0.0.1:5180";
 Console.WriteLine("──────────────────────────────────────────────");
 Console.WriteLine($" 儿童安全桌面 · 家长服务端 {Releases.ServerVersion}");
+Console.WriteLine($"  账号存储：{(string.IsNullOrWhiteSpace(accountsConn) ? "JSON (data/accounts.json)" : "MySQL 8.0")}");
 Console.WriteLine($"  后台地址：{lan}/  （登录页 {lan}/login.html）");
 Console.WriteLine(auth.Store.Count == 0
     ? $"  还没有家长账号：打开网页注册；也可以先用老密码 {authOptions.AdminPin} 登录"
@@ -687,3 +843,10 @@ public record RegisterRequest(string? Username, string? Password, string? Displa
 public record PasswordRequest(string? OldPassword, string? NewPassword);
 
 public record ProfileRequest(string? DisplayName);
+
+// 账号管理后台（/admin.html）的请求体
+public record AdminCreateAccountRequest(string? Username, string? Password, string? DisplayName = null, string? Role = null);
+
+public record AdminPasswordRequest(string? Password);
+
+public record AdminRoleRequest(string? Role);

@@ -115,6 +115,20 @@ public class ProfileStore
         }
     }
 
+    /// <summary>
+    /// 删除某个账号的配置（账号被管理员删除时调用）。
+    /// 只删 profiles/{id}.json，绝不动老的 profile.json —— 那份是未注册时的兜底配置。
+    /// </summary>
+    public void Delete(string? accountId)
+    {
+        if (string.IsNullOrEmpty(accountId) || accountId == "default") return;
+        var path = PathFor(accountId);
+        lock (_lock)
+        {
+            try { if (File.Exists(path)) File.Delete(path); } catch { /* 删不掉不影响账号删除 */ }
+        }
+    }
+
     /// <summary>把老的单账号配置复制给新账号（首个账号注册时调用）。</summary>
     public bool AdoptLegacy(string accountId)
     {

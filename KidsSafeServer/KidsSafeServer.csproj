@@ -9,4 +9,9 @@
     <Description>家长通过网页远程管理儿童桌面的配置（时长、应用白名单、游戏、主题等）。</Description>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- MySQL 8.0 账号存储。没有连接串时不会加载这条路径（仍用 data/accounts.json）。 -->
+    <PackageReference Include="MySqlConnector" Version="2.4.0" />
+  </ItemGroup>
+
 </Project>

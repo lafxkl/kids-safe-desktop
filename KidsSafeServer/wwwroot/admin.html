@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>账号管理 · 儿童安全桌面</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👥</text></svg>" />
+<style>
+  :root { --p:#7E57C2; --p2:#9575CD; --ok:#2E7D32; --warn:#EF6C00; --err:#C62828; --ink:#3E2723; --line:#EDE7F6; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin:0; font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; color:var(--ink);
+    background:linear-gradient(135deg,#E1BEE7 0%,#B3E5FC 55%,#C8E6C9 100%) fixed; min-height:100vh;
+  }
+  .wrap { max-width:1080px; margin:0 auto; padding:22px 16px 64px; }
+
+  /* ── 顶栏 ── */
+  .top {
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    background:#fff; border-radius:20px; padding:16px 20px; margin-bottom:16px;
+    box-shadow:0 10px 28px rgba(78,52,46,.14);
+  }
+  .top h1 { font-size:20px; margin:0; letter-spacing:.3px; }
+  .top .sp { flex:1; }
+  .pill { display:inline-block; border-radius:999px; padding:4px 11px; font-size:12.5px; font-weight:700; background:#F3E5F5; color:#5E35B1; }
+  .pill.off { background:#ECEFF1; color:#607D8B; }
+  .pill.on { background:#E8F5E9; color:var(--ok); }
+  .link { font-size:13.5px; color:#5C6BC0; text-decoration:none; padding:6px 4px; }
+  .link:hover { text-decoration:underline; }
+
+  /* ── 卡片 ── */
+  .card { background:#fff; border-radius:20px; padding:18px 20px; box-shadow:0 10px 28px rgba(78,52,46,.12); margin-bottom:16px; }
+  .card h2 { font-size:16.5px; margin:0 0 12px; color:#5E35B1; display:flex; align-items:center; gap:8px; }
+
+  /* ── 统计 ── */
+  .stats { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+  .stat { background:#fff; border-radius:18px; padding:14px 16px; box-shadow:0 8px 22px rgba(78,52,46,.1); }
+  .stat b { display:block; font-size:26px; line-height:1.2; color:#4527A0; }
+  .stat span { font-size:12.5px; color:#8D6E63; }
+
+  /* ── 工具条 ── */
+  .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .bar input[type=search] {
+    flex:1 1 200px; min-width:150px; padding:10px 14px; border:2px solid var(--line); border-radius:13px;
+    font-size:14.5px; outline:none; background:#FDFBFF; color:var(--ink);
+  }
+  .bar input[type=search]:focus { border-color:var(--p); background:#fff; }
+
+  button { cursor:pointer; border:none; border-radius:12px; font-family:inherit; font-size:14px; font-weight:700; padding:10px 16px; transition:.16s; white-space:nowrap; }
+  button.primary { background:linear-gradient(135deg,#7E57C2,#5C6BC0); color:#fff; box-shadow:0 6px 16px rgba(94,53,177,.25); }
+  button.primary:hover { filter:brightness(1.05); }
+  button.ghost { background:#F3E5F5; color:#5E35B1; }
+  button.ghost:hover { background:#EDE7F6; }
+  button.danger { background:#FFEBEE; color:var(--err); }
+  button.danger:hover { background:#FFCDD2; }
+  button.tiny { padding:6px 11px; font-size:13px; border-radius:10px; }
+  button[disabled] { opacity:.55; cursor:default; box-shadow:none; }
+
+  /* ── 表格 ── */
+  .tw { overflow-x:auto; margin:0 -4px; }
+  table { width:100%; border-collapse:separate; border-spacing:0; font-size:14px; }
+  th, td { text-align:left; padding:12px 10px; vertical-align:middle; }
+  thead th { font-size:12.5px; color:#8D6E63; font-weight:700; border-bottom:2px solid var(--line); white-space:nowrap; }
+  tbody tr { border-bottom:1px solid #F5F1FA; }
+  tbody tr:hover { background:#FCFAFF; }
+  td.who b { display:block; font-size:14.5px; }
+  td.who small { color:#A1887F; font-size:12.5px; }
+  .role { display:inline-block; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:800; vertical-align:middle; }
+  .role.owner { background:#EDE7F6; color:#4527A0; }
+  .role.parent { background:#E3F2FD; color:#1565C0; }
+  .acts { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .muted { color:#A1887F; font-size:12.5px; }
+  .dev { display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:8px 0; border-top:1px dashed #F0EBF7; }
+  .dev:first-child { border-top:none; }
+  .dev .nm { font-weight:600; }
+  .empty { text-align:center; color:#8D6E63; padding:36px 10px; font-size:14px; }
+
+  /* ── 登录门 ── */
+  #gate { max-width:420px; margin:8vh auto 0; }
+  #gate h1 { font-size:22px; margin:0 0 4px; }
+  #gate p.sub { margin:0 0 16px; font-size:13.5px; color:#8D6E63; }
+  label { display:block; font-size:13.5px; font-weight:700; margin:12px 0 6px; color:#5D4037; }
+  input[type=text], input[type=password], select {
+    width:100%; padding:11px 14px; border:2px solid var(--line); border-radius:13px; font-size:15px;
+    outline:none; background:#FDFBFF; color:var(--ink); font-family:inherit;
+  }
+  input:focus, select:focus { border-color:var(--p); background:#fff; box-shadow:0 0 0 4px rgba(126,87,194,.1); }
+  .msg { min-height:20px; margin-top:10px; font-size:13px; font-weight:700; }
+  .msg.err { color:var(--err); }
+  .msg.ok { color:var(--ok); }
+
+  /* ── 弹窗 ── */
+  #mask {
+    position:fixed; inset:0; background:rgba(62,39,35,.42); display:none;
+    align-items:flex-start; justify-content:center; padding:6vh 16px; z-index:50; overflow:auto;
+  }
+  #mask.show { display:flex; }
+  .dialog { background:#fff; border-radius:20px; width:100%; max-width:440px; padding:22px 22px 18px; box-shadow:0 24px 60px rgba(0,0,0,.28); }
+  .dialog h3 { margin:0 0 4px; font-size:18px; }
+  .dialog p.hint { margin:0 0 8px; font-size:13px; color:#8D6E63; line-height:1.65; }
+  .dialog .foot { display:flex; gap:10px; justify-content:flex-end; margin-top:18px; }
+  .dialog code, .pw { font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .pwbox { display:flex; gap:8px; align-items:center; }
+  .pwbox input { font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:.5px; }
+  .callout { background:#FFF8E1; border-radius:12px; padding:11px 13px; font-size:13px; line-height:1.65; color:#6D4C41; margin-top:12px; }
+  .callout.warn { background:#FFEBEE; color:#B71C1C; }
+  .menu { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+  .menu button { text-align:left; padding:12px 14px; }
+
+  /* ── 浮动提示 ── */
+  #toast {
+    position:fixed; left:50%; bottom:28px; transform:translate(-50%,20px); opacity:0; pointer-events:none;
+    background:#323232; color:#fff; padding:12px 20px; border-radius:999px; font-size:14px; font-weight:600;
+    transition:.22s; z-index:90; max-width:88vw; text-align:center;
+  }
+  #toast.show { opacity:1; transform:translate(-50%,0); }
+  #toast.err { background:#B71C1C; }
+
+  @media(max-width:860px){
+    .stats { grid-template-columns:repeat(2,1fr); }
+    .stats .stat:last-child { grid-column:span 2; }
+  }
+  /* 手机：表格改成一列一张卡，靠 data-label 显示字段名 */
+  @media(max-width:720px){
+    .wrap { padding:14px 12px 60px; }
+    .top { border-radius:16px; padding:14px 16px; }
+    .top h1 { font-size:17px; }
+    thead { display:none; }
+    table, tbody, tr, td { display:block; width:100%; }
+    tbody tr { padding:12px 0; }
+    td { padding:5px 4px; display:flex; gap:10px; align-items:flex-start; }
+    td::before { content:attr(data-label); flex:0 0 76px; color:#A1887F; font-size:12.5px; padding-top:2px; }
+    td.acts { justify-content:flex-start; padding-top:10px; }
+    td.acts::before { display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 登录门：没有管理员令牌时只显示这一块 -->
+  <div class="card" id="gate" style="display:none">
+    <h1>👥 账号管理后台</h1>
+    <p class="sub">这台服务器上的所有家长账号、儿童设备都在这里管理。需要<b>管理员账号</b>才能进入。</p>
+    <form onsubmit="doLogin(event)">
+      <label for="u">管理员账号</label>
+      <input type="text" id="u" autocomplete="username" placeholder="注册时填写的账号" required />
+      <label for="p">密码</label>
+      <input type="password" id="p" autocomplete="current-password" placeholder="登录密码" required />
+      <button class="primary" id="gateBtn" type="submit" style="width:100%;margin-top:18px;padding:13px">进入账号管理</button>
+      <div class="msg" id="gateMsg"></div>
+    </form>
+    <p class="muted" style="margin-top:14px">
+      只想改自己家的设置？<a class="link" href="login.html">回家长后台</a>
+    </p>
+  </div>
+
+  <!-- 主界面 -->
+  <div id="main" style="display:none">
+    <div class="top">
+      <div>
+        <h1>👥 账号管理</h1>
+        <div class="muted" id="serverLine">正在读取…</div>
+      </div>
+      <div class="sp"></div>
+      <span class="pill" id="regPill">—</span>
+      <span class="pill" id="pinPill">—</span>
+      <a class="link" href="index.html">家长后台</a>
+      <button class="ghost tiny" onclick="logout()">退出</button>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="bar" style="margin-bottom:14px">
+        <input type="search" id="q" placeholder="搜索账号 / 家庭名 / 设备名" oninput="render()" />
+        <button class="ghost" onclick="load()">刷新</button>
+        <button class="primary" onclick="openCreate()">＋ 新建账号</button>
+      </div>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:24%">账号 / 家庭</th>
+              <th style="width:10%">角色</th>
+              <th style="width:14%">儿童设备</th>
+              <th style="width:16%">最近登录</th>
+              <th style="width:14%">创建时间</th>
+              <th style="width:22%;text-align:right">操作</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty" style="display:none">没有匹配的账号</div>
+    </div>
+
+    <div class="card">
+      <h2>🔑 配对码</h2>
+      <p class="muted" style="margin:0 0 8px">
+        账号当前有效的配对码（10 分钟、用一次即废）。孩子设备在「家长服务器密码」里填这 6 位数字即可同步配置，只读不可改。
+      </p>
+      <div id="codes" class="muted">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗容器 -->
+<div id="mask" onclick="if(event.target===this)closeDialog()">
+  <div class="dialog" id="dialog"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+const API = "/api";
+const $ = id => document.getElementById(id);
+
+let state = { accounts: [], stats: {}, serverVersion: "", registrationOpen: true, pinLoginEnabled: false };
+let me = null;
+
+/* ───────────── 基础工具 ───────────── */
+
+const token = () => localStorage.getItem("ks_token") || "";
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+    { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]
+  ));
+}
+
+function toast(text, isErr){
+  const t = $("toast");
+  t.textContent = text;
+  t.className = "show" + (isErr ? " err" : "");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { t.className = ""; }, 2600);
+}
+
+/** 统一请求：自动带 token，401 打回登录门，非 ok 抛错带服务端 error 文案 */
+async function call(path, { method = "GET", body = null } = {}){
+  const sep = path.includes("?") ? "&" : "?";
+  const url = API + path + sep + "token=" + encodeURIComponent(token());
+  const opt = { method, headers: {} };
+  if (body !== null){
+    opt.headers["Content-Type"] = "application/json";
+    opt.body = JSON.stringify(body);
+  }
+
+  const r = await fetch(url, opt);
+  let d = {};
+  try { d = await r.json(); } catch (e) { /* 空响应 */ }
+
+  if (r.status === 401){
+    showGate(d.error || "请用管理员账号登录");
+    throw new Error(d.error || "未登录");
+  }
+  if (!r.ok || d.ok === false) throw new Error(d.error || ("请求失败（" + r.status + "）"));
+  return d;
+}
+
+/** 时间：今天只显示时分，其余显示日期 */
+function when(iso){
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (isNaN(d)) return "—";
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const pad = n => String(n).padStart(2, "0");
+  const hm = pad(d.getHours()) + ":" + pad(d.getMinutes());
+  if (sameDay) return "今天 " + hm;
+  const y = d.getFullYear() === now.getFullYear() ? "" : d.getFullYear() + "-";
+  return y + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + hm;
+}
+
+/** 相对时间：7 天内说「几天前」，更早直接给日期 */
+function ago(iso){
+  if (!iso) return "从未登录";
+  const d = new Date(iso);
+  if (isNaN(d)) return "—";
+  const diff = (Date.now() - d.getTime()) / 1000;
+  if (diff < 90) return "刚刚";
+  if (diff < 3600) return Math.floor(diff / 60) + " 分钟前";
+  if (diff < 86400) return Math.floor(diff / 3600) + " 小时前";
+  if (diff < 86400 * 7) return Math.floor(diff / 86400) + " 天前";
+  return when(iso);
+}
+
+function randPwd(){
+  // 去掉容易看错的 0/o/1/l/I，家长要手抄给孩子
+  const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const buf = new Uint32Array(10);
+  crypto.getRandomValues(buf);
+  return Array.from(buf, n => chars[n % chars.length]).join("");
+}
+
+async function copyText(text){
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("已复制");
+  } catch (e) {
+    // 非 HTTPS 或旧浏览器：退回到选中 + execCommand
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); toast("已复制"); }
+    catch (e2) { toast("复制失败，请手动选中", true); }
+    ta.remove();
+  }
+}
+
+/* ───────────── 登录 / 退出 ───────────── */
+
+function showGate(msg){
+  $("main").style.display = "none";
+  $("gate").style.display = "";
+  $("gateMsg").className = "msg" + (msg ? " err" : "");
+  $("gateMsg").textContent = msg || "";
+}
+
+async function doLogin(e){
+  e.preventDefault();
+  const btn = $("gateBtn");
+  const username = $("u").value.trim();
+  const password = $("p").value;
+  if (!username || !password) return;
+
+  btn.disabled = true;
+  btn.textContent = "验证中…";
+  try {
+    const r = await fetch(API + "/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+    let d = {};
+    try { d = await r.json(); } catch (e2) {}
+
+    if (!r.ok || !d.ok){
+      showGate(d.error || "账号或密码错误");
+      return;
+    }
+    if (!d.user || d.user.role !== "owner"){
+      showGate("这个账号是普通家长，没有管理权限。请用管理员账号登录。");
+      return;
+    }
+
+    localStorage.setItem("ks_token", d.token);
+    localStorage.setItem("ks_user", JSON.stringify(d.user));
+    $("gateMsg").textContent = "";
+    $("p").value = "";
+    await boot();
+  } catch (err) {
+    showGate("连不上服务器：" + (err.message || err));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "进入账号管理";
+  }
+}
+
+function logout(){
+  fetch(API + "/auth/logout", { method: "POST" }).catch(() => {});
+  localStorage.removeItem("ks_token");
+  localStorage.removeItem("ks_user");
+  me = null;
+  showGate("");
+}
+
+/* ───────────── 数据加载与渲染 ───────────── */
+
+async function load(){
+  try {
+    const d = await call("/admin/overview");
+    state.accounts = d.accounts || [];
+    state.stats = d.stats || {};
+    state.serverVersion = d.serverVersion || "";
+    state.registrationOpen = d.registrationOpen !== false;
+    state.pinLoginEnabled = d.pinLoginEnabled === true;
+    paintHeader();
+    render();
+  } catch (err) {
+    if (token()) toast(err.message || "加载失败", true);
+  }
+}
+
+function paintHeader(){
+  const s = state.stats;
+  $("serverLine").textContent = "服务端 v" + (state.serverVersion || "?") +
+    " · " + (s.accounts || 0) + " 个账号 · " + (s.devices || 0) + " 台儿童设备";
+
+  const reg = $("regPill");
+  reg.textContent = state.registrationOpen ? "注册开放" : "注册已关闭";
+  reg.className = "pill " + (state.registrationOpen ? "on" : "off");
+
+  const pin = $("pinPill");
+  pin.textContent = state.pinLoginEnabled ? "老密码登录 开" : "老密码登录 关";
+  pin.className = "pill " + (state.pinLoginEnabled ? "off" : "on");
+
+  const cards = [
+    ["账号总数", s.accounts],
+    ["管理员", s.owners],
+    ["普通家长", s.parents],
+    ["儿童设备", s.devices],
+    ["7 天内登录", s.active7d]
+  ];
+  $("stats").innerHTML = cards.map(([label, v]) =>
+    '<div class="stat"><b>' + (v == null ? "—" : v) + '</b><span>' + label + "</span></div>"
+  ).join("");
+}
+
+function matches(a, kw){
+  if (!kw) return true;
+  const hay = [a.username, a.displayName].concat((a.devices || []).map(d => d.name)).join(" ").toLowerCase();
+  return hay.includes(kw);
+}
+
+function render(){
+  const kw = ($("q").value || "").trim().toLowerCase();
+  const list = state.accounts.filter(a => matches(a, kw));
+
+  $("empty").style.display = list.length ? "none" : "";
+  $("empty").textContent = state.accounts.length
+    ? "没有匹配的账号"
+    : "这台服务器还没有账号，点右上角「新建账号」建第一个，或让家长自己去登录页注册";
+
+  $("rows").innerHTML = list.map(a => {
+    const isMe = me && me.id === a.id;
+    const last = a.lastLoginAt
+      ? '<span title="' + esc(when(a.lastLoginAt)) + '">' + esc(ago(a.lastLoginAt)) + "</span>"
+      : '<span class="muted">从未登录</span>';
+    const devCount = (a.devices || []).length;
+    const devCell = devCount
+      ? devCount + ' 台 <a class="link" href="javascript:void(0)" onclick="toggleDev(\'' + a.id + '\')" id="tg_' + a.id + '">查看</a>'
+      : '<span class="muted">未配对</span>';
+
+    return '<tr>' +
+      '<td class="who" data-label="账号">' +
+        '<b>' + esc(a.displayName || a.username) + (isMe ? ' <span class="muted">（我）</span>' : "") + '</b>' +
+        '<small>' + esc(a.username) + '</small>' +
+      '</td>' +
+      '<td data-label="角色"><span class="role ' + (a.role === "owner" ? "owner" : "parent") + '">' +
+        (a.role === "owner" ? "管理员" : "家长") + '</span></td>' +
+      '<td data-label="设备">' + devCell + '</td>' +
+      '<td data-label="最近登录">' + last + '</td>' +
+      '<td data-label="创建"><span class="muted">' + esc(when(a.createdAt)) + '</span></td>' +
+      '<td class="acts" data-label="操作">' +
+        '<button class="ghost tiny" onclick="openPassword(\'' + a.id + '\')">重置密码</button>' +
+        (a.role === "owner"
+          ? '<button class="ghost tiny" onclick="setRole(\'' + a.id + '\',\'parent\')">降为家长</button>'
+          : '<button class="ghost tiny" onclick="setRole(\'' + a.id + '\',\'owner\')">设为管理员</button>') +
+        '<button class="ghost tiny" title="更多操作" onclick="openMore(\'' + a.id + '\')">⋯</button>' +
+      '</td>' +
+    '</tr>' +
+    '<tr id="dev_' + a.id + '" style="display:none"><td colspan="6" style="padding:2px 10px 14px"></td></tr>';
+  }).join("");
+
+  paintCodes();
+}
+
+/** 设备明细：点「查看」展开/收起 */
+function toggleDev(id){
+  const row = $("dev_" + id);
+  const open = row.style.display !== "none";
+  if (open){ row.style.display = "none"; return; }
+
+  const a = state.accounts.find(x => x.id === id);
+  const cell = row.firstElementChild;
+  const devs = (a && a.devices) || [];
+
+  cell.innerHTML = devs.length
+    ? devs.map(d =>
+        '<div class="dev">' +
+          '<span class="nm">📱 ' + esc(d.name) + '</span>' +
+          '<span class="muted">配对 ' + esc(when(d.pairedAt)) + " · 最近 " + esc(ago(d.lastSeenAt)) + '</span>' +
+          '<span style="flex:1"></span>' +
+          '<button class="danger tiny" onclick="kickDevice(\'' + id + '\',\'' + d.id + '\',\'' + encodeURIComponent(d.name) + '\')">移除</button>' +
+        '</div>'
+      ).join("")
+    : '<div class="muted" style="padding:6px 0">这台账号还没有配对任何儿童设备</div>';
+
+  row.style.display = "";
+}
+
+/** 配对码一览：只展示还有效的 */
+function paintCodes(){
+  const now = Date.now();
+  const live = state.accounts.filter(a => a.pairCode && a.pairCodeExpiresAt && new Date(a.pairCodeExpiresAt) > now);
+  if (!live.length){
+    $("codes").innerHTML = '当前没有有效配对码。在家长后台「账号与设备 → 儿童端配对码」点一下生成。';
+    return;
+  }
+  $("codes").innerHTML = live.map(a =>
+    '<div class="dev"><span class="nm">' + esc(a.displayName || a.username) + '</span>' +
+    '<code style="font-size:17px;font-weight:800;letter-spacing:3px;color:#4527A0">' + esc(a.pairCode) + '</code>' +
+    '<span class="muted">' + esc(new Date(a.pairCodeExpiresAt).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })) + ' 前有效</span></div>'
+  ).join("");
+}
+
+/* ───────────── 弹窗 ───────────── */
+
+function openDialog(html){
+  $("dialog").innerHTML = html;
+  $("mask").classList.add("show");
+}
+function closeDialog(){
+  $("mask").classList.remove("show");
+  $("dialog").innerHTML = "";
+}
+
+function openCreate(){
+  openDialog(
+    '<h3>新建家长账号</h3>' +
+    '<p class="hint">注册开关关着也能建。密码请当面或在可信渠道告诉家长。</p>' +
+    '<label for="cu">账号</label>' +
+    '<input type="text" id="cu" placeholder="3–32 位字母、数字、下划线或短横线" autocomplete="off" />' +
+    '<label for="cn">家庭名称（选填）</label>' +
+    '<input type="text" id="cn" maxlength="20" placeholder="如：小明家" />' +
+    '<label for="cp">初始密码</label>' +
+    '<div class="pwbox">' +
+      '<input type="text" id="cp" autocomplete="off" />' +
+      '<button class="ghost tiny" type="button" onclick="$(\'cp\').value=randPwd()">随机</button>' +
+    '</div>' +
+    '<label for="cr">角色</label>' +
+    '<select id="cr"><option value="parent">家长（只能管自己家）</option><option value="owner">管理员（可管理所有账号）</option></select>' +
+    '<div class="msg err" id="cmsg"></div>' +
+    '<div class="foot">' +
+      '<button class="ghost" onclick="closeDialog()">取消</button>' +
+      '<button class="primary" id="cbtn" onclick="doCreate()">创建</button>' +
+    '</div>'
+  );
+  $("cp").value = randPwd();
+  $("cu").focus();
+}
+
+async function doCreate(){
+  const btn = $("cbtn");
+  const username = $("cu").value.trim();
+  const password = $("cp").value;
+  const displayName = $("cn").value.trim();
+  const role = $("cr").value;
+  const msg = $("cmsg");
+
+  if (!username || !password){ msg.textContent = "账号和密码都要填"; return; }
+
+  btn.disabled = true;
+  btn.textContent = "创建中…";
+  try {
+    const d = await call("/admin/accounts", { method: "POST", body: { username, password, displayName, role } });
+    closeDialog();
+    toast("已创建账号 " + d.username);
+    await load();
+  } catch (err) {
+    msg.textContent = err.message || "创建失败";
+    btn.disabled = false;
+    btn.textContent = "创建";
+  }
+}
+
+/** 更多操作：改名、复制账号名、删除都收在这里，表格操作列才放得下 */
+function openMore(id){
+  const a = state.accounts.find(x => x.id === id);
+  if (!a) return;
+  const isMe = me && me.id === a.id;
+
+  openDialog(
+    '<h3>' + esc(a.displayName || a.username) + '</h3>' +
+    '<p class="hint">账号 <b>' + esc(a.username) + '</b> · ' +
+      (a.role === "owner" ? "管理员" : "家长") + ' · 创建于 ' + esc(when(a.createdAt)) + '</p>' +
+    '<div class="menu">' +
+      '<button class="ghost" onclick="copyText(\'' + a.username + '\')">复制账号名</button>' +
+      '<button class="ghost" onclick="openRename(\'' + id + '\')">修改家庭名称</button>' +
+      (isMe ? "" : '<button class="danger" onclick="removeAccount(\'' + id + '\')">删除这个账号</button>') +
+    '</div>' +
+    (isMe ? '<p class="muted" style="margin-top:12px">当前登录的账号不能删除自己。</p>' : "") +
+    '<div class="foot"><button class="ghost" onclick="closeDialog()">关闭</button></div>'
+  );
+}
+
+function openRename(id){
+  const a = state.accounts.find(x => x.id === id);
+  if (!a) return;
+  openDialog(
+    '<h3>修改家庭名称</h3>' +
+    '<p class="hint">只影响后台里显示的名字，账号（登录名）不变。</p>' +
+    '<label for="rn">家庭名称</label>' +
+    '<input type="text" id="rn" maxlength="20" value="' + esc(a.displayName) + '" />' +
+    '<div class="msg err" id="rmsg"></div>' +
+    '<div class="foot"><button class="ghost" onclick="closeDialog()">取消</button>' +
+    '<button class="primary" id="rbtn" onclick="doRename(\'' + id + '\')">保存</button></div>'
+  );
+  $("rn").focus();
+}
+
+async function doRename(id){
+  const btn = $("rbtn");
+  const displayName = $("rn").value.trim();
+  btn.disabled = true;
+  try {
+    await call("/admin/accounts/" + encodeURIComponent(id) + "/profile", { method: "POST", body: { displayName } });
+    closeDialog();
+    toast("已改名");
+    await load();
+  } catch (err) {
+    $("rmsg").textContent = err.message || "保存失败";
+    btn.disabled = false;
+  }
+}
+
+function openPassword(id){
+  const a = state.accounts.find(x => x.id === id);
+  if (!a) return;
+  openDialog(
+    '<h3>重置密码</h3>' +
+    '<p class="hint">给 <b>' + esc(a.username) + '</b> 设一个新密码。保存后该账号此前登录的网页和客户端会立刻掉线，需要用新密码重新登录。</p>' +
+    '<label for="np">新密码</label>' +
+    '<div class="pwbox">' +
+      '<input type="text" id="np" autocomplete="off" value="' + randPwd() + '" />' +
+      '<button class="ghost tiny" type="button" onclick="$(\'np\').value=randPwd()">随机</button>' +
+    '</div>' +
+    '<div class="msg err" id="pmsg"></div>' +
+    '<div class="foot"><button class="ghost" onclick="closeDialog()">取消</button>' +
+    '<button class="primary" id="pbtn" onclick="doPassword(\'' + id + '\')">重置</button></div>'
+  );
+  $("np").select();
+}
+
+async function doPassword(id){
+  const btn = $("pbtn");
+  const password = $("np").value;
+  if (!password){ $("pmsg").textContent = "密码不能为空"; return; }
+
+  btn.disabled = true;
+  btn.textContent = "保存中…";
+  try {
+    await call("/admin/accounts/" + encodeURIComponent(id) + "/password", { method: "POST", body: { password } });
+    // 新密码只在这里显示一次，关掉就看不到了
+    openDialog(
+      '<h3>密码已重置 ✅</h3>' +
+      '<p class="hint">请现在把新密码告诉家长，关掉这个窗口后就查不到了。</p>' +
+      '<div class="pwbox"><input type="text" id="shown" readonly value="' + esc(password) + '" />' +
+      '<button class="ghost tiny" type="button" onclick="copyText($(\'shown\').value)">复制</button></div>' +
+      '<div class="callout">旧密码立即失效；该账号的网页登录状态、家长端与家长后台的连接都需要用新密码重新登录。</div>' +
+      '<div class="foot"><button class="primary" onclick="closeDialog()">知道了</button></div>'
+    );
+    await load();
+  } catch (err) {
+    $("pmsg").textContent = err.message || "重置失败";
+    btn.disabled = false;
+    btn.textContent = "重置";
+  }
+}
+
+async function setRole(id, role){
+  const a = state.accounts.find(x => x.id === id);
+  if (!a) return;
+  const text = role === "owner"
+    ? "把「" + (a.displayName || a.username) + "」设为管理员？管理员可以管理这台服务器上的所有账号。"
+    : "把「" + (a.displayName || a.username) + "」降为普通家长？降级后它只能管自己家的配置。";
+  if (!confirm(text)) return;
+
+  try {
+    await call("/admin/accounts/" + encodeURIComponent(id) + "/role", { method: "POST", body: { role } });
+    toast(role === "owner" ? "已设为管理员" : "已降为家长");
+    await load();
+  } catch (err) {
+    toast(err.message || "操作失败", true);
+  }
+}
+
+async function kickDevice(accountId, deviceId, encodedName){
+  const name = decodeURIComponent(encodedName || "");
+  if (!confirm("移除设备「" + name + "」？它的同步令牌会立刻失效，孩子那台设备需要重新配对。")) return;
+  try {
+    await call("/admin/accounts/" + encodeURIComponent(accountId) + "/devices/" + encodeURIComponent(deviceId), { method: "DELETE" });
+    toast("已移除设备");
+    await load();
+  } catch (err) {
+    toast(err.message || "移除失败", true);
+  }
+}
+
+async function removeAccount(id){
+  const a = state.accounts.find(x => x.id === id);
+  if (!a) return;
+
+  openDialog(
+    '<h3>删除账号</h3>' +
+    '<p class="hint">这会永久删除 <b>' + esc(a.username) + '</b> 的账号、它的家长配置、' +
+    '以及 ' + ((a.devices || []).length) + ' 台儿童设备的配对记录。已安装的孩子端会同步失败，需要重新注册或配对。</p>' +
+    '<label for="cf">请输入账号名 <code>' + esc(a.username) + '</code> 确认</label>' +
+    '<input type="text" id="cf" autocomplete="off" placeholder="' + esc(a.username) + '" />' +
+    '<div class="msg err" id="dmsg"></div>' +
+    '<div class="foot"><button class="ghost" onclick="closeDialog()">取消</button>' +
+    '<button class="danger" id="dbtn" onclick="doRemove(\'' + id + '\')">永久删除</button></div>'
+  );
+  $("cf").focus();
+}
+
+async function doRemove(id){
+  const a = state.accounts.find(x => x.id === id);
+  const typed = $("cf").value.trim();
+  if (!a || typed.toLowerCase() !== String(a.username).toLowerCase()){
+    $("dmsg").textContent = "输入的账号名不一致";
+    return;
+  }
+
+  const btn = $("dbtn");
+  btn.disabled = true;
+  btn.textContent = "删除中…";
+  try {
+    await call("/admin/accounts/" + encodeURIComponent(id), { method: "DELETE" });
+    closeDialog();
+    toast("已删除账号 " + a.username);
+    await load();
+  } catch (err) {
+    $("dmsg").textContent = err.message || "删除失败";
+    btn.disabled = false;
+    btn.textContent = "永久删除";
+  }
+}
+
+/* ───────────── 启动 ───────────── */
+
+async function boot(){
+  if (!token()){ showGate(""); return; }
+
+  // 先用 /auth/me 验令牌，顺便确认还是不是 owner（被降级后要立刻失去权限）
+  let ok = false;
+  try {
+    const r = await fetch(API + "/auth/me?token=" + encodeURIComponent(token()));
+    if (r.ok){
+      const d = await r.json();
+      me = d.user || null;
+      ok = me && me.role === "owner";
+      localStorage.setItem("ks_user", JSON.stringify(me || {}));
+    }
+  } catch (e) { /* 服务端没起来：留在登录门 */ }
+
+  if (!ok){
+    if (token()){
+      localStorage.removeItem("ks_token");
+      localStorage.removeItem("ks_user");
+      showGate("当前登录的不是管理员账号，请用管理员账号登录。");
+    } else {
+      showGate("");
+    }
+    return;
+  }
+
+  me = me || {};
+  $("gate").style.display = "none";
+  $("main").style.display = "";
+  await load();
+}
+
+boot();
+</script>
+</body>
+</html>

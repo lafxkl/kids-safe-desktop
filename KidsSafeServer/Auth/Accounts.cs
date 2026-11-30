@@ -67,7 +67,7 @@ public sealed class AccountDatabase
 }
 
 /// <summary>账号存储：单文件 JSON（data/accounts.json），读写全加锁，够家用规模。</summary>
-public sealed class AccountStore
+public sealed class AccountStore : IAccountStore
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -159,6 +159,18 @@ public sealed class AccountStore
             var idx = _db.Accounts.FindIndex(a => a.Id == account.Id);
             if (idx < 0) _db.Accounts.Add(account);
             else _db.Accounts[idx] = account;
+            FlushLocked();
+        }
+    }
+
+    /// <summary>删除账号。只剩最后一个管理员时由 AuthService 拦下，这里只负责落盘。</summary>
+    public void Remove(string id)
+    {
+        lock (_lock)
+        {
+            if (_db.Accounts.RemoveAll(a => a.Id == id) == 0) return;
+            if (_db.BootstrapAccountId == id)
+                _db.BootstrapAccountId = _db.Accounts.FirstOrDefault()?.Id;
             FlushLocked();
         }
     }

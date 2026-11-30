@@ -52,6 +52,7 @@ dotnet run
 | 内容 | `GET /api/content/audio`（另有 `video`、`articles`）、`GET /api/books`、`/api/books/{id}` |
 | 故事代理 | `GET /api/story/types`、`…/list`、`…/detail`、`…/search`（第三方密钥只在服务端） |
 | 用户反馈 | `POST /api/feedback/submit`、`GET /api/feedback/stats`、`GET /api/feedback/quotes`；管理端 `GET /api/feedback/list`、`/export.csv`、`DELETE /api/feedback/{id}`（需 `Feedback:AdminKey` 或 owner 令牌） |
+| 账号管理 | `GET /api/admin/overview`、`POST /api/admin/accounts`、`POST /api/admin/accounts/{id}/password`、`/role`、`/profile`、`DELETE /api/admin/accounts/{id}`、`DELETE /api/admin/accounts/{id}/devices/{deviceId}`（**仅 owner 令牌**；页面 `/admin.html`） |
 | 运维 | `GET /api/health`、`GET /api/download/list` |
 
 `/api/health` 返回 `serverVersion`、`uptimeSeconds`、`accountCount`（0 表示还没注册账号）、`watchVersion`，排障先看这个。
@@ -60,12 +61,16 @@ dotnet run
 
 ```
 data/
-├── accounts.json          账号列表（含 PBKDF2 哈希）
+├── accounts.json          JSON 后端的账号列表（配了 MySQL 连接串后不再使用，仅首次导入）
 ├── auth.key               令牌签名密钥（自动生成）
 ├── profile.json           老的全局配置，未注册时给 default 账号用
 ├── profiles/{id}.json     每个账号一份配置
 └── feedback/YYYY-MM.jsonl 用户反馈 / 满意度 / 问卷，一行一条（UTF-8 无 BOM）
 ```
+
+**账号有两种存法**：配了 `ConnectionStrings:Accounts` 就用 MySQL 8.0（线上默认，表 `accounts` /
+`account_devices` / `account_meta`，启动时自动建表并导入一次 `accounts.json`）；没配就退回
+`data/accounts.json`，开发机不装 MySQL 也能跑。
 
 **整个 `data/` 目录拷走就是完整备份**。它被 `.gitignore` 排除，不要提交。
 
@@ -74,6 +79,7 @@ data/
 | 键 | 默认 | 说明 |
 |---|---|---|
 | `AdminPin` | `1234` | 老的登录密码。只做兼容，有账号后自动失效 |
+| `ConnectionStrings:Accounts` | 空 | MySQL 8.0 连接串。空 = 用 `data/accounts.json`；线上通过环境变量 `ConnectionStrings__Accounts` 注入 |
 | `Auth:AllowRegister` | `true` | 关掉后登录页只剩登录（已经注册过账号时建议关） |
 | `Auth:AllowPinLogin` | `null` | 是否还接受老密码 / 配对码登录。`null` = 服务器还没有账号时接受，注册后自动关闭 |
 | `Auth:Secret` | 空 | 令牌签名密钥；留空则自动生成到 `data/auth.key` |

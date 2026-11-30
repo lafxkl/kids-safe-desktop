@@ -100,12 +100,12 @@ public sealed class AuthService
     private static readonly TimeSpan DeviceTokenLife = TimeSpan.FromDays(365);
     private static readonly TimeSpan PairCodeLife = TimeSpan.FromMinutes(10);
 
-    private readonly AccountStore _store;
+    private readonly IAccountStore _store;
     private readonly TokenService _tokens;
     private readonly ProfileStore _profiles;
     private readonly AuthOptions _options;
 
-    public AuthService(AccountStore store, TokenService tokens, ProfileStore profiles, AuthOptions options)
+    public AuthService(IAccountStore store, TokenService tokens, ProfileStore profiles, AuthOptions options)
     {
         _store = store;
         _tokens = tokens;
@@ -113,7 +113,7 @@ public sealed class AuthService
         _options = options;
     }
 
-    public AccountStore Store => _store;
+    public IAccountStore Store => _store;
 
     /// <summary>PIN 登录是否可用：显式配置优先，否则「还没注册过账号」时才允许。</summary>
     public bool PinLoginEnabled => _options.AllowPinLogin ?? _store.Count == 0;
@@ -149,7 +149,15 @@ public sealed class AuthService
             CreatedAt = DateTimeOffset.UtcNow,
             LastLoginAt = DateTimeOffset.UtcNow
         };
-        _store.Add(account);
+        // 唯一索引兜底：两个同名注册同时打进来时，先到的插入成功、后到的会在这里被挡下。
+        try
+        {
+            _store.Add(account);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return AuthResult.Fail(ex.Message);
+        }
 
         // 第一个账号接管老配置：profile.json 复制过来，老设备的固定令牌也指向它，
         // 于是升级服务端这件事对已经装好的儿童端完全透明。
@@ -324,6 +332,64 @@ public sealed class AuthService
         _store.Update(account);
         return null;
     }
+
+    // ── 管理员（owner）专用：重置密码 / 改角色 / 删除账号 ────────────────
+
+    /// <summary>管理员重置密码：不校验原密码，直接换新口令，旧令牌全部失效。</summary>
+    public string? SetPassword(string accountId, string? newPassword)
+    {
+        var account = _store.Find(accountId);
+        if (account is null) return "账号不存在";
+
+        var error = AccountRules.ValidatePassword(newPassword);
+        if (error is not null) return error;
+
+        var (hash, salt) = PasswordHasher.Create(newPassword!);
+        account.PasswordHash = hash;
+        account.Salt = salt;
+        account.PasswordVersion++;   // 旧令牌立刻作废，家长必须用新密码重登
+        _store.Update(account);
+        return null;
+    }
+
+    /// <summary>改角色。降级最后一个管理员会让后台再也进不去，所以直接拒绝。</summary>
+    public string? SetRole(string accountId, string? role)
+    {
+        var next = (role ?? "").Trim().ToLowerInvariant();
+        if (next is not ("owner" or "parent")) return "角色只能是 owner 或 parent";
+
+        var account = _store.Find(accountId);
+        if (account is null) return "账号不存在";
+        if (account.Role == next) return null;
+        if (account.Role == "owner" && OwnerCount() <= 1) return "至少要保留一个管理员";
+
+        account.Role = next;
+        _store.Update(account);
+        return null;
+    }
+
+    /// <summary>删除账号：配置一起删掉，被删账号的所有令牌立即失效。</summary>
+    public string? DeleteAccount(string accountId)
+    {
+        var account = _store.Find(accountId);
+        if (account is null) return "账号不存在";
+        if (account.Role == "owner" && OwnerCount() <= 1) return "至少要保留一个管理员";
+
+        // 老客户端固定令牌映射到这个账号的话，先挪到别的 owner，挪不了就清空
+        if (_store.BootstrapAccountId == accountId)
+        {
+            var next = _store.All().FirstOrDefault(a => a.Id != accountId && a.Role == "owner")
+                       ?? _store.All().FirstOrDefault(a => a.Id != accountId);
+            if (next is not null) _store.BootstrapAccountId = next.Id;
+        }
+
+        _store.Remove(accountId);
+        _profiles.Delete(accountId);
+        return null;
+    }
+
+    /// <summary>当前管理员数量（决定能不能降级 / 删除）。</summary>
+    public int OwnerCount() => _store.All().Count(a => a.Role == "owner");
 
     /// <summary>生成（或刷新）6 位配对码，10 分钟内有效，用一次即废。</summary>
     public (string? Code, DateTimeOffset? ExpiresAt, string? Error) NewPairCode(string accountId)
