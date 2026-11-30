@@ -61,6 +61,9 @@ public class ChildSettings
     /// <summary>登录家长端服务器后拿到的令牌（持久化以便后续自动同步）。</summary>
     public string ServerToken { get; set; } = string.Empty;
 
+    /// <summary>登录用的服务器账号名（只用于显示；离线时为空）。</summary>
+    public string ServerAccount { get; set; } = string.Empty;
+
     /// <summary>
     /// 是否允许「在线内容」：开启后，宝宝听/宝宝看/亲子阅会从家长自建的
     /// KidsSafeServer 拉取经人工审核的补充内容。默认关闭，仅连接受控服务器、

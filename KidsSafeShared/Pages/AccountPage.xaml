@@ -101,6 +101,8 @@
                        BorderColor="#A5D6A7" IsVisible="{Binding IsOffline, Converter={StaticResource InverseBool}}">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="☁️ 已连接家长服务器" FontSize="18" FontAttributes="Bold" TextColor="#2E7D32" />
+                        <Label Text="{Binding ServerAccount, StringFormat='账号：{0}'}" FontSize="14"
+                               TextColor="#33691E" IsVisible="{Binding HasServerAccount}" />
                         <Label Text="{Binding ServerUrl}" FontSize="14" TextColor="#33691E" />
                         <Button Text="🔌 断开连接（转离线模式）" FontSize="16" BackgroundColor="#EF5350"
                                 TextColor="White" CornerRadius="14" HeightRequest="46"

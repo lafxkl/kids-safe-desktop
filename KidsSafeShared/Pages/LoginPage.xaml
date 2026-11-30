@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="KidsSafeDesktop.Pages.LoginPage"
+             Title="登录"
+             BackgroundColor="#FFF8EE"
+             Padding="0">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24,46,24,36" Spacing="12"
+                             MaximumWidthRequest="480" HorizontalOptions="Center">
+
+            <Label Text="🌸" FontSize="52" HorizontalOptions="Center" />
+            <Label Text="登录 / 注册" FontSize="27" FontAttributes="Bold"
+                   TextColor="#4A3B32" HorizontalOptions="Center" />
+            <Label Text="登录后家长设置会同步到云端，换设备也能接着用。&#10;不登录也能离线使用全部本地功能。"
+                   FontSize="14" TextColor="#7A6759" HorizontalTextAlignment="Center"
+                   LineBreakMode="WordWrap" HorizontalOptions="Center" />
+
+            <Frame CornerRadius="22" HasShadow="False" Padding="18" BackgroundColor="#FFFFFF"
+                   BorderColor="#F2E0CC" Margin="0,8,0,0">
+                <VerticalStackLayout Spacing="8">
+
+                    <Label Text="服务器地址" FontSize="13" TextColor="#8A7259" />
+                    <Entry x:Name="UrlEntry" Placeholder="https://api.siguangblog.cc"
+                           FontSize="15" TextColor="#4A3B32" PlaceholderColor="#B9A593"
+                           Keyboard="Url" />
+
+                    <Label Text="账号" FontSize="13" TextColor="#8A7259" Margin="0,6,0,0" />
+                    <Entry x:Name="UserEntry" Placeholder="3–32 位字母、数字、下划线或短横线"
+                           FontSize="15" TextColor="#4A3B32" PlaceholderColor="#B9A593"
+                           IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+
+                    <Label Text="密码" FontSize="13" TextColor="#8A7259" Margin="0,6,0,0" />
+                    <Entry x:Name="PassEntry" Placeholder="至少 6 位"
+                           FontSize="15" TextColor="#4A3B32" PlaceholderColor="#B9A593"
+                           IsPassword="True" />
+
+                    <Label x:Name="NameLabel" Text="家庭名称（可选）" FontSize="13"
+                           TextColor="#8A7259" Margin="0,6,0,0" IsVisible="False" />
+                    <Entry x:Name="NameEntry" Placeholder="如：小明家"
+                           FontSize="15" TextColor="#4A3B32" PlaceholderColor="#B9A593"
+                           IsVisible="False" MaxLength="20" />
+
+                    <Button x:Name="PrimaryButton" Text="登录"
+                            BackgroundColor="#EE8B5F" TextColor="#FFFFFF"
+                            FontSize="16" FontAttributes="Bold" CornerRadius="14"
+                            HeightRequest="48" Margin="0,10,0,0"
+                            Clicked="OnPrimaryClicked" />
+
+                    <Button x:Name="SwitchButton" Text="还没有账号？去注册"
+                            BackgroundColor="Transparent" TextColor="#B4552F"
+                            FontSize="14" HeightRequest="38"
+                            Clicked="OnSwitchModeClicked" />
+
+                    <ActivityIndicator x:Name="Busy" IsRunning="False" IsVisible="False"
+                                       Color="#EE8B5F" HorizontalOptions="Center" />
+
+                    <Label x:Name="StatusLabel" IsVisible="False" FontSize="13"
+                           TextColor="#C0392B" HorizontalTextAlignment="Center"
+                           LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <Button Text="跳过，先离线使用"
+                    BackgroundColor="Transparent" TextColor="#8A7259"
+                    FontSize="15" HeightRequest="44"
+                    Clicked="OnSkipClicked" />
+
+            <Label Text="离线模式不联网、不需要账号。之后想登录，可以在「家长中心 → 我的账号」里随时连接服务器。"
+                   FontSize="12" TextColor="#A08A78" HorizontalTextAlignment="Center"
+                   LineBreakMode="WordWrap" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -140,9 +140,13 @@ public partial class SplashPage : ContentPage
 
         await MainThread.InvokeOnMainThreadAsync(() =>
         {
-            // 首次启动（或家长手动重看引导）先进设置向导，否则直接进儿童桌面
+            // 新装用户的第一屏：先问「登录 / 注册 / 跳过」。
+            // 已经选过（登录过或跳过）或已经走过引导的老用户不再重复弹。
             var onboarded = Microsoft.Maui.Storage.Preferences.Get("onboarding_done", false);
-            Page root = onboarded ? new HomePage() : new OnboardingPage();
+            var loginChosen = Microsoft.Maui.Storage.Preferences.Get("login_choice_made", false);
+            Page root = (!onboarded && !loginChosen)
+                ? new LoginPage()
+                : onboarded ? new HomePage() : new OnboardingPage();
 
 #if DEBUG
             // 调试直达：KS_START_PAGE=parentguide 时启动后直接打开成长指南，

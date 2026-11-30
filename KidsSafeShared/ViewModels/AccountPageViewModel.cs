@@ -12,6 +12,7 @@ public class AccountPageViewModel : BaseViewModel
     private string _name = "小朋友";
     private string _avatar = "🐯";
     private string _serverUrl = string.Empty;
+    private string _serverAccount = string.Empty;
     private string _serverUser = string.Empty;
     private string _serverPin = string.Empty;
     private string _status = string.Empty;
@@ -38,7 +39,10 @@ public class AccountPageViewModel : BaseViewModel
         Name = c.Name;
         Avatar = c.AvatarEmoji;
         Mode = c.Mode;
-        ServerUrl = c.ServerUrl;
+        // 没连过服务器时直接给官方接口域名，省得家长自己去翻文档
+        ServerUrl = string.IsNullOrWhiteSpace(c.ServerUrl) ? "https://api.siguangblog.cc" : c.ServerUrl;
+        ServerAccount = _account.ServerAccount;
+        OnPropertyChanged(nameof(ServerAccount));
     }
 
     public string Name
@@ -70,6 +74,19 @@ public class AccountPageViewModel : BaseViewModel
         get => _serverUrl;
         set => SetProperty(ref _serverUrl, value);
     }
+
+    /// <summary>已登录的服务器账号名（离线时为空）。</summary>
+    public string ServerAccount
+    {
+        get => _serverAccount;
+        set
+        {
+            if (SetProperty(ref _serverAccount, value))
+                OnPropertyChanged(nameof(HasServerAccount));
+        }
+    }
+
+    public bool HasServerAccount => !string.IsNullOrWhiteSpace(ServerAccount);
 
     /// <summary>家长账号（可选）。留空则用家长密码 / 6 位配对码登录。</summary>
     public string ServerUser

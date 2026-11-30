@@ -12,6 +12,9 @@ public interface IAccountService
     /// <summary>当前账号（在线时 ServerUrl 非空）。</summary>
     UserAccount Current { get; }
 
+    /// <summary>登录用的服务器账号名（离线或未登录时为空）。</summary>
+    string ServerAccount { get; }
+
     /// <summary>是否处于离线模式（未连接家长服务器）。</summary>
     bool IsOffline { get; }
 
@@ -28,6 +31,15 @@ public interface IAccountService
     /// 填了账号则按账号密码登录（可写配置）。
     /// </summary>
     Task ConnectServerAsync(string url, string username, string secret);
+
+    /// <summary>
+    /// 用服务器账号登录（首屏登录页用）。成功返回 Ok=true；失败返回服务端给的原因。
+    /// 失败不会留在「半在线」状态：ServerEnabled 会回滚为 false。
+    /// </summary>
+    Task<(bool Ok, string Message)> SignInAsync(string url, string username, string password);
+
+    /// <summary>在服务器上注册账号并直接登录；返回规则同 <see cref="SignInAsync"/>。</summary>
+    Task<(bool Ok, string Message)> SignUpAsync(string url, string username, string password, string displayName);
 
     /// <summary>断开与家长端服务器的连接，切回离线模式。</summary>
     Task DisconnectAsync();

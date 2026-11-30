@@ -11,6 +11,9 @@ public interface IServerSyncService
     /// <summary>是否已配置服务器地址并启用。</summary>
     bool IsConfigured { get; }
 
+    /// <summary>最近一次登录/注册拿到的服务器显示名（没登录时为 null）。</summary>
+    string? DisplayName { get; }
+
     /// <summary>
     /// 登录服务器。两种凭证二选一：
     /// <list type="bullet">
@@ -19,6 +22,12 @@ public interface IServerSyncService
     /// </list>
     /// </summary>
     Task<bool> LoginAsync(string? username, string secret);
+
+    /// <summary>
+    /// 在服务器上注册家长账号并直接登录（首个账号是 owner）。
+    /// 服务器地址取自本地设置，调用前需先写入。
+    /// </summary>
+    Task<bool> RegisterAsync(string username, string password, string displayName);
 
     /// <summary>从服务器拉取配置并合并到本地设置。返回是否成功。</summary>
     Task<bool> PullAsync();

@@ -17,6 +17,9 @@ public class ServerSyncService : IServerSyncService
     /// <summary>登录时使用的账号名（配对码/老密码登录时为空）。</summary>
     public string? DeviceAccount { get; private set; }
 
+    /// <summary>服务器上的显示名（登录/注册响应里的 name），给首屏登录页写昵称用。</summary>
+    public string? DisplayName { get; private set; }
+
     /// <summary>当前令牌是不是「儿童设备」令牌 —— 这种令牌只能拉配置，不能改。</summary>
     public bool IsDeviceToken { get; private set; }
 
@@ -65,6 +68,7 @@ public class ServerSyncService : IServerSyncService
             await _settings.SaveAsync();
 
             DeviceAccount = d.user?.username;
+            DisplayName = d.user?.name;
             IsDeviceToken = d.user?.device == true;
             Status = IsDeviceToken ? "已配对 ✓（只读同步）" : "已登录 ✓";
             return true;
@@ -85,6 +89,45 @@ public class ServerSyncService : IServerSyncService
             return body?.error;
         }
         catch { return null; }
+    }
+
+    public async Task<bool> RegisterAsync(string username, string password, string displayName)
+    {
+        try
+        {
+            var baseUrl = Normalize(_settings.Current.ServerUrl);
+            if (baseUrl is null) { Status = "请先填写服务器地址"; return false; }
+
+            var resp = await _http.PostAsJsonAsync($"{baseUrl}/api/auth/register",
+                new { username = username.Trim(), password, displayName = displayName.Trim() });
+            if (!resp.IsSuccessStatusCode)
+            {
+                var err = await SafeErrorAsync(resp);
+                Status = string.IsNullOrWhiteSpace(err) ? "注册失败" : err!;
+                return false;
+            }
+
+            var d = await resp.Content.ReadFromJsonAsync<LoginResp>();
+            if (d is null || !d.ok || string.IsNullOrEmpty(d.token))
+            {
+                Status = "注册失败";
+                return false;
+            }
+
+            _settings.Current.ServerToken = d.token;
+            await _settings.SaveAsync();
+
+            DeviceAccount = d.user?.username;
+            DisplayName = d.user?.name;
+            IsDeviceToken = false;
+            Status = "注册成功 ✓";
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Status = "连接失败：" + ex.Message;
+            return false;
+        }
     }
 
     public async Task<bool> PullAsync()
@@ -156,9 +199,32 @@ public class ServerSyncService : IServerSyncService
         var s = raw!.Trim();
         if (!s.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
             !s.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-            s = "http://" + s;
+        {
+            // 公网域名默认走 https：nginx 的 80 是 301 到 443，而 HttpClient 跟随 301 时
+            // 会把 POST 改成 GET，登录/注册会直接失败。局域网自建服务器仍是 http。
+            s = (LooksLocal(s) ? "http://" : "https://") + s;
+        }
         s = s.TrimEnd('/');
         return s;
+    }
+
+    /// <summary>判断是不是局域网/本机地址（这些默认用 http，公网域名默认 https）。</summary>
+    private static bool LooksLocal(string s)
+    {
+        var probe = s.Contains("://", StringComparison.Ordinal) ? s : "http://" + s;
+        if (!Uri.TryCreate(probe, UriKind.Absolute, out var uri)) return false;
+
+        var host = uri.Host.ToLowerInvariant();
+        if (host is "localhost" or "127.0.0.1" or "::1" or "[::1]") return true;
+        if (host.StartsWith("127.") || host.StartsWith("192.168.") || host.StartsWith("10.")) return true;
+        if (host.StartsWith("172."))
+        {
+            // 172.16.0.0 – 172.31.255.255
+            var parts = host.Split('.');
+            if (parts.Length > 1 && int.TryParse(parts[1], out var second) && second is >= 16 and <= 31)
+                return true;
+        }
+        return host.EndsWith(".local") || host.EndsWith(".lan");
     }
 
     private class LoginResp

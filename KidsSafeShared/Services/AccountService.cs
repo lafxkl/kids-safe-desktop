@@ -19,6 +19,7 @@ public class AccountService : IAccountService
     private readonly IServerSyncService _sync;
 
     public UserAccount Current { get; private set; } = new();
+    public string ServerAccount => _settings.Current.ServerAccount;
     public bool IsOffline => Current.Mode == AccountMode.Offline;
     public event EventHandler? Changed;
 
@@ -62,6 +63,9 @@ public class AccountService : IAccountService
         }
 
         // 登录成功后立即拉取一次配置
+        if (!string.IsNullOrWhiteSpace(username)) c.ServerAccount = username.Trim();
+        ApplyServerName();
+        await _settings.SaveAsync();
         await _sync.PullAsync();
         Hydrate();
     }
@@ -71,8 +75,78 @@ public class AccountService : IAccountService
         var c = _settings.Current;
         c.ServerEnabled = false;
         c.ServerToken = string.Empty;
+        c.ServerAccount = string.Empty;
         await _settings.SaveAsync();
         Hydrate();
+    }
+
+    public async Task<(bool Ok, string Message)> SignInAsync(string url, string username, string password)
+    {
+        var target = (url ?? "").Trim().TrimEnd('/');
+        if (target.Length == 0) return (false, "请填写服务器地址");
+        if (string.IsNullOrWhiteSpace(username)) return (false, "请填写账号");
+        if (string.IsNullOrEmpty(password)) return (false, "请填写密码");
+
+        var c = _settings.Current;
+        c.ServerUrl = target;
+        c.ServerEnabled = true;
+        await _settings.SaveAsync();
+
+        var ok = await _sync.LoginAsync(username.Trim(), password);
+        if (!ok)
+        {
+            // 登录失败不留「半在线」状态：回滚启用位，继续离线用
+            c.ServerEnabled = false;
+            await _settings.SaveAsync();
+            Hydrate();
+            return (false, _sync.Status);
+        }
+
+        c.ServerAccount = username.Trim();
+        ApplyServerName();
+        await _settings.SaveAsync();
+        await _sync.PullAsync();      // 登录后立即同步一次托管配置（失败不影响已登录）
+        Hydrate();
+        return (true, "登录成功 ✓");
+    }
+
+    public async Task<(bool Ok, string Message)> SignUpAsync(string url, string username, string password, string displayName)
+    {
+        var target = (url ?? "").Trim().TrimEnd('/');
+        if (target.Length == 0) return (false, "请填写服务器地址");
+        if (string.IsNullOrWhiteSpace(username)) return (false, "请填写账号");
+        if (string.IsNullOrEmpty(password)) return (false, "请填写密码");
+
+        var c = _settings.Current;
+        c.ServerUrl = target;
+        c.ServerEnabled = true;
+        await _settings.SaveAsync();
+
+        var ok = await _sync.RegisterAsync(username.Trim(), password, displayName ?? "");
+        if (!ok)
+        {
+            c.ServerEnabled = false;
+            await _settings.SaveAsync();
+            Hydrate();
+            return (false, _sync.Status);
+        }
+
+        c.ServerAccount = username.Trim();
+        ApplyServerName();
+        await _settings.SaveAsync();
+        await _sync.PullAsync();
+        Hydrate();
+        return (true, "注册成功 ✓");
+    }
+
+    /// <summary>把服务器上的显示名写成本机昵称（最长 8 字，和昵称输入框一致）。</summary>
+    private void ApplyServerName()
+    {
+        var c = _settings.Current;
+        var name = _sync.DisplayName?.Trim();
+        if (string.IsNullOrEmpty(name)) return;
+        if (name.Length > 8) name = name[..8];
+        c.Nickname = name;
     }
 
     public async Task UpdateProfileAsync(string name, string avatar)
