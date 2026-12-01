@@ -87,6 +87,7 @@ if (-not (Test-Path $WebDir)) { Fail "找不到 Website 目录：$WebDir" }
 $CoreFiles = @(
     'index.html', 'download.html', 'changelog.html', 'permissions.html', 'privacy.html',
     'about.html', 'care-sources.html', 'feedback.html', 'feedback-admin.html', 'comments.html',
+    'linux.html', 'linux-help.html',
     '404.html', 'robots.txt', 'sitemap.xml', 'favicon.ico'
 )
 foreach ($f in $CoreFiles) {
@@ -267,6 +268,8 @@ if (-not $SkipVerify) {
         @{ Path = '/comments.html'; Must = '家长怎么说' },
         @{ Path = '/data/comments.json'; Must = '"items"' },
         @{ Path = '/changelog.html'; Must = '更新日志' },
+        @{ Path = '/linux.html';   Must = '先确认你的系统能不能编' },
+        @{ Path = '/linux-help.html'; Must = '排障手册' },
         @{ Path = '/robots.txt';   Must = 'Sitemap:' },
         @{ Path = '/sitemap.xml';  Must = '<urlset' },
         @{ Path = '/404.html';     Must = '这个页面走丢了' },

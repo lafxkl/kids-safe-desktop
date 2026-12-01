@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Linux 排障手册 · 儿童安全桌面</title>
+<meta name="description" content="儿童安全桌面 Linux 版的排障手册：装不上（编译报错）、起不来（黑屏白屏闪退）、用不了（点不动、没声音、内容不出现）、锁不住（会话与快捷键）四类问题的定位方法与处理命令，附自检输出对照、日志原文速查表与发行版差异。" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<meta name="theme-color" content="#E2603D" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://kids.siguangblog.cc/linux-help.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="儿童安全桌面" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:url" content="https://kids.siguangblog.cc/linux-help.html" />
+<meta property="og:title" content="Linux 排障手册 · 儿童安全桌面" />
+<meta property="og:description" content="编译报错、黑屏白屏、点不动、没声音、内容不出现、锁不住 —— 按现象查，每条都给判断依据和命令。" />
+<meta property="og:image" content="https://kids.siguangblog.cc/assets/header.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kids.siguangblog.cc/assets/header.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "Linux 排障手册 · 儿童安全桌面",
+  "headline": "Linux 排障手册：装不上、起不来、用不了、锁不住怎么查",
+  "url": "https://kids.siguangblog.cc/linux-help.html",
+  "isPartOf": { "@id": "https://kids.siguangblog.cc/#site" },
+  "about": { "@id": "https://kids.siguangblog.cc/#app" },
+  "breadcrumb": {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://kids.siguangblog.cc/" },
+      { "@type": "ListItem", "position": 2, "name": "Linux 编译安装", "item": "https://kids.siguangblog.cc/linux.html" },
+      { "@type": "ListItem", "position": 3, "name": "排障手册", "item": "https://kids.siguangblog.cc/linux-help.html" }
+    ]
+  }
+}
+</script>
+<style>
+  :root{
+    --purple:#E2603D; --purple-d:#B4552F; --teal:#2FB8CE;
+    --ink:#3A2B22; --soft:#7C6353; --bg:#FDF6EC; --card:#FFFFFF;
+    --grad:linear-gradient(135deg,#F2A03D 0%,#E2603D 100%);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:var(--ink);
+       background:var(--bg);line-height:1.78;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:var(--purple);text-decoration:none}
+  .wrap{max-width:960px;margin:0 auto;padding:0 22px}
+
+  header.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);
+             backdrop-filter:blur(10px);border-bottom:1px solid #F0DEC9}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--purple);white-space:nowrap;flex:0 0 auto}
+  .brand img{width:36px;height:36px;border-radius:10px;box-shadow:0 4px 12px rgba(214,110,74,.3)}
+  .nav nav{display:flex;align-items:center;gap:18px;font-size:15px}
+  .nav nav a{color:var(--ink);font-weight:600;white-space:nowrap;flex:0 0 auto}
+  .nav nav a:hover{color:var(--purple)}
+  .nav nav a.on{color:var(--purple)}
+  .nav nav a.ext{color:var(--purple-d);border:1px solid #E4DAFB;border-radius:14px;padding:3px 12px;font-size:13.5px}
+  .nav nav a.ext:hover{background:#F3EDFF}
+
+  .hero{padding:54px 0 26px;text-align:center}
+  .hero .kicker{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.18em;
+                color:var(--purple);background:#fff;border:1px solid #F6E0C9;border-radius:20px;
+                padding:5px 16px;margin-bottom:16px}
+  .hero h1{font-size:34px;line-height:1.3;font-weight:900}
+  .hero h1 .hl{background:linear-gradient(100deg,#E2603D,#F2A03D,#E2603D);background-size:220% 100%;
+               -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{margin:14px auto 0;max-width:690px;font-size:16.5px;color:var(--soft)}
+  .pills{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+  .pill{background:#fff;border:1px solid #F0DEC9;border-radius:20px;padding:6px 15px;
+        font-size:13px;font-weight:700;color:#8C5A3C}
+
+  section{padding:22px 0}
+  h2.sec-title{font-size:23px;font-weight:900;letter-spacing:.02em;
+               display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  h2.sec-title .num{display:inline-flex;align-items:center;justify-content:center;
+                    width:30px;height:30px;border-radius:10px;background:var(--grad);color:#fff;
+                    font-size:15px;flex:0 0 auto}
+  .sec-sub{color:var(--soft);font-size:15px;margin:0 0 16px}
+
+  .card{background:var(--card);border:1px solid #F4E6D4;border-radius:20px;padding:22px 24px;
+        box-shadow:0 8px 24px rgba(180,120,80,.06)}
+  .card + .card{margin-top:14px}
+  .card h3{font-size:16.5px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .card p{font-size:15px;color:#6B584A;margin:0 0 10px}
+  .card p:last-child{margin-bottom:0}
+  .card b{color:var(--ink)}
+
+  code{background:#F4EFFC;border-radius:6px;padding:2px 7px;font-family:Consolas,"Courier New",monospace;
+       font-size:13.5px;color:#B4552F;overflow-wrap:break-word}
+  pre{background:#3A2A20;color:#E6E0FA;border-radius:16px;padding:16px 18px;overflow-x:auto;
+      font-family:Consolas,"Courier New",monospace;font-size:13.5px;line-height:1.85;margin:12px 0;
+      white-space:pre}
+  pre .c{color:#BC9F86}
+  pre .k{color:#8FE3C0}
+  pre .p{color:#F0A97A}
+  pre .w{color:#FFC08A}
+
+  kbd{background:#fff;border:1px solid #E5D5C0;border-bottom-width:2px;border-radius:6px;
+      padding:1px 6px;font-family:Consolas,"Courier New",monospace;font-size:12.5px;color:#7A5B3D}
+  .note-box{background:#FFF8E1;border-left:4px solid #FFB300;border-radius:0 12px 12px 0;
+            padding:13px 18px;font-size:14.5px;color:#7A5B00;margin:14px 0 0}
+  .note-box b{color:#5D4300}
+  .warn-box{background:#FDECEA;border-left:4px solid #E2603D;border-radius:0 12px 12px 0;
+            padding:13px 18px;font-size:14.5px;color:#8C3B22;margin:14px 0 0}
+  .warn-box b{color:#712E18}
+
+  .steps{counter-reset:s;list-style:none}
+  .steps li{position:relative;padding:0 0 14px 38px;font-size:15px;color:#6B584A}
+  .steps li:last-child{padding-bottom:0}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:2px;
+                    width:24px;height:24px;border-radius:50%;background:var(--grad);color:#fff;
+                    font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .steps li b{color:var(--ink)}
+  .plain{list-style:none;padding:0}
+  .plain li{position:relative;padding:0 0 10px 22px;font-size:15px;color:#6B584A}
+  .plain li:last-child{padding-bottom:0}
+  .plain li::before{content:"•";position:absolute;left:4px;top:-1px;color:var(--purple);font-weight:800;font-size:17px}
+
+  .tw{overflow-x:auto;margin:12px 0 0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 10px;border-bottom:1px solid #F3E7D7;text-align:left;vertical-align:top}
+  th{color:#A98B72;font-weight:700;font-size:12.5px;letter-spacing:.03em;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td code{font-size:12.8px}
+  .tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:800;white-space:nowrap}
+  .tag.ok{background:#E7F5EC;color:#1F7A45}
+  .tag.no{background:#FDECEA;color:#B3391F}
+  .tag.maybe{background:#FFF3E0;color:#9A5B00}
+
+  .toc{background:#fff;border:1px solid #F4E6D4;border-radius:18px;padding:16px 20px;margin-top:8px}
+  .toc b{font-size:14px;color:#A98B72;display:block;margin-bottom:8px}
+  .toc ol{margin:0;padding-left:20px;font-size:14.5px;line-height:2;columns:2;column-gap:34px}
+  .toc ol li{break-inside:avoid}
+  .toc a{color:#6B584A}
+  .toc a:hover{color:var(--purple)}
+
+  .sym h3{color:#B4552F}
+  .sym h3::before{content:"";display:block;width:4px;height:18px;border-radius:2px;
+                  background:var(--grad);flex:0 0 auto}
+  .sym .say{font-size:14.5px;color:#6B584A}
+  .lab{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;
+       border-radius:6px;padding:1px 8px;margin-right:8px;vertical-align:2px}
+  .lab.why{background:#F1F6FF;color:#2F6FB8}
+  .lab.fix{background:#E7F5EC;color:#1F7A45}
+  .lab.rec{background:#FFF3E0;color:#9A5B00}
+
+  .cta{background:#fff;border:1px dashed #E9CDAE;border-radius:20px;padding:20px 24px;margin-top:14px;
+       display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+  .cta p{font-size:15px;color:#6B584A;margin:0;max-width:560px}
+  .cta a.btn2{display:inline-block;background:var(--grad);color:#fff;font-weight:800;font-size:14.5px;
+              border-radius:999px;padding:10px 22px;white-space:nowrap;box-shadow:0 8px 18px rgba(226,96,61,.24)}
+
+  footer{padding:34px 0 46px;text-align:center;color:#A98B72;font-size:13.5px;
+         border-top:1px solid #F0DEC9;margin-top:26px}
+  footer a{color:#8C6B52;margin:0 6px}
+  footer a:hover{color:var(--purple)}
+  footer .top{display:block;margin-bottom:12px}
+
+  @media (max-width:820px){
+    .hero h1{font-size:27px}
+    .nav nav{gap:12px;font-size:13.5px}
+    .nav nav a.ext{display:none}
+    section{padding:16px 0}
+    .toc ol{columns:1}
+  }
+  @media (max-width:560px){
+    .nav .wrap{height:auto;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0}
+    .brand{font-size:16.5px;padding:11px 0 6px}
+    .brand img{width:30px;height:30px;border-radius:9px}
+    .nav nav{display:flex;flex-wrap:nowrap;gap:8px;font-size:13.5px;overflow-x:auto;
+             padding:0 0 9px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .nav nav::-webkit-scrollbar{display:none}
+    .nav nav a{flex:0 0 auto;display:inline-block;background:#fff;border:1px solid #F2E2CE;
+               border-radius:999px;padding:5px 12px;line-height:1.5;font-weight:600}
+    .nav nav a.on{background:var(--grad);color:#fff;border-color:transparent}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="assets/icon.png" alt="儿童安全桌面图标"/>儿童安全桌面</a>
+    <nav>
+      <a href="/">首页</a>
+      <a href="download.html">下载部署</a>
+      <a href="linux.html">Linux 安装</a>
+      <a class="on" href="linux-help.html">排障手册</a>
+      <a href="changelog.html">更新日志</a>
+      <a href="permissions.html">权限说明</a>
+      <a href="about.html">关于</a>
+      <a class="ext" href="https://gitee.com/lafxluc/kids-safe-desktop" target="_blank" rel="noopener">Gitee 源码 ↗</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="kicker">L I N U X · 排 除 故 障</div>
+    <h1>装不上、起不来、<span class="hl">点不动</span>，一条一条排</h1>
+    <p class="lead">
+      这份手册不按「理论」组织，按<b>你屏幕上看到的现象</b>组织：
+      先看属于哪一类，再按里面的命令跑一遍，大部分问题能在三分钟内定位。
+      每条都写了「凭什么这么判断」，不是让你挨个试。
+    </p>
+    <div class="pills">
+      <span class="pill">先跑自检三件套</span>
+      <span class="pill">每类现象有判断依据</span>
+      <span class="pill">日志原文速查</span>
+      <span class="pill">18 个已知坑</span>
+      <span class="pill">deepin / Ubuntu / Fedora</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="toc">
+      <b>本页目录</b>
+      <ol>
+        <li><a href="#first">先跑这三条，再谈别的</a></li>
+        <li><a href="#build">装不上：编译期报错</a></li>
+        <li><a href="#start">起不来：黑屏 / 白屏 / 闪退</a></li>
+        <li><a href="#ui">起来了但不对：点不动、布局乱</a></li>
+        <li><a href="#sound">没声音：朗读与眼保健操</a></li>
+        <li><a href="#content">内容不出现：小游戏 / 故事 / 天气</a></li>
+        <li><a href="#session">会话与锁定：进不去、锁不住</a></li>
+        <li><a href="#log">日志怎么读（原文速查）</a></li>
+        <li><a href="#distro">发行版差异与包名</a></li>
+        <li><a href="#report">还是不行：怎么提一个能修的反馈</a></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section id="first">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">1</span>先跑这三条，再谈别的</h2>
+    <p class="sec-sub">
+      90% 的问题不需要猜 —— 自检输出里已经写着答案，只是没人告诉你该看哪一行。
+    </p>
+
+    <div class="card">
+      <h3>1.1 三件套（都在源码根目录下执行）</h3>
+<pre><span class="c"># ① 宿主环境检查：只读，不改系统，最后列出 5 项必须人工确认的锁定验证</span>
+./scripts/check-host.sh
+
+<span class="c"># ② 无界面自检：不开窗口，把 QML 真的实例化一遍，退出码 0/1</span>
+./build/kidssafe --self-test
+
+<span class="c"># ③ 带窗口跑，旁边留一个终端看日志（全屏会话里切不到终端）</span>
+./build/kidssafe --windowed</pre>
+      <p>
+        <code>--windowed</code>（等价于环境变量 <code>KIDSSAFE_WINDOWED=1</code>）会跳过全部锁定手段：
+        不加无边框、不置顶、不全屏，点叉能直接关。排障阶段一律用它，别用全屏。
+      </p>
+      <div class="note-box">
+        <b>从终端直接跑 ≠ 真锁定。</b>只有注销后在登录界面选「儿童安全桌面」会话，才会走会话裁剪。
+        终端里看到的「孩子还能切窗口」是预期行为，不是 bug。
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>1.2 自检输出怎么对号入座</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>这一行</th><th>它说明什么 · 该看哪</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>日志文件</code></td>
+              <td>正常是 <code>~/.local/share/kidssafe/kidssafe.log</code>。显示「不可用（只输出到终端）」= 三个候选目录都写不进去，先查磁盘满没满、家目录属主对不对</td>
+            </tr>
+            <tr>
+              <td><code>可写 否</code></td>
+              <td>配置目录不能写，家长密码、白名单、时长全都存不下来。看 <code>ls -ld ~/.config/kidssafe</code> 的属主与权限</td>
+            </tr>
+            <tr>
+              <td><code>可加入白名单的应用 0</code></td>
+              <td>应用清单是空的，家长后台里「可加入白名单的应用」也会是 0。先确认 <code>/usr/share/applications</code> 里有 <code>.desktop</code> 文件</td>
+            </tr>
+            <tr>
+              <td><code>语音合成 (spd-say) 不可用</code></td>
+              <td>只影响朗读，桌面照常能用。后面的 <code>detail</code> 会写原因：未安装 / 没有音频输出模块 / 4 秒超时</td>
+            </tr>
+            <tr>
+              <td><code>kiosk 会话模式 否</code></td>
+              <td>你是在终端里跑的。验证锁定必须注销重登，从登录界面进</td>
+            </tr>
+            <tr>
+              <td><code>网页小游戏</code></td>
+              <td>三种结果：<b>未编译 QtWebEngine</b>（打包时的选择，不是故障）/ <b>资源缺失</b>（装包漏了 playland 目录）/ 直接打印实际目录（正常）</td>
+            </tr>
+            <tr>
+              <td><code>首页天气</code></td>
+              <td><b>已关闭</b> = 家长后台关了开关；<b>无缓存数据</b> = 从没成功取过数；有城市有温度 = 缓存正常，问题在网络或接口</td>
+            </tr>
+            <tr>
+              <td><code>QML 样式</code></td>
+              <td>打印实际用的样式（Breeze 或内置）。这里出现 <code>module "org.kde.breeze" is not installed</code>，说明样式探测没生效</td>
+            </tr>
+            <tr>
+              <td><code>QML 界面加载 失败</code></td>
+              <td><b>最有用的一行。</b>它上面必然还有一行具体的 <code>qrc:/qml/xxx.qml:...</code> 报错，那才是根因</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>1.3 跑不通时先确认在跟谁说话</h3>
+<pre><span class="c"># 二进制是什么时候编的 —— 每次启动都会写一行</span>
+grep '\[app\] 构建于' ~/.local/share/kidssafe/kidssafe.log | tail -1</pre>
+      <p>
+        日志里有一行 <code>[app] 构建于 日期 时间</code>，它是<b>二进制被编译的时刻</b>。
+        改了代码却没看到新行为时，先看这一行有没有变 —— 变了是代码问题，没变是根本没重编。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="build">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">2</span>装不上：编译期报错</h2>
+    <p class="sec-sub">
+      这一节的报错都发生在 <code>cmake</code> 或 <code>cmake --build</code> 阶段，屏幕上会有明确的英文原文，按原文查。
+    </p>
+
+    <div class="card">
+      <h3>2.1 configure 阶段</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>报错原文</th><th>真正的原因</th><th>怎么办</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>E: 无法定位软件包 libkf6kirigami-dev</code></td>
+              <td>这个包不存在。KF6 全家只有 Kirigami <b>不带 kf6 前缀</b></td>
+              <td>改成 <code>libkirigami-dev</code>；注意 apt 遇到定位失败会<b>中止整条命令</b>，同一行的其它包也没装，要整条重跑</td>
+            </tr>
+            <tr>
+              <td><code>没有可安装候选</code> + 一串「破坏软件包间的依赖关系」</td>
+              <td>源里根本没有 KF6：deepin 选错了套件，或系统太老只有 KF5</td>
+              <td>deepin 把源改成 <code>crimson</code> 套件（不是 <code>beige</code>）；Ubuntu 24.04 及更早只能升级系统 / 加 KDE PPA / 用 kdesrc-build</td>
+            </tr>
+            <tr>
+              <td><code>Could not find a package configuration file provided by "KF6Kirigami"</code></td>
+              <td>开发包没装，或者装的是 KF5 时代的那份</td>
+              <td>先 <code>apt install libkirigami-dev</code>；装完仍报就是发行版太老，见上一行</td>
+            </tr>
+            <tr>
+              <td><code>... provided by "KF6Config"</code></td>
+              <td>deepin 的 KF6 有时缺 <code>KF6Config.cmake</code> 这个总入口</td>
+              <td>工程已改成逐个 <code>find_package(KF6Xxx)</code> 兜底；还报就补 <code>libkf6config-dev</code> 后<b>重新 configure</b></td>
+            </tr>
+            <tr>
+              <td><code>configure 报 FATAL_ERROR：缺少 QtWebEngine</code></td>
+              <td>没装 <code>qt6-webengine-dev</code>。它是<b>必需</b>项，不是可选项</td>
+              <td>装上后<b>直接重跑 cmake</b>，不用删 build 目录</td>
+            </tr>
+            <tr>
+              <td><code>CMake 3.20 or higher is required</code></td>
+              <td>cmake 太老</td>
+              <td><code>cmake --version</code> 确认；现在各发行版自带都 ≥3.28，真遇到就装新版 cmake 或换系统</td>
+            </tr>
+            <tr>
+              <td><code>xkbcommon</code> 相关找不到</td>
+              <td>个别源的打包差异，工程代码其实没用它</td>
+              <td>临时 <code>apt install libxkbcommon-dev libxkbcommon-x11-dev</code>。<b>不要写进 debian/control</b>：deepin 源里不一定有，会让打包直接失败</td>
+            </tr>
+            <tr>
+              <td><code>qrc:/qml/Main.qml: No such file</code></td>
+              <td>build 目录是旧的，或在源码目录之外 configure 过</td>
+              <td>在源码根 <code>rm -rf build</code> 后重新 <code>cmake -S . -B build</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>2.2 build 阶段</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>报错原文</th><th>原因</th><th>怎么办</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>Killed signal terminated program cc1plus</code></td>
+              <td>内存不够。并行度按 <code>nproc</code> 开，小内存机器会被 OOM 杀掉单个编译进程</td>
+              <td>降并行：<code>cmake --build build -j2</code>；或临时加 swap 再编</td>
+            </tr>
+            <tr>
+              <td><code>undefined reference to ...</code></td>
+              <td>链接阶段缺库，多半是某个 <code>-dev</code> 包没到位</td>
+              <td>往上翻 configure 的日志，找被标成 <code>NOT FOUND</code> 的那一项，装对应包后重来</td>
+            </tr>
+            <tr>
+              <td>编过了，但<b>新加的 QML 页面白屏</b></td>
+              <td>QML 是编进 qrc 的，只跑 <code>cmake --build</code> 不会重新生成资源清单</td>
+              <td><b>重跑一次 <code>cmake -S . -B build</code></b>；或者 <code>rm -rf build</code> 干脆重来</td>
+            </tr>
+            <tr>
+              <td>改了 QML，运行出来还是旧界面</td>
+              <td>同上：qrc 里的那份没更新</td>
+              <td>同上。这是本项目最常见的一次「白折腾半小时」</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="warn-box">
+        <b>别把「装依赖失败」当成「系统不行」。</b>
+        Debian 系 apt 只要一条命令里有一个包名不存在，<b>整条命令直接中止</b>，
+        后面所有包一个都不装 —— 于是看起来像「这条命令根本没用」。
+        用 <code>sh scripts/install-deps.sh</code> 可以避开这个陷阱：它先用 <code>apt-cache show</code> 逐个探一遍，源里没有的挑出来跳过再装。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="start">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">3</span>起不来：黑屏 / 白屏 / 闪退</h2>
+    <p class="sec-sub">
+      编译通过、程序也启动了，但屏幕上是黑的、白的，或者窗口一闪就没了 —— 这三种的排查路径完全不同。
+    </p>
+
+    <div class="card sym">
+      <h3>现象 A：一整块纯黑的窗口，标题写着 KDE Wayland Compositor</h3>
+      <p><span class="lab why">为什么</span>
+        这不是崩溃。你在<b>普通桌面会话</b>里直接跑了 wayland 会话脚本，它在里面<b>嵌套</b>拉起了一个
+        <code>kwin_wayland</code>：合成器起来了，但里面的应用因为别的原因没加载出来，于是整块是黑的。
+      </p>
+      <p><span class="lab fix">怎么做</span>
+        直接关掉这个黑窗口，它没有诊断价值。要验证就<b>注销</b>，在登录界面选「儿童安全桌面」会话再进。
+        如果从会话菜单进也是黑的，转现象 B。
+      </p>
+    </div>
+
+    <div class="card sym">
+      <h3>现象 B：黑屏，但没有任何窗口</h3>
+      <p><span class="lab why">为什么</span>
+        九成是 QML 整页加载失败 —— 只要有一个 <code>import</code> 的模块不存在，Qt 就放弃整个界面，什么都不画。
+      </p>
+      <p><span class="lab fix">怎么做</span> 跑 <code>--self-test</code>，看最后两行：</p>
+<pre>QML 样式          内置（org.kde.breeze 不可用，已回退）
+QML 界面加载      失败
+
+<span class="c"># ↑ 上面一定还有一行它没截出来的真实报错，去完整日志里抓：</span>
+grep -n "qrc:/qml\|is not installed\|Component is not ready" \
+     ~/.local/share/kidssafe/kidssafe.log | tail -20</pre>
+      <div class="tw">
+        <table>
+          <thead><tr><th>抓到的那行</th><th>含义</th></tr></thead>
+          <tbody>
+            <tr><td><code>module "org.kde.breeze" is not installed</code></td><td>样式模块不存在（deepin 上没有）。当前版本会先探测再回退，报出来说明 build 目录是旧的，重编即可</td></tr>
+            <tr><td><code>module "QtWebEngine" is not installed</code></td><td><b>运行期</b>缺 QML 模块，编译期有、运行期没装。<code>apt install qml6-module-qtwebengine</code></td></tr>
+            <tr><td><code>module "QtQuick.Layouts" is not installed</code></td><td>缺 <code>qml6-module-qtquick-layouts</code> 一类运行期包，装齐第 4 步那张 <code>qml6-module-*</code> 清单</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card sym">
+      <h3>现象 C：白屏、整块内容空白，或者「越点越白」</h3>
+      <p><span class="lab why">为什么</span>
+        QML 有三个不报编译错、只在运行时静默出问题的地方，症状全是「内容不见了」：
+      </p>
+      <ul class="plain">
+        <li><b>引用了不存在的 id</b> —— 控制台只留一行 <code>ReferenceError: board is not defined</code>，
+            尺寸取到 0，九个格子全变成零宽零高，看起来就是「页面没写」。</li>
+        <li><b>属性名拼错</b> —— 例如把 <code>fullScreenSupportEnabled</code> 写成 <code>fullscreenSupportEnabled</code>。
+            QML 只打 <code>Component is not ready</code> + <code>Cannot assign to non-existent property</code>，
+            而 <code>StackView.push()</code> 照样往栈里塞一个空页。</li>
+        <li><b>白屏还能叠</b> —— 孩子看到白屏继续点，栈一层层堆到 <code>depth 11</code>，点返回只弹一层，
+            于是看起来像「返回也坏了」。</li>
+      </ul>
+      <p><span class="lab fix">怎么做</span> 日志里找这两类，命中就说明是上面第 1、2 条：</p>
+<pre>grep -n "ReferenceError\|non-existent property\|Component is not ready" \
+     ~/.local/share/kidssafe/kidssafe.log</pre>
+      <p>
+        这是<b>源码问题</b>不是环境问题，改 QML 后按 2.2 的规矩重新 configure 再编。
+        用官方源码包时遇到，把那段日志贴到 <a href="feedback.html">反馈页</a> 即可。
+      </p>
+    </div>
+
+    <div class="card sym">
+      <h3>现象 D：窗口一闪就退，连日志都没几行</h3>
+      <p><span class="lab why">为什么</span>
+        进程在<b>创建窗口之前</b>就退出了，常见两类：Qt 平台插件加载失败、Qt 版本与编出来的二进制不匹配。
+      </p>
+      <p><span class="lab fix">怎么做</span> 在终端里前台跑，把最后的输出留下来：</p>
+<pre>./build/kidssafe --windowed 2&gt;&amp;1 | tail -40</pre>
+      <div class="tw">
+        <table>
+          <thead><tr><th>输出</th><th>判断与处理</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>qt.qpa.plugin: Could not load the Qt platform plugin "xcb"</code></td>
+              <td>缺 xcb 运行库。Qt 6.5 起 xcb 插件额外依赖 <code>libxcb-cursor0</code>：<code>sudo apt install libxcb-cursor0 libxkbcommon-x11-0</code></td>
+            </tr>
+            <tr>
+              <td><code>version 'Qt_6.x' not found</code> / <code>cannot open shared object</code></td>
+              <td>编译机和运行机的 Qt 不是同一套。用系统包编、别混用自编 Qt；或把 <code>LD_LIBRARY_PATH</code> 指回系统 Qt</td>
+            </tr>
+            <tr>
+              <td>只有 <code>[app] 构建于 ...</code>，没有 <code>[app] 启动</code></td>
+              <td>退在窗口构造之前，基本就是上面两条之一</td>
+            </tr>
+            <tr>
+              <td><code>Segmentation fault</code> 且日志停在某一行</td>
+              <td>先确认是不是自己改过代码；官方包遇到请附上 <code>gdb -batch -ex run -ex bt ./build/kidssafe --windowed</code> 的栈</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="ui">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">4</span>起来了但不对：点不动、布局乱、字看不见</h2>
+    <p class="sec-sub">
+      这一类全是 QML 层的问题，共同点是：<b>不报错、不崩溃，只是不按你想的那样动</b>。判断依据基本都在日志里。
+    </p>
+
+    <div class="card">
+      <div class="tw">
+        <table>
+          <thead><tr><th>现象</th><th>判断依据（日志 / 代码习惯）</th><th>处理</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><b>点按钮完全没反应</b></td>
+              <td><code>TypeError: Cannot call method 'pushPage' of null</code>。<code>TapHandler</code> 不是 <code>Item</code>，在它里面取 <code>Window.window</code> 永远是 null；同样的写法放在 <code>MouseArea</code> 里反而正常，所以只在个别按钮上显形</td>
+              <td>页面根 <code>Item</code> 上写 <code>readonly property var navWin: Window.window</code>，页面内统一用 <code>page.navWin.…</code></td>
+            </tr>
+            <tr>
+              <td><b>点返回没反应</b></td>
+              <td>日志里 <code>pop depth 3 -&gt; 3</code> —— 数字没变。Qt 6 里 <code>pop(item)</code> 的意思是「一直弹到该 item 成为当前页」，把当前页自己传进去等于「已经是目标页」，一页都不弹</td>
+              <td>改用无参 <code>popPage()</code>。排查心得：<b>depth 变了是渲染问题，没变是导航问题</b></td>
+            </tr>
+            <tr>
+              <td><b>标题和图标叠在左上角</b></td>
+              <td><code>anchors.centerIn</code> 指向了 <code>ColumnLayout</code> 的子项 —— 布局子项的坐标由布局器给，跨层级锚定不生效</td>
+              <td>把目标和提示一起放进一个普通 <code>Item</code>，内容 <code>anchors.fill</code>、提示 <code>anchors.centerIn: parent</code>；同时把原来的 <code>Layout.fillWidth</code> 改成 anchors 写法（在非 Layout 里 <code>Layout.*</code> 是空操作，会变 0 尺寸）</td>
+            </tr>
+            <tr>
+              <td><b>字跑到卡片外面</b></td>
+              <td><code>ColumnLayout</code> 空间不够时<b>不裁剪</b>，直接溢出。卡片写死 170、内容要 190 就是这样</td>
+              <td>高度按内容倒推（<code>Math.max(182, cellWidth * 0.66)</code>）；末尾那行改成 <code>anchors.bottom: parent.bottom</code> 贴底，不参与弹性分配</td>
+            </tr>
+            <tr>
+              <td><b>输入框白字白底 / 开关变黑药丸</b></td>
+              <td>系统是深色主题。<code>TextField</code>、<code>Switch</code> 的外观取自系统调色板，而卡片背景写死是白的</td>
+              <td>已固定一套浅色调色板，引导页输入框自己画背景边框。若仍出现，说明跑的是旧包</td>
+            </tr>
+            <tr>
+              <td><b>emoji 变黑白线稿 / 头像一团黑</b></td>
+              <td>没装 Noto Color Emoji，deepin 默认只有黑白符号字体。默认头像 <code>🐯</code> 没进映射表时，就会退回 <code>Text</code> 显示 emoji</td>
+              <td>关键图标已改成 <code>GlyphIcon.qml</code> 的 Canvas 手绘，不依赖字体。新增图标要同时改 <code>avatarGlyph()</code> 的 switch 和 <code>GlyphIcon.paintOn()</code> 的分派</td>
+            </tr>
+            <tr>
+              <td><b>启动时一行 <code>Failed to find a Kirigami platform plugin for style "Chameleon"</code></b></td>
+              <td>deepin 上没有这个插件。本应用配色字号全写死，不需要 Kirigami 主题体系</td>
+              <td><b>无害，不用管。</b><code>DGuiApplicationHelper: Don't use setPalette</code> 那行来自 DTK，同样无害</td>
+            </tr>
+            <tr>
+              <td><b>整个页面空白，但顶栏还在</b></td>
+              <td><code>default property alias</code> 把组件自己的背景和顶栏也塞进了内容区，尺寸互相依赖，布局无法收敛</td>
+              <td>内容区与被注入的子项做兄弟，子页面 <code>anchors.fill: page.contentArea</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note-box">
+        <b>一个通用判断法：</b>界面「缺一块」还是「整页没了」？
+        缺一块看 <code>ReferenceError</code>（id 没定义，尺寸取 0）；
+        整页没了先看 <code>is not installed</code>（模块缺失），再看 <code>non-existent property</code>（属性名拼错）。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="sound">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">5</span>没声音：朗读与眼保健操</h2>
+    <p class="sec-sub">
+      语音是<b>探测</b>出来的，不是猜的 —— 所以「按钮亮着却没声」这种情况本身就该被拦住。
+    </p>
+
+    <div class="card">
+      <h3>5.1 三层往下查</h3>
+      <ul class="steps">
+        <li><b>底层能不能出声</b>：<code>spd-say -l zh "测试"</code>。没反应就是 speech-dispatcher 或中文语音包没装。</li>
+        <li><b>有没有输出模块</b>：<code>spd-say -O</code>。只装了 <code>spd-say</code> 但输出模块是 dummy 的，一样没声。</li>
+        <li><b>应用怎么看</b>：家长后台「语音朗读」卡片，会写「可用」或「不可用 · 原因」，旁边有「试听」和「重新检测」。</li>
+      </ul>
+<pre><span class="c"># 最常见的一步就够</span>
+sudo apt install speech-dispatcher-espeak-ng
+spd-say -l zh "测试"</pre>
+      <div class="note-box">
+        探测结果是<b>可以热更新</b>的：装完包回家长后台点「重新检测」就行，<b>不用重启应用</b>。
+        探测方式是启动时异步跑一次 <code>spd-say -O</code>，二进制和非 dummy 输出模块两项都过才算可用 ——
+        只查 PATH 会把「装了没配」误判成可用，那正是「按钮亮着没声」的来源。
+      </div>
+      <p>
+        语音不可用时是<b>主动降级</b>，不是坏掉：眼保健操的「重听口诀」、故事页的「朗读」会置灰并把文案换成「无语音」，
+        眼保健操页底部另有一行说明。看到置灰说明探测生效了，问题在系统层。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="content">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">6</span>内容不出现：小游戏 / 故事 / 天气</h2>
+    <p class="sec-sub">
+      桌面能进，但里面某一块是空的、灰的、或者一直转圈 —— 这几条链路互相独立，坏一个不影响别的。
+    </p>
+
+    <div class="card">
+      <div class="tw">
+        <table>
+          <thead><tr><th>现象</th><th>先确认</th><th>处理</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>小游戏入口写着「本次构建未包含」</td>
+              <td>编译机上没有 <code>qt6-webengine-dev</code>。WebEngine 的初始化是<b>编译期</b>就编进二进制的</td>
+              <td>事后自己装 <code>qml6-module-qtwebengine</code> <b>没用</b>，只会看到同一句话。必须装 <code>-dev</code> 包后<b>重新编译</b></td>
+            </tr>
+            <tr>
+              <td>网页区域整块空白，日志有 <code>module "QtWebEngine" is not installed</code></td>
+              <td>编译期有、运行期缺 QML 模块</td>
+              <td><code>sudo apt install qml6-module-qtwebengine</code></td>
+            </tr>
+            <tr>
+              <td>日志有 <code>Qt WebEngine seems to be initialized from a plugin</code></td>
+              <td>初始化顺序错了，Chromium 起不来。这行是旧版本的症状</td>
+              <td>用当前版本重编即可（<code>QtWebEngineQuick::initialize()</code> 已挪到 <code>QGuiApplication</code> 构造之前）</td>
+            </tr>
+            <tr>
+              <td>小游戏全是灰的，但 self-test 显示目录正常</td>
+              <td>资源装到了文件系统而不是 qrc，路径探测失败</td>
+              <td><code>Playland</code> 依次找「环境变量 → 二进制旁的 share → 常见前缀 → 源码树」；用 <code>KIDSSAFE_PLAYLAND_DIR</code> 直接指过去最快</td>
+            </tr>
+            <tr>
+              <td>故事屋写「家长还没开启在线故事」</td>
+              <td>家长后台的「在线故事与内容」开关关着</td>
+              <td>打开开关即可。<b>地址默认就是官方服务器</b> <code>api.siguangblog.cc</code>，不用先填地址</td>
+            </tr>
+            <tr>
+              <td>故事屋一直转圈或报错</td>
+              <td>家长后台的「测试连接」会直接打印失败原因（DNS / 超时 / 404）</td>
+              <td>自建服务器：地址要填到 <code>…/story</code> 这一级（客户端自己拼 <code>/api/…</code>）；先在本机 <code>curl 地址/api/health</code> 确认通的</td>
+            </tr>
+            <tr>
+              <td>首页天气条整条不见</td>
+              <td>从没成功联网取过数时，它<b>整条隐藏</b>（不留空白、不弹错误框），这是预期行为</td>
+              <td>看 self-test 的「首页天气」：已关闭 / 无缓存数据 / 有城市有温度。缓存文件 <code>~/.local/share/kidssafe/weather.json</code>（带经纬度）</td>
+            </tr>
+            <tr>
+              <td>天气显示「离线 · 20:10 的数据」</td>
+              <td>拿不到新数据就沿用上一次，属正常降级</td>
+              <td>每个请求 8 秒超时，失败按 30s → 60s → 2min → 5min → 15min 退避重试；网络恢复会立刻补一次</td>
+            </tr>
+            <tr>
+              <td>孩子过了关，家长端看不到成绩</td>
+              <td>没填服务器地址时<b>一个请求都不发</b>，成绩只留在本机</td>
+              <td>填上地址后，客户端会 POST <code>/api/learn/report</code>；自建服务端的「学习情况」页能看到章节进度与最高分</td>
+            </tr>
+            <tr>
+              <td>红白机里 0 个游戏</td>
+              <td>ROM 有版权，<b>不随包分发</b>。self-test 里会打印该放到哪个目录</td>
+              <td>把自己的 <code>.nes</code> 放进 <code>roms/</code> 即可，不用改配置</td>
+            </tr>
+            <tr>
+              <td>安全学堂的内容改不了</td>
+              <td>它是<b>故意</b>编进 qrc 的：安全知识不能因为家里没搭服务器就消失</td>
+              <td>改内容要重新构建；不想动源码就别改</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note-box">
+        <b>「操作被取消 / Operation canceled」不是被谁取消了。</b>
+        它是 <code>setTransferTimeout</code> 到点 abort 的产物，现在一律翻译成「超时（8 秒没有响应）」。
+        看到它说明网络不通或接口慢，不是程序逻辑错。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="session">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">7</span>会话与锁定：进不去、锁不住</h2>
+    <p class="sec-sub">
+      「程序能跑」和「孩子被管住」是两件事：前者靠二进制，后者靠会话入口和系统权限。
+    </p>
+
+    <div class="card">
+      <h3>7.1 登录界面里没有「儿童安全桌面」</h3>
+<pre><span class="c"># 源码装 / deb 装，两个位置都看一眼</span>
+ls -l /usr/local/share/xsessions/kidssafe.desktop
+ls -l /usr/share/xsessions/kidssafe.desktop</pre>
+      <ul class="plain">
+        <li>文件在 → <b>注销重登</b>。会话菜单是登录管理器启动时读的，装完必须重新登录，<b>不用重启机器</b>。</li>
+        <li>文件不在 → 装的时候没写进去，回到 <a href="linux.html#install">安装步骤</a> 用 <code>sudo</code> 重跑 <code>./scripts/install.sh</code>。</li>
+        <li>文件在、菜单里还是没有 → 看 <code>/usr/share/xsessions/</code> 里其它 <code>.desktop</code> 的写法，确认 <code>Exec=</code> 指的那个脚本存在且可执行。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>7.2 孩子还能用 Alt+Tab / 切窗口</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>情况</th><th>原因</th><th>处理</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>从终端直接跑的</td>
+              <td>终端启动<b>没有会话裁剪</b>，本来就不是锁定状态</td>
+              <td>注销后从登录界面进「儿童安全桌面」会话</td>
+            </tr>
+            <tr>
+              <td>X11 会话里快捷键仍然有效</td>
+              <td>快捷键抢占依赖 <code>libx11-dev</code>。<b>缺了能编过</b>，但会静默失去这一项</td>
+              <td>补装 <code>libx11-dev</code> 后重编；启动日志里有 <code>[hotkey] 已抢占 N 个组合键</code> 才算生效</td>
+            </tr>
+            <tr>
+              <td>Wayland 会话里 Alt+Tab 还能用</td>
+              <td>Wayland 不允许应用抢全局按键，改用「会话裁剪」：不加载面板与窗口管理器的快捷键</td>
+              <td>属预期。<code>[hotkey]</code> 那行会写明用的是哪种方式</td>
+            </tr>
+            <tr>
+              <td>选了 Wayland 会话起不来</td>
+              <td>既没有 <code>kwin_wayland</code> 也没有 <code>cage</code></td>
+              <td>装其一；只想快点用就先走 X11 会话（见 <a href="#start">第 3 节现象 A</a>）</td>
+            </tr>
+            <tr>
+              <td>放行到外部应用后，护眼遮罩没盖住它</td>
+              <td>遮罩只覆盖儿童桌面自己的窗口，与 Windows 版一致</td>
+              <td>已知限制。要系统级得写 KWin effect，目前不做</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note-box">
+        装完想整体验一遍，跑 <code>./scripts/check-host.sh</code> —— 它最后会列出<b>必须人工确认的 5 项锁定验证</b>，
+        这些是脚本替不了你的：按键拦不拦得住、崩溃会不会自愈，只能在真机会话里试。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="log">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">8</span>日志怎么读（原文速查）</h2>
+    <p class="sec-sub">
+      日志是追加写的，一行一个事件。学会看前缀，等于拿到一张分区地图。
+    </p>
+
+    <div class="card">
+      <h3>8.1 位置与格式</h3>
+<pre>~/.local/share/kidssafe/kidssafe.log
+
+2026-12-01 15:35:55.412 [INFO] [app] 启动，模式： 全屏（kiosk）
+2026-12-01 15:35:56.003 [INFO] [playland] 网页游戏目录： /usr/local/share/kidssafe/playland
+2026-12-01 15:36:01.220 <span class="w">[WARN]</span> [weather] 超时（8 秒没有响应）
+2026-12-01 15:36:01.221 <span class="w">[WARN]</span> [weather] 30 秒后重试（第 1 次）</pre>
+      <p>
+        格式是 <code>时间 [级别] [子系统] 内容</code>，级别只有 <code>DEBUG / INFO / WARN / ERROR / FATAL</code>。
+        排障通常只关心 <code>WARN</code> 及以上：
+      </p>
+<pre>grep WARN ~/.local/share/kidssafe/kidssafe.log | tail -30
+tail -f ~/.local/share/kidssafe/kidssafe.log   <span class="c"># 边点边看</span></pre>
+    </div>
+
+    <div class="card">
+      <h3>8.2 前缀对照</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>前缀</th><th>管什么</th><th>出问题时的典型问题</th></tr></thead>
+          <tbody>
+            <tr><td><code>[app]</code></td><td>启动参数、构建时间、各子系统有没有编进来</td><td>看不到 <code>[app] 启动</code> = 退在窗口创建之前</td></tr>
+            <tr><td><code>[weather]</code></td><td>定位、请求、超时、退避重试、缓存读写</td><td>天气卡片空着、一直「离线」</td></tr>
+            <tr><td><code>[playland]</code></td><td>网页小游戏目录、WebEngine 是否可用</td><td>小游戏全灰、提示未包含 WebEngine</td></tr>
+            <tr><td><code>[webengine]</code></td><td>WebEngine 初始化、资源目录</td><td>网页区域空白</td></tr>
+            <tr><td><code>[hotkey]</code></td><td>快捷键抢占的结果与方式</td><td>孩子还能 Alt+Tab</td></tr>
+            <tr><td><code>[desktop]</code></td><td>桌面目录扫描（文件管理器入口）</td><td>桌面只显示固定工具</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>8.3 原文速查：看到这行，基本就定了</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>日志原文</th><th>结论</th><th>去哪一节</th></tr></thead>
+          <tbody>
+            <tr><td><code>module "org.kde.breeze" is not installed</code></td><td>样式模块缺失（deepin 没有），旧包才会整屏失败</td><td><a href="#start">3-B</a></td></tr>
+            <tr><td><code>module "QtWebEngine" is not installed</code></td><td>运行期缺 QML 模块</td><td><a href="#content">6</a></td></tr>
+            <tr><td><code>ReferenceError: xxx is not defined</code></td><td>引用了不存在的 id，元素尺寸为 0</td><td><a href="#start">3-C</a></td></tr>
+            <tr><td><code>Cannot assign to non-existent property "…"</code></td><td>属性名拼错，页面静默变白</td><td><a href="#start">3-C</a></td></tr>
+            <tr><td><code>Component is not ready</code></td><td>同上，通常和上一行一起出现</td><td><a href="#start">3-C</a></td></tr>
+            <tr><td><code>TypeError: Cannot call method 'pushPage' of null</code></td><td>TapHandler 里取不到 Window.window</td><td><a href="#ui">4</a></td></tr>
+            <tr><td><code>pop depth 3 -&gt; 3</code></td><td>深度没变 = 导航没执行，不是渲染问题</td><td><a href="#ui">4</a></td></tr>
+            <tr><td><code>Failed to find a Kirigami platform plugin for style "Chameleon"</code></td><td>deepin 上没有该插件，<b>无害</b></td><td><a href="#ui">4</a></td></tr>
+            <tr><td><code>Operation canceled</code> / <code>操作被取消</code></td><td>8 秒传输超时 abort，不是被谁取消</td><td><a href="#content">6</a></td></tr>
+            <tr><td><code>Qt WebEngine seems to be initialized from a plugin</code></td><td>初始化顺序问题（已修，旧包才会出现）</td><td><a href="#start">3-B</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="distro">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">9</span>发行版差异与包名</h2>
+    <p class="sec-sub">
+      Linux 版的坑八成不在代码里，在发行版的源里。同一件事在不同发行版的写法差别很大。
+    </p>
+
+    <div class="card">
+      <div class="tw">
+        <table>
+          <thead><tr><th>发行版</th><th>能不能</th><th>要注意的</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>deepin 25 / UOS</td>
+              <td><span class="tag ok">已实测</span></td>
+              <td>源必须选 <code>crimson</code> 套件；开发包叫 <code>libkirigami-dev</code>；<b>没有</b> breeze 样式模块（自动回退内置）；深色主题与 emoji 两个坑已在代码里处理</td>
+            </tr>
+            <tr>
+              <td>Ubuntu 26.04 及更新</td>
+              <td><span class="tag ok">可以</span></td>
+              <td>官方源里有 <code>libkirigami-dev</code>，按安装页走即可</td>
+            </tr>
+            <tr>
+              <td>KDE Neon</td>
+              <td><span class="tag ok">最省事</span></td>
+              <td>KF6 全家最全，依赖基本一次装齐</td>
+            </tr>
+            <tr>
+              <td>Ubuntu 24.04 LTS 及更早</td>
+              <td><span class="tag no">不行</span></td>
+              <td>源里只有 KF5 的 <code>kirigami2-dev</code>，编不了 Qt6 工程。三条路：升级系统 / 加 KDE PPA / 用 kdesrc-build 自己编 KF6</td>
+            </tr>
+            <tr>
+              <td>Fedora 41+</td>
+              <td><span class="tag ok">理论上</span></td>
+              <td>包名换成 <code>-devel</code> 那一套（见下）</td>
+            </tr>
+            <tr>
+              <td>Arch / Manjaro</td>
+              <td><span class="tag ok">理论上</span></td>
+              <td>包名最短，注意 <code>qt6-webengine</code> 不是可选项</td>
+            </tr>
+            <tr>
+              <td>其它 Debian 系</td>
+              <td><span class="tag maybe">先查</span></td>
+              <td><code>apt search kirigami | grep -i kf6</code>，能搜到 KF6 的 dev 包就可以</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="warn-box">
+        <b>deepin 上最容易错的一处：套件名。</b>
+        同一路径下的 <code>beige</code> 套件也存在（HTTP 200，apt 不报错），但里面<b>没有 KF6</b>、Qt 也停在旧版，
+        选错会连续报「无法定位软件包」和「破坏软件包间的依赖关系」。而 deepin 25 上 <code>VERSION_CODENAME</code>
+        恰好就是 <code>beige</code>，极容易照抄错 —— 要的是 <code>crimson</code>。
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>9.1 三套包名，别混着抄</h3>
+<pre><span class="c"># Debian / Ubuntu / deepin</span>
+sudo apt install build-essential cmake extra-cmake-modules \
+     qt6-base-dev qt6-declarative-dev \
+     qt6-webengine-dev qt6-multimedia-dev \
+     libkf6config-dev libkf6coreaddons-dev libkf6i18n-dev \
+     <span class="k">libkirigami-dev</span> qml6-module-org-kde-kirigami \
+     qml6-module-qtquick qml6-module-qtquick-window \
+     qml6-module-qtquick-controls qml6-module-qtquick-layouts \
+     qml6-module-qtquick-templates qml6-module-qtqml-workerscript \
+     qml6-module-org-kde-breeze qml6-module-qtwebengine
+
+<span class="c"># Fedora</span>
+sudo dnf install cmake gcc-c++ extra-cmake-modules \
+     qt6-qtbase-devel qt6-qtdeclarative-devel \
+     qt6-qtwebengine-devel qt6-qtmultimedia-devel \
+     kf6-kconfig-devel kf6-kcoreaddons-devel kf6-ki18n-devel \
+     kf6-kirigami-devel
+
+<span class="c"># Arch / Manjaro</span>
+sudo pacman -S base-devel cmake extra-cmake-modules \
+     qt6-base qt6-declarative qt6-webengine qt6-multimedia \
+     kconfig kcoreaddons ki18n kirigami breeze</pre>
+      <p>
+        三个高频混淆点：<b>Kirigami 在 Debian 系不带 kf6 前缀</b>；
+        <b>breeze 样式在 Fedora / Arch 叫 <code>qqc2-breeze-style</code> / <code>breeze</code></b>，在 Ubuntu 叫 <code>qml6-module-org-kde-breeze</code>、deepin 干脆没有；
+        <b>WebEngine 的 <code>-dev</code> 包不是可选项</b>，缺了它打出来的包永远不含网页小游戏，用户事后补装也没用。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="report">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">10</span>还是不行：怎么提一个能修的反馈</h2>
+    <p class="sec-sub">
+      这一节是为了省掉「你说报错了，我问报什么错」的那三个来回。贴齐下面四样，基本一轮就能定位。
+    </p>
+
+    <div class="card">
+      <h3>10.1 一次复制，四段输出</h3>
+<pre><span class="c"># ① 系统与版本</span>
+cat /etc/os-release | head -3
+
+<span class="c"># ② Qt 版本（哪个能跑用哪个）</span>
+qtpaths6 --qt-version 2&gt;/dev/null || qmake6 -query QT_VERSION
+
+<span class="c"># ③ 自检全文（这一段信息量最大，别截取）</span>
+./build/kidssafe --self-test
+
+<span class="c"># ④ 日志最后 50 行</span>
+tail -50 ~/.local/share/kidssafe/kidssafe.log</pre>
+      <p>
+        再加上 <code>./scripts/check-host.sh</code> 的输出，和一句「我做了什么、看到什么、期望什么」。
+        能截图的就截图，但<b>文字要一起给</b> —— 截图里的报错没法被搜索。
+      </p>
+      <div class="note-box">
+        <b>贴之前扫一眼隐私。</b>日志和天气缓存里可能出现城市名、出口 IP、设备名。
+        介意的话把这几处替换成 <code>xxx</code>，不影响定位。
+      </div>
+    </div>
+
+    <div class="cta">
+      <p>带着上面的输出去反馈页，或者直接开 issue —— 附上操作系统、Qt 版本和在哪个步骤失败的，处理最快。</p>
+      <a class="btn2" href="feedback.html">去反馈页 →</a>
+    </div>
+
+    <div class="cta" style="margin-top:12px">
+      <p>还没装上？回到安装页，从「先确认你的系统能不能编」开始，那页每一步都有命令可以直接复制。</p>
+      <a class="btn2" href="linux.html">Linux 编译安装 →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="top" href="#first">↑ 回到开头</a>
+    © 2026 儿童安全桌面 ·
+    <a href="/">首页</a>
+    <a href="download.html">下载部署</a>
+    <a href="linux.html">Linux 安装</a>
+    <a href="linux-help.html">排障手册</a>
+    <a href="changelog.html">更新日志</a>
+    <a href="permissions.html">应用权限说明</a>
+    <a href="privacy.html">隐私政策</a>
+    <a href="about.html">关于我们</a>
+    <a href="https://gitee.com/lafxluc/kids-safe-desktop" target="_blank" rel="noopener">Gitee</a>
+    <a href="https://github.com/lafxkl/kids-safe-desktop" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</footer>
+
+</body>
+</html>
