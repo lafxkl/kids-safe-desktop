@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Linux 版编译安装 · 儿童安全桌面</title>
+<meta name="description" content="儿童安全桌面 Linux 版（Qt 6 + KF6 Kirigami）从源码编译安装的完整步骤：系统要求、依赖清单、cmake 编译、装进系统并出现在登录界面的会话菜单里、环境自检与卸载。含 Ubuntu / deepin / Fedora / Arch 的包名对照与常见报错处理。" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<meta name="theme-color" content="#E2603D" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://kids.siguangblog.cc/linux.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="儿童安全桌面" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:url" content="https://kids.siguangblog.cc/linux.html" />
+<meta property="og:title" content="Linux 版编译安装 · 儿童安全桌面" />
+<meta property="og:description" content="Qt 6 + KF6 Kirigami 的 Linux 版，从源码编译到进登录界面的完整步骤，命令可直接复制。" />
+<meta property="og:image" content="https://kids.siguangblog.cc/assets/header.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kids.siguangblog.cc/assets/header.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "Linux 版编译安装 · 儿童安全桌面",
+  "url": "https://kids.siguangblog.cc/linux.html",
+  "isPartOf": { "@id": "https://kids.siguangblog.cc/#site" },
+  "about": { "@id": "https://kids.siguangblog.cc/#app" },
+  "breadcrumb": {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://kids.siguangblog.cc/" },
+      { "@type": "ListItem", "position": 2, "name": "Linux 编译安装", "item": "https://kids.siguangblog.cc/linux.html" }
+    ]
+  }
+}
+</script>
+<style>
+  :root{
+    --purple:#E2603D; --purple-d:#B4552F; --teal:#2FB8CE;
+    --ink:#3A2B22; --soft:#7C6353; --bg:#FDF6EC; --card:#FFFFFF;
+    --grad:linear-gradient(135deg,#F2A03D 0%,#E2603D 100%);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:var(--ink);
+       background:var(--bg);line-height:1.78;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:var(--purple);text-decoration:none}
+  .wrap{max-width:960px;margin:0 auto;padding:0 22px}
+
+  header.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);
+             backdrop-filter:blur(10px);border-bottom:1px solid #F0DEC9}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--purple);white-space:nowrap;flex:0 0 auto}
+  .brand img{width:36px;height:36px;border-radius:10px;box-shadow:0 4px 12px rgba(214,110,74,.3)}
+  .nav nav{display:flex;align-items:center;gap:20px;font-size:15px}
+  .nav nav a{color:var(--ink);font-weight:600;white-space:nowrap;flex:0 0 auto}
+  .nav nav a:hover{color:var(--purple)}
+  .nav nav a.on{color:var(--purple)}
+  .nav nav a.ext{color:var(--purple-d);border:1px solid #E4DAFB;border-radius:14px;padding:3px 12px;font-size:13.5px}
+  .nav nav a.ext:hover{background:#F3EDFF}
+
+  .hero{padding:54px 0 26px;text-align:center}
+  .hero .kicker{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.18em;
+                color:var(--purple);background:#fff;border:1px solid #F6E0C9;border-radius:20px;
+                padding:5px 16px;margin-bottom:16px}
+  .hero h1{font-size:34px;line-height:1.3;font-weight:900}
+  .hero h1 .hl{background:linear-gradient(100deg,#E2603D,#F2A03D,#E2603D);background-size:220% 100%;
+               -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{margin:14px auto 0;max-width:660px;font-size:16.5px;color:var(--soft)}
+  .pills{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+  .pill{background:#fff;border:1px solid #F0DEC9;border-radius:20px;padding:6px 15px;
+        font-size:13px;font-weight:700;color:#8C5A3C}
+
+  section{padding:22px 0}
+  h2.sec-title{font-size:23px;font-weight:900;letter-spacing:.02em;
+               display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  h2.sec-title .num{display:inline-flex;align-items:center;justify-content:center;
+                    width:30px;height:30px;border-radius:10px;background:var(--grad);color:#fff;
+                    font-size:15px;flex:0 0 auto}
+  .sec-sub{color:var(--soft);font-size:15px;margin:0 0 16px}
+
+  .card{background:var(--card);border:1px solid #F4E6D4;border-radius:20px;padding:22px 24px;
+        box-shadow:0 8px 24px rgba(180,120,80,.06)}
+  .card + .card{margin-top:14px}
+  .card h3{font-size:16.5px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .card p{font-size:15px;color:#6B584A;margin:0 0 10px}
+  .card p:last-child{margin-bottom:0}
+  .card b{color:var(--ink)}
+
+  code{background:#F4EFFC;border-radius:6px;padding:2px 7px;font-family:Consolas,"Courier New",monospace;
+       font-size:13.5px;color:#B4552F;overflow-wrap:break-word}
+  pre{background:#3A2A20;color:#E6E0FA;border-radius:16px;padding:16px 18px;overflow-x:auto;
+      font-family:Consolas,"Courier New",monospace;font-size:13.5px;line-height:1.85;margin:12px 0}
+  pre .c{color:#BC9F86}
+  pre .k{color:#8FE3C0}
+  pre .p{color:#F0A97A}
+
+  kbd{background:#fff;border:1px solid #E5D5C0;border-bottom-width:2px;border-radius:6px;
+      padding:1px 6px;font-family:Consolas,"Courier New",monospace;font-size:12.5px;color:#7A5B3D}
+  .note-box{background:#FFF8E1;border-left:4px solid #FFB300;border-radius:0 12px 12px 0;
+            padding:13px 18px;font-size:14.5px;color:#7A5B00;margin:14px 0 0}
+  .note-box b{color:#5D4300}
+  .warn-box{background:#FDECEA;border-left:4px solid #E2603D;border-radius:0 12px 12px 0;
+            padding:13px 18px;font-size:14.5px;color:#8C3B22;margin:14px 0 0}
+  .warn-box b{color:#712E18}
+
+  .steps{counter-reset:s;list-style:none}
+  .steps li{position:relative;padding:0 0 14px 38px;font-size:15px;color:#6B584A}
+  .steps li:last-child{padding-bottom:0}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:2px;
+                    width:24px;height:24px;border-radius:50%;background:var(--grad);color:#fff;
+                    font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .steps li b{color:var(--ink)}
+  .plain{list-style:none;padding:0}
+  .plain li{position:relative;padding:0 0 10px 22px;font-size:15px;color:#6B584A}
+  .plain li:last-child{padding-bottom:0}
+  .plain li::before{content:"•";position:absolute;left:4px;top:-1px;color:var(--purple);font-weight:800;font-size:17px}
+
+  .tw{overflow-x:auto;margin:12px 0 0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 10px;border-bottom:1px solid #F3E7D7;text-align:left;vertical-align:top}
+  th{color:#A98B72;font-weight:700;font-size:12.5px;letter-spacing:.03em;white-space:nowrap}
+  td code{font-size:12.8px}
+  .tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:800;white-space:nowrap}
+  .tag.ok{background:#E7F5EC;color:#1F7A45}
+  .tag.no{background:#FDECEA;color:#B3391F}
+  .tag.maybe{background:#FFF3E0;color:#9A5B00}
+
+  .toc{background:#fff;border:1px solid #F4E6D4;border-radius:18px;padding:16px 20px;margin-top:8px}
+  .toc b{font-size:14px;color:#A98B72;display:block;margin-bottom:8px}
+  .toc ol{margin:0;padding-left:20px;font-size:14.5px;line-height:2;columns:2;column-gap:34px}
+  .toc ol li{break-inside:avoid}
+  .toc a{color:#6B584A}
+  .toc a:hover{color:var(--purple)}
+
+  footer{padding:34px 0 46px;text-align:center;color:#A98B72;font-size:13.5px;
+         border-top:1px solid #F0DEC9;margin-top:26px}
+  footer a{color:#8C6B52;margin:0 6px}
+  footer a:hover{color:var(--purple)}
+
+  @media (max-width:820px){
+    .hero h1{font-size:27px}
+    .nav nav{gap:13px;font-size:13.5px}
+    .nav nav a.ext{display:none}
+    section{padding:16px 0}
+    .toc ol{columns:1}
+  }
+  @media (max-width:560px){
+    .nav .wrap{height:auto;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0}
+    .brand{font-size:16.5px;padding:11px 0 6px}
+    .brand img{width:30px;height:30px;border-radius:9px}
+    .nav nav{display:flex;flex-wrap:nowrap;gap:8px;font-size:13.5px;overflow-x:auto;
+             padding:0 0 9px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .nav nav::-webkit-scrollbar{display:none}
+    .nav nav a{flex:0 0 auto;display:inline-block;background:#fff;border:1px solid #F2E2CE;
+               border-radius:999px;padding:5px 12px;line-height:1.5;font-weight:600}
+    .nav nav a.on{background:var(--grad);color:#fff;border-color:transparent}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="assets/icon.png" alt="儿童安全桌面图标"/>儿童安全桌面</a>
+    <nav>
+      <a href="/">首页</a>
+      <a href="download.html">下载部署</a>
+      <a class="on" href="linux.html">Linux 安装</a>
+      <a href="changelog.html">更新日志</a>
+      <a href="permissions.html">权限说明</a>
+      <a href="about.html">关于</a>
+      <a class="ext" href="https://gitee.com/lafxluc/kids-safe-desktop" target="_blank" rel="noopener">Gitee 源码 ↗</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="kicker">L I N U X · 源 码 安 装</div>
+    <h1>没有现成的包，<span class="hl">那就自己编一个</span></h1>
+    <p class="lead">
+      Linux 桌面发行版太多，一个预编译包覆盖不了几种机器，所以这里给你源码和步骤：
+      装依赖、编译、装进系统，装完它会出现在登录界面的会话菜单里。
+      全程四条命令，能复制粘贴就够。
+    </p>
+    <div class="pills">
+      <span class="pill">Qt 6.5+</span>
+      <span class="pill">KF6 6.0+</span>
+      <span class="pill">CMake 3.20+</span>
+      <span class="pill">KDE Plasma 6</span>
+      <span class="pill">MIT 开源</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="toc">
+      <b>本页目录</b>
+      <ol>
+        <li><a href="#check">先确认你的系统能不能编</a></li>
+        <li><a href="#route">三条路，选一条</a></li>
+        <li><a href="#src">第一步：拿源码</a></li>
+        <li><a href="#deps">第二步：装依赖</a></li>
+        <li><a href="#build">第三步：编译</a></li>
+        <li><a href="#install">第四步：装进系统</a></li>
+        <li><a href="#verify">第五步：验证</a></li>
+        <li><a href="#remove">卸载</a></li>
+        <li><a href="#faq">常见报错</a></li>
+        <li><a href="#env">环境变量</a></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="check">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">1</span>先确认你的系统能不能编</h2>
+    <p class="sec-sub">
+      Linux 版是 <b>Qt 6 + KF6 Kirigami</b> 写的，不是 .NET MAUI（MAUI 没有 Linux 后端）。
+      所以能不能编，取决于你的发行版源里有没有 <b>KF6 的开发包</b>。
+    </p>
+
+    <div class="card">
+      <div class="tw">
+        <table>
+          <thead>
+            <tr><th>系统</th><th>能不能</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ubuntu 26.04 及更新</td>
+              <td><span class="tag ok">可以</span></td>
+              <td>官方源里有 <code>libkirigami-dev</code>（KF6），按本页走即可</td>
+            </tr>
+            <tr>
+              <td>KDE Neon</td>
+              <td><span class="tag ok">最省事</span></td>
+              <td>KF6 全家最全，依赖基本一次装齐</td>
+            </tr>
+            <tr>
+              <td>deepin 25</td>
+              <td><span class="tag ok">可以</span></td>
+              <td>apt 源必须选 <code>crimson</code> 套件；没有 Breeze 样式模块，会自动回退内置样式</td>
+            </tr>
+            <tr>
+              <td>Fedora 41+ / Arch / Manjaro</td>
+              <td><span class="tag ok">可以</span></td>
+              <td>包名不一样，见 <a href="#deps">第二步</a> 末尾的命令</td>
+            </tr>
+            <tr>
+              <td>Ubuntu 24.04 LTS 及更早</td>
+              <td><span class="tag no">不行</span></td>
+              <td>源里只有 KF5 的 <code>kirigami2-dev</code>，编不了 Qt6 工程。三条路：升级系统 / 加 KDE 的 PPA / 用 kdesrc-build 自己编 KF6</td>
+            </tr>
+            <tr>
+              <td>其它 Debian 系</td>
+              <td><span class="tag maybe">先查</span></td>
+              <td>先跑 <code>apt search kirigami | grep -i kf6</code>，能搜到 KF6 的 dev 包就可以</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-box">
+        <b>先查一句再开始：</b><code>lsb_release -a</code> 看版本，<code>echo $XDG_SESSION_TYPE</code> 看你是
+        X11 还是 Wayland（后面会话入口有两种，都用得上）。
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="route">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">2</span>三条路，选一条</h2>
+    <p class="sec-sub">装的是同一个程序，区别只在「Qt 从哪儿来」。</p>
+
+    <div class="card">
+      <div class="tw">
+        <table>
+          <thead>
+            <tr><th>方式</th><th>适合</th><th>命令</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>源码装进系统</td>
+              <td>自己这台机器，系统 Qt 齐全</td>
+              <td><code>./scripts/install.sh</code> ← <b>本页讲这个</b></td>
+            </tr>
+            <tr>
+              <td>薄包 <code>.deb</code></td>
+              <td>同上，但想用包管理器记账</td>
+              <td><code>./scripts/build-deb.sh</code></td>
+            </tr>
+            <tr>
+              <td>自带运行库的包</td>
+              <td>发给别人 / 目标机一个 Qt 都没装</td>
+              <td><code>./scripts/bundle-runtime.sh --deb</code> 或 <code>--tgz</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:12px">
+        后两条的细节在仓库 <code>wiki/05-打包与分发.md</code>。下面从源码走到「能在登录界面选到」为止。
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="src">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">3</span>第一步：拿源码</h2>
+    <p class="sec-sub">仓库是整包（Windows / Android / 鸿蒙 / Linux 在一起），Linux 版在 <code>KidsSafeDesktop/Linux</code>。</p>
+
+    <div class="card">
+<pre><span class="c"># Gitee 为主，GitHub 是镜像，二选一</span>
+git clone https://gitee.com/lafxluc/kids-safe-desktop.git
+<span class="c"># git clone https://github.com/lafxkl/kids-safe-desktop.git</span>
+
+<span class="k">cd</span> kids-safe-desktop/KidsSafeDesktop/Linux</pre>
+      <p>
+        确认来对地方了：<code>ls CMakeLists.txt scripts/install.sh</code>，
+        两个都在就继续。没有 <code>git</code> 的话先 <code>sudo apt install git</code>，
+        或者到仓库页面点「下载 ZIP」再解压。
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="deps">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">4</span>第二步：装依赖</h2>
+    <p class="sec-sub">这一步最容易卡住，所以给了脚本；脚本里每个包名都对着 CMakeLists 核对过。</p>
+
+    <div class="card">
+      <h3>4.1 一条命令（推荐）</h3>
+<pre>sh scripts/install-deps.sh</pre>
+      <p>它会依次做四件事，任何一步失败都会明确告诉你缺什么：</p>
+      <ul class="plain">
+        <li><b>apt-get update</b>，刷新索引</li>
+        <li>把每个包先用 <code>apt-cache show</code> 查一遍，源里没有的<b>先挑出来跳过</b>，再装剩下的 —— 避免「一个包名写错，整条 apt 命令中止，等于一个都没装」</li>
+        <li>分组安装：编译工具 → Qt 6 → KF6 → QML 模块 → WebEngine / Multimedia</li>
+        <li>装完校验 QML 模块是否到位，缺了直接报错并给出包名</li>
+      </ul>
+      <div class="note-box">
+        脚本只处理 Debian / Ubuntu / deepin。Fedora / Arch 跑它会直接打印对应命令，不会乱改你的系统。
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>4.2 手工装（Debian / Ubuntu / deepin）</h3>
+      <p>想自己控制装了什么，就照这条来：</p>
+<pre>sudo apt install build-essential cmake extra-cmake-modules \
+     qt6-base-dev qt6-declarative-dev \
+     qt6-webengine-dev qt6-multimedia-dev \
+     libkf6config-dev libkf6coreaddons-dev libkf6i18n-dev \
+     libkirigami-dev qml6-module-org-kde-kirigami \
+     qml6-module-qtquick qml6-module-qtquick-window \
+     qml6-module-qtquick-controls qml6-module-qtquick-layouts \
+     qml6-module-qtquick-templates qml6-module-qtqml-workerscript \
+     qml6-module-org-kde-breeze qml6-module-qtwebengine</pre>
+
+      <div class="tw">
+        <table>
+          <thead>
+            <tr><th>包</th><th>干什么用</th><th>缺了会怎样</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>build-essential</code><br><code>cmake</code><br><code>extra-cmake-modules</code></td><td>编译器、构建系统、KF6 的 CMake 模块</td><td>configure 直接停</td></tr>
+            <tr><td><code>qt6-base-dev</code></td><td>Qt Core / Gui / Widgets / Network</td><td>找不到 Qt6</td></tr>
+            <tr><td><code>qt6-declarative-dev</code></td><td>Qt Quick / QML 运行与开发</td><td>界面层编不出来</td></tr>
+            <tr><td><code>qt6-webengine-dev</code></td><td>网页小游戏（15 款 HTML5）</td><td><b>configure 报 FATAL_ERROR</b></td></tr>
+            <tr><td><code>qt6-multimedia-dev</code></td><td>红白机声音、听一听</td><td>同上</td></tr>
+            <tr><td><code>libkf6config-dev</code><br><code>libkf6coreaddons-dev</code><br><code>libkf6i18n-dev</code></td><td>KF6 基础库</td><td>找不到 KF6</td></tr>
+            <tr><td><code>libkirigami-dev</code></td><td>Kirigami 界面框架</td><td>找不到 KF6Kirigami</td></tr>
+            <tr><td><code>qml6-module-org-kde-kirigami</code><br>以及其它 <code>qml6-module-*</code></td><td>运行期的 QML 模块</td><td>窗口能起、界面空白</td></tr>
+            <tr><td><code>qml6-module-org-kde-breeze</code></td><td>KDE 风格控件样式</td><td><b>可缺</b>，自动回退内置样式，只是观感不一致</td></tr>
+            <tr><td><code>qml6-module-qtwebengine</code></td><td>WebEngine 的 QML 模块</td><td>打开网页页报 <code>module "QtWebEngine" is not installed</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="warn-box">
+        <b>最容易踩的坑：<code>libkf6kirigami-dev</code> 不存在。</b>
+        KF6 全家只有 Kirigami 这个包<b>不带 kf6 前缀</b>，Debian 系里叫 <code>libkirigami-dev</code>。
+        写成前者，apt 会报「无法定位软件包」并<b>中止整条命令</b> —— 同一行里其它包一个都不会装，
+        新手常以为是自己系统的问题。
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>4.3 Fedora / Arch</h3>
+<pre><span class="c"># Fedora</span>
+sudo dnf install cmake gcc-c++ extra-cmake-modules \
+     qt6-qtbase-devel qt6-qtdeclarative-devel \
+     qt6-qtwebengine-devel qt6-qtmultimedia-devel \
+     kf6-kconfig-devel kf6-kcoreaddons-devel kf6-ki18n-devel \
+     kf6-kirigami-devel
+
+<span class="c"># Arch / Manjaro</span>
+sudo pacman -S base-devel cmake extra-cmake-modules \
+     qt6-base qt6-declarative qt6-webengine qt6-multimedia \
+     kconfig kcoreaddons ki18n kirigami breeze</pre>
+      <p>Arch 的 <code>qt6-webengine</code>、<code>qt6-multimedia</code> 同样不是可选项，理由见上表。</p>
+    </div>
+  </div>
+</section>
+
+<section id="build">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">5</span>第三步：编译</h2>
+    <p class="sec-sub">源码里没有预编译产物，第一次要等几分钟（真正耗时的 Qt WebEngine 用的是系统包，不在这里编）。</p>
+
+    <div class="card">
+<pre>cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel <span class="p">"$(nproc)"</span></pre>
+      <p>
+        编完先用窗口模式看一眼，别急着全屏 —— <b>直接跑会占满屏幕抢焦点，退出得切 TTY</b>：
+      </p>
+<pre>./build/kidssafe --windowed     <span class="c"># 窗口模式，日常调样式用这个</span>
+./build/kidssafe --self-test    <span class="c"># 不开界面，打印环境自检，退出码 0/1</span></pre>
+      <p>
+        <code>--self-test</code> 会输出日志路径、Qt 与样式、语音、kiosk 会话、故事服务器、
+        网页小游戏目录、天气缓存、NES、小小程序员（有没有 gcc）等清单。
+        <b>排障第一步永远是跑它</b>，大半问题在输出里就写着了。
+      </p>
+
+      <div class="note-box">
+        <b>改了 QML 记得重新 configure。</b>QML 文件是编进 qrc 的，只跑
+        <code>cmake --build</code> 不会重新生成资源清单 —— 新加的 <code>.qml</code> 不在 qrc 里，
+        表现是运行期白屏、编译期一句错都不报。加文件后重跑一次
+        <code>cmake -S . -B build</code>，或者干脆 <code>rm -rf build</code> 重来。
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">6</span>第四步：装进系统</h2>
+    <p class="sec-sub">装完不是多一个桌面图标，而是登录界面的会话菜单里多一项「儿童安全桌面」。</p>
+
+    <div class="card">
+      <h3>6.1 一条命令搞定</h3>
+<pre>./scripts/install.sh              <span class="c"># 编译 + 安装到 /usr/local + 建会话入口</span>
+<span class="c"># 想装到别处：</span>
+PREFIX=/usr ./scripts/install.sh</pre>
+      <p>等价的手工步骤（想自己控制路径时用）：</p>
+<pre>cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+      -DCMAKE_INSTALL_PREFIX=/usr/local
+cmake --build build --parallel <span class="p">"$(nproc)"</span>
+sudo cmake --install build</pre>
+
+      <h3 style="margin-top:18px">6.2 它到底装了什么</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>路径（默认前缀 /usr/local）</th><th>是什么</th></tr></thead>
+          <tbody>
+            <tr><td><code>bin/kidssafe</code></td><td>主程序</td></tr>
+            <tr><td><code>bin/kidssafe-session</code></td><td>X11 会话启动脚本（先关屏保、再拉起主程序）</td></tr>
+            <tr><td><code>bin/kidssafe-wayland-session</code></td><td>Wayland 会话启动脚本（用 kwin_wayland 或 cage 做合成器）</td></tr>
+            <tr><td><code>share/xsessions/kidssafe.desktop</code></td><td>X11 登录界面的会话入口</td></tr>
+            <tr><td><code>share/wayland-sessions/kidssafe-wayland.desktop</code></td><td>Wayland 登录界面的会话入口</td></tr>
+            <tr><td><code>share/kidssafe/</code></td><td>网页小游戏、创作工坊、关卡表、音频素材</td></tr>
+            <tr><td><code>share/icons/hicolor/.../kidssafe.svg</code></td><td>图标</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:12px">
+        会话脚本会自己在 <code>/usr/local/bin</code> 和 <code>/usr/bin</code> 里找二进制，
+        所以即使 <code>/usr</code> 只读（deepin 25 这类不可变系统）建不了软链，也不影响启动。
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="verify">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">7</span>第五步：验证</h2>
+    <p class="sec-sub">先让脚本查一遍环境，再自己动手验一次「真的锁得住」。</p>
+
+    <div class="card">
+      <h3>7.1 环境自检（只读，不改系统）</h3>
+<pre>./scripts/check-host.sh</pre>
+      <p>七类检查，退出码 0 表示全过：</p>
+      <ul class="plain">
+        <li>程序与两个会话脚本在不在</li>
+        <li><code>xsessions</code> / <code>wayland-sessions</code> 入口文件</li>
+        <li>运行期依赖：Kirigami、QtQuick.Controls、Breeze（缺失只提示，会回退内置样式）</li>
+        <li>Wayland 合成器：<code>kwin_wayland</code> 优先，退而求其次 <code>cage</code></li>
+        <li>语音与防休眠：<code>spd-say</code>、<code>xset</code>（缺了只降级，不阻断）</li>
+        <li>能加入白名单的 <code>.desktop</code> 条目有多少个</li>
+        <li><code>kidssafe --self-test</code> 的结果</li>
+      </ul>
+
+      <h3 style="margin-top:18px">7.2 这几项脚本替不了，手动确认</h3>
+      <ol class="steps">
+        <li><b>注销当前会话</b>，回到登录界面</li>
+        <li>在登录界面的<b>会话下拉</b>里选「儿童安全桌面」，登录</li>
+        <li>进去后逐项打勾：全屏、没有任务栏和面板；<kbd>Alt+Tab</kbd> / <kbd>Super</kbd> 切不出去；<kbd>Ctrl+Alt+T</kbd> 打不开终端</li>
+        <li>跑到 TTY 里 <code>kill</code> 掉 <code>kidssafe</code>，<b>1 秒后应该自己回来</b></li>
+        <li>家长后台点「退出」，应该回到登录界面，而不是又弹回来</li>
+      </ol>
+
+      <div class="warn-box">
+        <b>别用 <code>KIDSSAFE_KIOSK_SESSION=1 kidssafe</code> 验锁定效果。</b>
+        那条命令只是在当前桌面里全屏跑，没有会话裁剪 —— 不锁屏、任务栏还在、
+        <kbd>Alt+Tab</kbd> 照样切。它只适合看界面，验锁定必须走上面 1–5。
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="remove">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">8</span>卸载</h2>
+    <p class="sec-sub">源码安装没有包管理器记账，所以卸载也走同一个脚本。</p>
+
+    <div class="card">
+<pre>./scripts/install.sh --uninstall</pre>
+      <p>
+        它优先按 <code>build/install_manifest.txt</code> 逐条删（那份清单是 CMake 装的时候生成的，
+        最准）；清单不在就按已知路径删。注销后登录界面里那一项就消失了。
+      </p>
+      <p><b>用户数据不会被删</b>，确认不要了再自己清：</p>
+<pre>~/.config/kidssafe/kidssafe.conf    <span class="c"># 密码、时长、白名单</span>
+~/.local/share/kidssafe/            <span class="c"># roms/、saves/、kidssafe.log</span>
+
+rm -rf ~/.config/kidssafe ~/.local/share/kidssafe</pre>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">9</span>常见报错</h2>
+    <p class="sec-sub">这几条是实际被问到的，按报错原文查。</p>
+
+    <div class="card">
+      <div class="tw">
+        <table>
+          <thead><tr><th>现象</th><th>原因</th><th>怎么办</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>E: 无法定位软件包 libkf6kirigami-dev</code></td>
+              <td>包名记错了，KF6 里只有 Kirigami 不带前缀</td>
+              <td>改成 <code>libkirigami-dev</code>，其余包会被连带中止，需整条重装</td>
+            </tr>
+            <tr>
+              <td>CMake: <code>Could not find KF6Kirigami</code></td>
+              <td>系统太老，源里只有 KF5</td>
+              <td>升级到 Ubuntu 26.04+ / 换 KDE Neon / 加 KDE PPA 后重试</td>
+            </tr>
+            <tr>
+              <td>configure 报 <code>缺少 QtWebEngine</code></td>
+              <td>没装 <code>qt6-webengine-dev</code></td>
+              <td>装上后<b>直接重跑 cmake</b>，不用删 build 目录</td>
+            </tr>
+            <tr>
+              <td>界面全白 / 空白窗口</td>
+              <td>QML 没进 qrc，或 Breeze 样式模块指向了不存在的模块</td>
+              <td>重跑 <code>cmake -S . -B build</code>；还白就看 <code>--self-test</code> 输出的样式与模块</td>
+            </tr>
+            <tr>
+              <td><code>module "QtWebEngine" is not installed</code></td>
+              <td>运行期缺 QML 模块（编译期有、运行期没有）</td>
+              <td><code>sudo apt install qml6-module-qtwebengine</code></td>
+            </tr>
+            <tr>
+              <td>登录界面没有「儿童安全桌面」</td>
+              <td>会话入口没装，或者没注销</td>
+              <td>确认 <code>/usr/local/share/xsessions/kidssafe.desktop</code> 存在；装完必须<b>注销重登</b></td>
+            </tr>
+            <tr>
+              <td>没有朗读声音</td>
+              <td>缺 speech-dispatcher 或中文语音包</td>
+              <td><code>sudo apt install speech-dispatcher-espeak-ng</code></td>
+            </tr>
+            <tr>
+              <td>Wayland 会话起不来</td>
+              <td>既没有 <code>kwin_wayland</code> 也没有 <code>cage</code></td>
+              <td>装其一；只想快点用就先走 X11 会话</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="env">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="num">10</span>环境变量</h2>
+    <p class="sec-sub">一般用不到，调素材、排查、改路径时才碰。</p>
+
+    <div class="card">
+      <div class="tw">
+        <table>
+          <thead><tr><th>变量</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td><code>KIDSSAFE_BIN</code></td><td>会话脚本用哪个二进制（默认自己在 <code>/usr/local/bin</code>、<code>/usr/bin</code> 里找）</td></tr>
+            <tr><td><code>KIDSSAFE_KIOSK_SESSION=1</code></td><td>标记「这是 kiosk 会话」，由会话脚本设置</td></tr>
+            <tr><td><code>KIDSSAFE_WEB_GPU=1</code></td><td>放开 WebEngine 的 <code>--disable-gpu</code>（默认软件合成，兼容性优先）</td></tr>
+            <tr><td><code>KIDSSAFE_PLAYLAND_DIR</code> / <code>KIDSSAFE_MAKER_DIR</code> / <code>KIDSSAFE_CODELAB_DIR</code></td><td>覆盖网页游戏 / 创作工坊 / 关卡表目录，改素材不用重装</td></tr>
+            <tr><td><code>PREFIX</code> / <code>BUILD_DIR</code></td><td>只给 <code>install.sh</code> 用：安装前缀（默认 <code>/usr/local</code>）与构建目录（默认 <code>./build</code>）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-box">
+        遇到本页没写的问题：先跑 <code>./scripts/check-host.sh</code> 和
+        <code>./build/kidssafe --self-test</code>，把输出贴到
+        <a href="feedback.html">反馈页</a> 或 <a href="https://gitee.com/lafxluc/kids-safe-desktop/issues" target="_blank" rel="noopener">Gitee Issues</a>，
+        基本一看就能定位。
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    © 2026 儿童安全桌面 ·
+    <a href="/">首页</a>
+    <a href="download.html">下载部署</a>
+    <a href="linux.html">Linux 安装</a>
+    <a href="changelog.html">更新日志</a>
+    <a href="permissions.html">应用权限说明</a>
+    <a href="privacy.html">隐私政策</a>
+    <a href="about.html">关于我们</a>
+    <a href="https://gitee.com/lafxluc/kids-safe-desktop" target="_blank" rel="noopener">Gitee</a>
+    <a href="https://github.com/lafxkl/kids-safe-desktop" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</footer>
+
+</body>
+</html>
