@@ -53,9 +53,11 @@ dotnet run
 | 故事代理 | `GET /api/story/types`、`…/list`、`…/detail`、`…/search`（第三方密钥只在服务端） |
 | 用户反馈 | `POST /api/feedback/submit`、`GET /api/feedback/stats`、`GET /api/feedback/quotes`；管理端 `GET /api/feedback/list`、`/export.csv`、`DELETE /api/feedback/{id}`（需 `Feedback:AdminKey` 或 owner 令牌） |
 | 账号管理 | `GET /api/admin/overview`、`POST /api/admin/accounts`、`POST /api/admin/accounts/{id}/password`、`/role`、`/profile`、`DELETE /api/admin/accounts/{id}`、`DELETE /api/admin/accounts/{id}/devices/{deviceId}`（**仅 owner 令牌**；页面 `/admin.html`） |
+| 客户端日志 | `POST /api/logs/upload`（任意有效令牌，单批 ≤500 行）；`GET /api/logs/query`、`/stats`、`/devices`、`/export.csv`、`DELETE /api/logs`（**仅 owner 令牌**；页面 `/logs.html`、`/logs-analytics.html`） |
 | 运维 | `GET /api/health`、`GET /api/download/list` |
 
-`/api/health` 返回 `serverVersion`、`uptimeSeconds`、`accountCount`（0 表示还没注册账号）、`watchVersion`，排障先看这个。
+`/api/health` 返回 `serverVersion`、`uptimeSeconds`、`accountCount`（0 表示还没注册账号）、`watchVersion`、
+`logLines` 与 `logStore`（`mysql` / `file`），排障先看这个。
 
 ## 数据目录
 

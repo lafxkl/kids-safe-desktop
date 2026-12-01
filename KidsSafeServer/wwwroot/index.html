@@ -79,6 +79,8 @@
         </div>
         <div class="row" style="gap:8px">
           <a href="admin.html" id="adminLink" class="muted hidden" style="text-decoration:none">账号管理</a>
+          <a href="logs.html" id="logsLink" class="muted hidden" style="text-decoration:none">日志管理</a>
+          <a href="logs-analytics.html" id="logsAnalyticsLink" class="muted hidden" style="text-decoration:none">日志分析</a>
           <a href="login.html" class="muted" style="text-decoration:none" onclick="return switchAccount()">切换账号</a>
           <button class="ghost" onclick="logout()">退出</button>
         </div>
@@ -397,6 +399,9 @@ async function enter(){
   $("accountName").value = me.name || "";
   // 账号管理只给 owner：普通家长看不到入口，接口那边也会拦
   $("adminLink").classList.toggle("hidden", me.role !== "owner");
+  // 日志管理与分析同样只给 owner（日志里有设备型号与堆栈）
+  $("logsLink").classList.toggle("hidden", me.role !== "owner");
+  $("logsAnalyticsLink").classList.toggle("hidden", me.role !== "owner");
 
   // 设备令牌只读：把能改配置的入口都关掉，避免家长以为保存成功了
   if (me.canWrite === false){

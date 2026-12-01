@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>日志分析 · 儿童安全桌面</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>" />
+<style>
+  :root { --p:#7E57C2; --ok:#2E7D32; --warn:#EF6C00; --err:#C62828; --ink:#3E2723; --line:#EDE7F6; --gray:#8D6E63; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    margin:0; font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; color:var(--ink);
+    background:linear-gradient(135deg,#E1BEE7 0%,#B3E5FC 55%,#C8E6C9 100%) fixed; min-height:100vh;
+  }
+  .wrap { max-width:1180px; margin:0 auto; padding:22px 16px 64px; }
+
+  .top {
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    background:#fff; border-radius:20px; padding:16px 20px; margin-bottom:14px;
+    box-shadow:0 10px 28px rgba(78,52,46,.14);
+  }
+  .top h1 { font-size:20px; margin:0; letter-spacing:.3px; }
+  .top .sp { flex:1; }
+  .link { font-size:13.5px; color:#5C6BC0; text-decoration:none; padding:6px 4px; white-space:nowrap; }
+  .link:hover { text-decoration:underline; }
+  .link.on { color:#4527A0; font-weight:800; }
+
+  .card { background:#fff; border-radius:20px; padding:18px 20px; box-shadow:0 10px 28px rgba(78,52,46,.12); margin-bottom:16px; }
+  .card h2 { font-size:16px; margin:0 0 4px; color:#4527A0; display:flex; align-items:center; gap:8px; }
+  .card .sub { font-size:12.5px; color:var(--gray); margin:0 0 14px; line-height:1.7; }
+  .muted { color:var(--gray); font-size:13px; line-height:1.7; }
+
+  input, select { font-family:inherit; font-size:14px; color:var(--ink); background:#fff;
+    border:1.5px solid var(--line); border-radius:12px; padding:9px 12px; outline:none; }
+  button { cursor:pointer; border:none; border-radius:12px; font-family:inherit; font-size:14px; font-weight:700; padding:10px 16px; }
+  .ghost { background:#F3E5F5; color:#5E35B1; }
+  .tiny { padding:6px 12px; font-size:13px; border-radius:10px; }
+
+  /* ── 统计卡 ── */
+  .stats { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; }
+  .stat { background:#fff; border-radius:18px; padding:14px 16px; box-shadow:0 8px 22px rgba(78,52,46,.1); }
+  .stat b { display:block; font-size:25px; line-height:1.15; color:#4527A0; font-variant-numeric:tabular-nums; }
+  .stat span { font-size:12.5px; color:var(--gray); }
+  .stat.bad b { color:var(--err); }
+  .stat.warn b { color:var(--warn); }
+  .stat.ok b { color:var(--ok); }
+
+  /* ── 口径说明 ── */
+  .note { background:#FFF8E1; border-radius:12px; padding:11px 13px; font-size:12.5px; line-height:1.85; color:#6D4C41; margin-top:14px; }
+  .note b { color:#4E342E; }
+
+  /* ── 图表 ── */
+  .chart { width:100%; height:auto; display:block; }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px; color:var(--gray); margin-top:8px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; }
+
+  /* ── 列表 / 表格 ── */
+  .row-item { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:start;
+    padding:11px 0; border-bottom:1px dashed #F0EBF6; }
+  .row-item:last-child { border-bottom:none; }
+  .row-item .t { font-size:13.5px; line-height:1.6; word-break:break-word; }
+  .row-item .s { font-size:12px; color:#A1887F; margin-top:3px; line-height:1.7; }
+  .row-item .n { font-size:15px; font-weight:800; color:var(--err); white-space:nowrap; }
+  .row-item .n small { font-weight:400; color:var(--gray); font-size:11.5px; margin-left:2px; }
+
+  .bar-row { display:grid; grid-template-columns:120px 1fr 76px; gap:10px; align-items:center;
+    padding:7px 0; font-size:13px; }
+  .bar-track { background:#F3E5F5; border-radius:999px; height:9px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,#9575CD,#7E57C2); }
+  .bar-val { text-align:right; color:var(--gray); font-size:12px; white-space:nowrap; }
+
+  .tw { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; font-size:12px; color:#8D6E63; font-weight:700; padding:8px 10px; border-bottom:2px solid #F3E5F5; white-space:nowrap; }
+  td { padding:10px; border-bottom:1px solid #F8F4FC; vertical-align:middle; }
+  tr:hover td { background:#FCFAFF; }
+  .tag { display:inline-block; border-radius:999px; padding:2px 9px; font-size:11.5px; font-weight:800; }
+  .tag.red { background:#FFEBEE; color:#C62828; }
+  .tag.orange { background:#FFF3E0; color:#EF6C00; }
+  .tag.green { background:#E8F5E9; color:#2E7D32; }
+  .dev { font-family:Consolas,Menlo,monospace; font-size:12px; color:#5E35B1; }
+
+  .empty { text-align:center; color:#B0A0A0; padding:28px 0; font-size:13.5px; }
+
+  #gate { max-width:420px; margin:6vh auto; }
+  #gate h1 { font-size:21px; margin:0 0 8px; }
+  #gate label { display:block; font-size:13px; font-weight:700; color:#5E35B1; margin:14px 0 6px; }
+  #gate input { width:100%; }
+  .msg { font-size:13px; color:#C62828; margin-top:10px; min-height:18px; }
+
+  @media (max-width:900px) {
+    .stats { grid-template-columns:repeat(3,1fr); }
+  }
+  @media (max-width:720px) {
+    .wrap { padding:14px 10px 48px; }
+    .card { padding:14px; border-radius:16px; }
+    .stats { grid-template-columns:repeat(2,1fr); gap:10px; }
+    .stat b { font-size:22px; }
+    .bar-row { grid-template-columns:84px 1fr 64px; font-size:12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card" id="gate" style="display:none">
+    <h1>📊 日志分析</h1>
+    <p class="muted">故障率与日志统计都在这一页。<b>只有管理员账号</b>能看。</p>
+    <form onsubmit="doLogin(event)">
+      <label for="u">管理员账号</label>
+      <input type="text" id="u" autocomplete="username" required />
+      <label for="p">密码</label>
+      <input type="password" id="p" autocomplete="current-password" required />
+      <button class="ghost" type="submit" style="width:100%;margin-top:18px;padding:13px;background:#7E57C2;color:#fff">进入日志分析</button>
+      <div class="msg" id="gateMsg"></div>
+    </form>
+    <p class="muted" style="margin-top:14px">
+      只想改自己家的设置？<a class="link" href="login.html">回家长后台</a>
+    </p>
+  </div>
+
+  <div id="main" style="display:none">
+    <div class="top">
+      <div>
+        <h1>📊 日志分析</h1>
+        <div class="muted" id="serverLine">正在统计…</div>
+      </div>
+      <div class="sp"></div>
+      <select id="fDays" onchange="load()" style="padding:7px 10px;font-size:13px">
+        <option value="1">最近 1 天</option>
+        <option value="3">最近 3 天</option>
+        <option value="7">最近 7 天</option>
+        <option value="14" selected>最近 14 天</option>
+        <option value="30">最近 30 天</option>
+        <option value="90">最近 90 天</option>
+      </select>
+      <a class="link" href="admin.html">👥 账号管理</a>
+      <a class="link" href="logs.html">📜 日志管理</a>
+      <button class="ghost tiny" onclick="logout()">退出</button>
+    </div>
+
+    <!-- 概览 -->
+    <div class="stats" id="stats"></div>
+
+    <div class="note" id="note">
+      <b>口径</b>（看清这三个数怎么来的，比看数字本身重要）：<br/>
+      <b>故障率</b> = 出现过至少 1 条 E 级日志的设备数 ÷ 有日志上报的设备数。<br/>
+      <b>错误率</b> = E 级行数 ÷ 总行数。<b>崩溃数</b> = 分类为「崩溃」的 E 级行数。<br/>
+      日志量小的时候故障率会很跳（1 台设备出错就是 100%），看趋势比看单点可靠。
+    </div>
+
+    <!-- 趋势 -->
+    <div class="card" style="margin-top:16px">
+      <h2>📈 每日日志量</h2>
+      <p class="sub">柱高是当天总行数，颜色分段是级别构成。错误柱突然变高，通常对应一次发版或某个接口挂了。</p>
+      <div id="trend"></div>
+      <div class="legend">
+        <span><i style="background:#C62828"></i>出错 E</span>
+        <span><i style="background:#EF6C00"></i>警告 W</span>
+        <span><i style="background:#66BB6A"></i>信息 I</span>
+      </div>
+    </div>
+
+    <!-- Top 错误 -->
+    <div class="card">
+      <h2>🔥 出现最多的错误</h2>
+      <p class="sub">相同的错误会按「去掉数字、GUID、长串」后的样子合并，否则「失败 3 次」「失败 5 次」会被算成两条。</p>
+      <div id="topErrors"></div>
+    </div>
+
+    <!-- 分类分布 -->
+    <div class="card">
+      <h2>🧩 按模块（分类）分布</h2>
+      <p class="sub">哪个模块的 E 最多，基本就是哪里最该修。</p>
+      <div id="categories"></div>
+    </div>
+
+    <!-- 平台 / 版本 -->
+    <div class="card">
+      <h2>💻 平台与版本</h2>
+      <p class="sub">同一平台多版本并存时，能看出新版本有没有引入新错误。</p>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr><th>平台</th><th>版本</th><th>设备</th><th>行数</th><th>错误</th></tr>
+          </thead>
+          <tbody id="versions"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 设备故障排行 -->
+    <div class="card">
+      <h2>🩺 设备故障排行</h2>
+      <p class="sub">按设备聚合：错误多的排前面。点设备名可以直接跳到它的日志。</p>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr><th>设备</th><th>平台 / 版本</th><th>机型</th><th>行数</th><th>错误</th><th>故障</th><th>最近上报</th></tr>
+          </thead>
+          <tbody id="devices"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="devEmpty" style="display:none">这段时间还没有设备上报日志</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+const TOKEN_KEY = 'ks_token';
+let token = localStorage.getItem(TOKEN_KEY) || '';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const num = n => (n == null ? '—' : Number(n).toLocaleString('zh-CN'));
+
+function fmtTime(iso){
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d)) return iso;
+  const p = n => String(n).padStart(2,'0');
+  return `${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function showGate(msg){
+  $('gate').style.display = 'block';
+  $('main').style.display = 'none';
+  if (msg) $('gateMsg').textContent = msg;
+}
+
+async function doLogin(ev){
+  ev.preventDefault();
+  const btn = document.querySelector('#gate button');
+  btn.disabled = true;
+  $('gateMsg').textContent = '';
+  try {
+    const r = await fetch(API + '/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: $('u').value.trim(), password: $('p').value })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.token) { $('gateMsg').textContent = d.error || '账号或密码不对'; return; }
+    if (!d.user || d.user.role !== 'owner') { $('gateMsg').textContent = '这个账号不是管理员，看不了日志'; return; }
+    token = d.token;
+    localStorage.setItem(TOKEN_KEY, token);
+    $('gate').style.display = 'none';
+    $('main').style.display = 'block';
+    load();
+  } catch (e) {
+    $('gateMsg').textContent = '连接失败：' + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function logout(){
+  localStorage.removeItem(TOKEN_KEY);
+  token = '';
+  showGate('');
+}
+
+async function api(path){
+  const url = API + path + (path.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token);
+  const r = await fetch(url);
+  if (r.status === 401) { showGate('登录已失效，请重新登录'); throw new Error('401'); }
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+/* ───────── 加载 ───────── */
+async function load(){
+  if (!token) { showGate(''); return; }
+  $('gate').style.display = 'none';
+  $('main').style.display = 'block';
+
+  const days = $('fDays').value;
+  try {
+    const d = await api('/api/logs/stats?days=' + days);
+    render(d);
+  } catch (e) {
+    if (e.message !== '401') $('serverLine').textContent = '统计失败：' + e.message;
+  }
+}
+
+function render(d){
+  const t = d.totals || {};
+  $('serverLine').textContent =
+    `最近 ${d.days} 天 · 更新于 ${new Date(d.generatedAt).toLocaleString('zh-CN')}`;
+
+  const hasData = (t.lines || 0) > 0;
+
+  $('stats').innerHTML = [
+    card(num(t.lines), '日志行数', ''),
+    card(num(t.errors), '错误 E', t.errors ? 'bad' : 'ok'),
+    card(num(t.warns), '警告 W', t.warns ? 'warn' : ''),
+    card(num(t.devices), '上报设备', ''),
+    card(t.failureRate == null ? '—' : t.failureRate + '%', `故障率（${t.faultyDevices || 0}/${t.devices || 0} 台）`,
+         (t.failureRate || 0) >= 50 ? 'bad' : (t.failureRate || 0) > 0 ? 'warn' : 'ok'),
+    card(num(t.crashCount), '崩溃记录', t.crashCount ? 'bad' : 'ok'),
+  ].join('');
+
+  $('trend').innerHTML = hasData ? trendSvg(d.daily || []) : '<div class="empty">这段时间没有日志</div>';
+
+  /* Top 错误 */
+  const top = d.topErrors || [];
+  $('topErrors').innerHTML = top.length ? top.map(x => `
+    <div class="row-item">
+      <div>
+        <div class="t">${esc(x.title)}</div>
+        <div class="s">${x.devices} 台设备 · 最近 ${esc(fmtTime(x.lastAt))}${x.sample ? ' · 例：' + esc(x.sample) : ''}</div>
+      </div>
+      <div class="n">${num(x.count)}<small>次</small></div>
+    </div>`).join('') : '<div class="empty">没有错误，挺好</div>';
+
+  /* 分类分布 */
+  const cats = d.categories || [];
+  const maxCat = Math.max(1, ...cats.map(c => c.lines));
+  $('categories').innerHTML = cats.length ? cats.map(c => `
+    <div class="bar-row">
+      <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.category)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.max(2, c.lines / maxCat * 100)}%"></div></div>
+      <div class="bar-val">${num(c.lines)} 行 · E${c.errors}</div>
+    </div>`).join('') : '<div class="empty">暂无数据</div>';
+
+  /* 版本 */
+  const vers = d.versions || [];
+  $('versions').innerHTML = vers.length ? vers.map(v => `
+    <tr>
+      <td>${esc(v.platform)}</td>
+      <td>${esc(v.version)}</td>
+      <td>${num(v.devices)}</td>
+      <td>${num(v.lines)}</td>
+      <td>${v.errors ? `<span class="tag red">${num(v.errors)}</span>` : '<span class="tag green">0</span>'}</td>
+    </tr>`).join('') : '<tr><td colspan="5" class="empty">暂无数据</td></tr>';
+
+  /* 设备 */
+  const devs = d.devices || [];
+  $('devEmpty').style.display = devs.length ? 'none' : 'block';
+  $('devices').innerHTML = devs.map(x => {
+    const rate = x.lines ? Math.round(x.errors / x.lines * 100) : 0;
+    const cls = x.errors === 0 ? 'green' : rate >= 10 ? 'red' : 'orange';
+    return `<tr>
+      <td><a class="link dev" href="logs.html?device=${encodeURIComponent(x.deviceId)}">${esc(x.deviceId)}</a></td>
+      <td>${esc(x.platform || '—')} ${esc(x.appVersion || '')}</td>
+      <td>${esc(x.model || '—')}</td>
+      <td>${num(x.lines)}</td>
+      <td>${x.errors ? `<b style="color:#C62828">${num(x.errors)}</b>` : '0'}</td>
+      <td><span class="tag ${cls}">${x.errors === 0 ? '正常' : rate + '% 出错'}</span></td>
+      <td>${esc(fmtTime(x.lastAt))}</td>
+    </tr>`;
+  }).join('');
+}
+
+function card(value, label, cls){
+  return `<div class="stat ${cls || ''}"><b>${esc(value)}</b><span>${esc(label)}</span></div>`;
+}
+
+/* ───────── 趋势图（纯 SVG，无外部依赖）───────── */
+function trendSvg(daily){
+  const W = 720, H = 230, padL = 38, padR = 8, padT = 14, padB = 30;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+  const n = Math.max(1, daily.length);
+  const max = Math.max(1, ...daily.map(d => d.lines || 0));
+  const step = innerW / n;
+  const bw = Math.max(4, Math.min(30, step * 0.62));
+
+  // y 轴 4 条网格
+  let grid = '';
+  const ticks = 4;
+  for (let i = 0; i <= ticks; i++){
+    const v = Math.round(max * i / ticks);
+    const y = padT + innerH - (innerH * i / ticks);
+    grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#F0EBF6" stroke-width="1"/>`;
+    grid += `<text x="${padL - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#B0A0A0">${v}</text>`;
+  }
+
+  let bars = '';
+  let labels = '';
+  daily.forEach((d, i) => {
+    const lines = d.lines || 0;
+    const errs = d.errors || 0;
+    const warns = Math.min(d.warns || 0, Math.max(0, lines - errs));
+    const infos = Math.max(0, lines - errs - warns);
+    const x = padL + step * i + (step - bw) / 2;
+
+    const hTotal = innerH * lines / max;
+    const hErr = innerH * errs / max;
+    const hWarn = innerH * warns / max;
+    const hInfo = innerH * infos / max;
+
+    const baseY = padT + innerH;
+    let y = baseY;
+
+    const seg = (h, fill) => {
+      if (h <= 0) return '';
+      y -= h;
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.6, h).toFixed(1)}" fill="${fill}" rx="1.5"><title>${d.date} 共 ${lines} 行，E ${errs}，W ${warns}</title></rect>`;
+    };
+
+    bars += seg(hInfo, '#66BB6A');
+    bars += seg(hWarn, '#EF6C00');
+    bars += seg(hErr, '#C62828');
+    if (lines === 0) {
+      bars += `<rect x="${x.toFixed(1)}" y="${(baseY - 1).toFixed(1)}" width="${bw.toFixed(1)}" height="1.5" fill="#EDE7F6"/>`;
+    }
+
+    // 标签从最后一天往前等距排，保证最新一天一定有日期（否则今天那根柱子看着像昨天的）
+    const every = Math.max(1, Math.ceil(n / 10));
+    if ((n - 1 - i) % every === 0){
+      const mmdd = String(d.date || '').slice(5);
+      labels += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 9}" text-anchor="middle" font-size="10" fill="#A1887F">${mmdd}</text>`;
+    }
+  });
+
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="每日日志量趋势">
+    ${grid}${bars}${labels}
+    <line x1="${padL}" y1="${padT + innerH}" x2="${W - padR}" y2="${padT + innerH}" stroke="#E0D8EC" stroke-width="1"/>
+  </svg>`;
+}
+
+(function init(){
+  if (token) load();
+  else showGate('');
+})();
+</script>
+</body>
+</html>

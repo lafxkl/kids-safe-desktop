@@ -58,6 +58,10 @@ var feedback = new FeedbackStore(Path.Combine(dataDir, "feedback"));
 var feedbackLimiter = new FeedbackLimiter();
 var feedbackAdminKey = builder.Configuration["Feedback:AdminKey"] ?? "";
 
+// 客户端运行日志：和账号共用一个连接串（同一个库），没配连接串时落 data/logs/*.jsonl。
+// 日志是排障用的，量比反馈大得多，所以走 MySQL 的独立表而不是 jsonl 文件。
+var logs = new LogStore(accountsConn, dataDir);
+
 // 启动时间：/api/health 用它算运行时长，便于判断「服务是不是刚重启过」
 var startedAt = DateTimeOffset.UtcNow;
 
@@ -392,6 +396,113 @@ app.MapDelete("/api/admin/accounts/{id}", (string id, string? token, HttpContext
         : Results.Json(new { ok = false, error }, statusCode: 400);
 });
 
+// ── 客户端运行日志：上传 / 查询 / 分析 / 删除 / 导出 ──
+// 上传面向客户端，家长令牌与儿童设备令牌都放行；匿名不行 ——
+// 公网域名下匿名写库等于白送一个存储，还会把分析结果搅乱。
+var logLimiter = new FeedbackLimiter();
+
+static object LogPayload(ClientLogRecord r) => new
+{
+    id = r.Id,
+    at = r.OccurredAt.ToString("yyyy-MM-ddTHH:mm:ss.fffZ"),
+    receivedAt = r.ReceivedAt.ToString("yyyy-MM-ddTHH:mm:ss.fffZ"),
+    level = LogStore.LevelName(r.Level),
+    levelNum = r.Level,
+    category = r.Category,
+    message = r.Message,
+    stack = r.Stack,
+    deviceId = r.DeviceId,
+    platform = r.Platform,
+    appVersion = r.AppVersion,
+    os = r.Os,
+    model = r.Model,
+};
+
+app.MapPost("/api/logs/upload", (LogUploadRequest body, string? token, HttpContext ctx) =>
+{
+    var s = SessionOf(ctx, token);
+    if (s is null)
+        return Results.Json(new { ok = false, error = "需要登录后才能上传日志" }, statusCode: 401);
+
+    // 30 分钟一批，一天最多 48 批；给 800 的余量是留给「断网后补传」的
+    if (!logLimiter.Allow(s.AccountId, per10Min: 30, perDay: 800))
+        return Results.Json(new { ok = false, error = "上传太频繁，稍后再试" }, statusCode: 429);
+
+    var (ok, duplicate, error) = logs.AddBatch(body, s.AccountId, 0);
+    if (!ok) return Results.Json(new { ok = false, error }, statusCode: 400);
+
+    return Results.Ok(new { ok = true, duplicate, saved = body.lines?.Count ?? 0 });
+});
+
+// 列表：筛选 + 分页。limit 上限 500，页面用 50。
+app.MapGet("/api/logs/query", (string? token, string? device, string? category, string? q,
+    int? level, int? days, int? limit, int? offset, HttpContext ctx) =>
+{
+    if (!IsOwner(ctx, token)) return NeedOwner();
+
+    var (items, total) = logs.Query(new LogQuery
+    {
+        Days = days ?? 7,
+        Level = level ?? -1,
+        Category = category,
+        Device = device,
+        Q = q,
+        Limit = limit ?? 50,
+        Offset = offset ?? 0,
+    });
+
+    return Results.Ok(new
+    {
+        ok = true,
+        total,
+        limit = Math.Clamp(limit ?? 50, 1, 500),
+        offset = Math.Max(0, offset ?? 0),
+        items = items.Select(LogPayload),
+    });
+});
+
+// 分析：日志分析 + 故障率分析合在一份数据里（页面也放一页，口径才不会被拆开误读）
+app.MapGet("/api/logs/stats", (string? token, int? days, HttpContext ctx) =>
+{
+    if (!IsOwner(ctx, token)) return NeedOwner();
+    return Results.Ok(logs.Stats(days ?? 14));
+});
+
+app.MapGet("/api/logs/devices", (string? token, int? days, HttpContext ctx) =>
+{
+    if (!IsOwner(ctx, token)) return NeedOwner();
+    return Results.Ok(new { ok = true, items = logs.Devices(days ?? 30) });
+});
+
+app.MapGet("/api/logs/export.csv", (string? token, string? device, string? category, string? q,
+    int? level, int? days, HttpContext ctx) =>
+{
+    if (!IsOwner(ctx, token)) return NeedOwner();
+
+    var csv = logs.ToCsv(new LogQuery
+    {
+        Days = days ?? 7,
+        Level = level ?? -1,
+        Category = category,
+        Device = device,
+        Q = q,
+    });
+
+    var name = $"logs-{DateTime.Now:yyyyMMdd-HHmm}.csv";
+    return Results.File(System.Text.Encoding.UTF8.GetBytes(csv), "text/csv; charset=utf-8", name);
+});
+
+// 删除：必须带条件；清空要显式 all=true，避免页面误点抹掉全部
+app.MapDelete("/api/logs", (string? device, int? olderThanDays, bool? all, string? token, HttpContext ctx) =>
+{
+    if (!IsOwner(ctx, token)) return NeedOwner();
+
+    var (deleted, error) = logs.Delete(device, olderThanDays, all == true);
+    return error is null
+        ? Results.Ok(new { ok = true, deleted })
+        : Results.Json(new { ok = false, error }, statusCode: 400);
+});
+
 // ── 配置读写：每个账号一份，设备令牌只读 ──
 app.MapGet("/api/settings", (string? token, HttpContext ctx) =>
 {
@@ -462,6 +573,9 @@ app.MapGet("/api/health", () => Results.Ok(new
     accountCount = auth.Store.Count,     // 0 表示还没注册家长账号
     // 用户反馈：官网「数据看板」的数据源。这里只给条数，明细要 AdminKey。
     feedbackCount = feedback.Count,
+    // 客户端日志：只给行数，明细与分析要 owner 令牌（日志里有设备型号与堆栈）
+    logLines = logs.Count,
+    logStore = logs.Mode,
     latestAppVersion = Releases.Latest.Version,
     latestAppVersionCode = Releases.Latest.VersionCode,
     // 增量补丁发到哪一版了：运维不用登服务器翻目录，看这一行就知道
@@ -595,6 +709,8 @@ app.MapGet("/docs", () => Results.Redirect("/docs.html"));
 app.MapGet("/server", () => Results.Redirect("/docs.html"));
 app.MapGet("/login", () => Results.Redirect("/login.html"));
 app.MapGet("/admin", () => Results.Redirect("/admin.html"));
+app.MapGet("/logs", () => Results.Redirect("/logs.html"));
+app.MapGet("/analytics", () => Results.Redirect("/logs-analytics.html"));
 
 // ── 受控儿童内容 API（仅返回人工审核、安全的目录，不引用任何第三方）──
 app.MapGet("/api/content/audio", () => Results.Ok(ContentSeed.Audio()));
@@ -832,6 +948,7 @@ Console.WriteLine(auth.Store.Count == 0
 Console.WriteLine($"  已收到用户反馈 {feedback.Count} 条" + (string.IsNullOrWhiteSpace(feedbackAdminKey)
     ? "（未配置 Feedback:AdminKey，管理端只能用 owner 账号令牌访问）"
     : "（管理端：/api/feedback/list?key=<AdminKey>）"));
+Console.WriteLine($"  客户端日志 {logs.Count} 行（{logs.Mode}）　管理页：/logs.html　分析页：/logs-analytics.html");
 Console.WriteLine("──────────────────────────────────────────────");
 
 app.Run();

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>日志管理 · 儿童安全桌面</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>" />
+<style>
+  :root { --p:#7E57C2; --ok:#2E7D32; --warn:#EF6C00; --err:#C62828; --ink:#3E2723; --line:#EDE7F6; --gray:#8D6E63; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    margin:0; font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; color:var(--ink);
+    background:linear-gradient(135deg,#E1BEE7 0%,#B3E5FC 55%,#C8E6C9 100%) fixed; min-height:100vh;
+  }
+  .wrap { max-width:1180px; margin:0 auto; padding:22px 16px 64px; }
+
+  .top {
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    background:#fff; border-radius:20px; padding:16px 20px; margin-bottom:14px;
+    box-shadow:0 10px 28px rgba(78,52,46,.14);
+  }
+  .top h1 { font-size:20px; margin:0; letter-spacing:.3px; }
+  .top .sp { flex:1; }
+  .link { font-size:13.5px; color:#5C6BC0; text-decoration:none; padding:6px 4px; white-space:nowrap; }
+  .link:hover { text-decoration:underline; }
+  .link.on { color:#4527A0; font-weight:800; }
+
+  .card { background:#fff; border-radius:20px; padding:18px 20px; box-shadow:0 10px 28px rgba(78,52,46,.12); margin-bottom:16px; }
+  .card h2 { font-size:16px; margin:0 0 12px; color:#4527A0; display:flex; align-items:center; gap:8px; }
+  .muted { color:var(--gray); font-size:13px; line-height:1.7; }
+
+  input, select {
+    font-family:inherit; font-size:14px; color:var(--ink); background:#fff;
+    border:1.5px solid var(--line); border-radius:12px; padding:9px 12px; outline:none;
+  }
+  input:focus, select:focus { border-color:#B39DDB; }
+  button { cursor:pointer; border:none; border-radius:12px; font-family:inherit; font-size:14px; font-weight:700; padding:10px 16px; transition:.16s; }
+  button:active { transform:scale(.98); }
+  .primary { background:linear-gradient(135deg,#7E57C2,#9575CD); color:#fff; }
+  .ghost { background:#F3E5F5; color:#5E35B1; }
+  .danger { background:#FFEBEE; color:#C62828; }
+  .tiny { padding:6px 12px; font-size:13px; border-radius:10px; }
+
+  .bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .bar input[type=search] { flex:1; min-width:180px; }
+
+  /* ── 日志条目 ── */
+  .log { border-radius:14px; border:1px solid #F0EBF6; margin-bottom:8px; overflow:hidden; background:#fff; }
+  .log:hover { border-color:#D1C4E9; }
+  .log-head { display:grid; grid-template-columns:34px 100px 96px 1fr; gap:8px; align-items:start; padding:10px 12px; cursor:pointer; }
+  .lv { display:inline-flex; align-items:center; justify-content:center; width:24px; height:22px; border-radius:7px;
+        font-size:11.5px; font-weight:800; color:#fff; }
+  .lv.E { background:#C62828; } .lv.W { background:#EF6C00; } .lv.I { background:#2E7D32; } .lv.T { background:#78909C; }
+  .log-head .time { font-size:12px; color:#8D6E63; font-variant-numeric:tabular-nums; padding-top:3px; white-space:nowrap; }
+  .log-head .cat { font-size:12px; color:#5E35B1; background:#F3E5F5; border-radius:999px; padding:2px 8px; justify-self:start; }
+  .log-head .msg { font-size:13.5px; line-height:1.55; word-break:break-word; color:#37474F; }
+  .log-more { display:none; border-top:2px dashed #F0EBF6; padding:10px 14px 14px; background:#FCFAFF; }
+  .log.open .log-more { display:block; }
+  .log-more .meta { font-size:12px; color:#8D6E63; margin-bottom:8px; line-height:1.8; }
+  .log-more .k { color:#B0A0A0; }
+  pre { margin:0; padding:10px 12px; background:#263238; color:#B2FF59; border-radius:10px;
+        font-family:Consolas,Menlo,monospace; font-size:11.5px; line-height:1.6; overflow:auto; max-height:320px; white-space:pre-wrap; word-break:break-word; }
+
+  .pager { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:14px; }
+  .empty { text-align:center; color:#B0A0A0; padding:36px 0; font-size:14px; }
+
+  /* ── 登录门 ── */
+  #gate { max-width:420px; margin:6vh auto; }
+  #gate h1 { font-size:21px; margin:0 0 8px; }
+  #gate label { display:block; font-size:13px; font-weight:700; color:#5E35B1; margin:14px 0 6px; }
+  #gate input { width:100%; }
+  .msg { font-size:13px; color:#C62828; margin-top:10px; min-height:18px; }
+
+  @media (max-width:720px) {
+    .wrap { padding:14px 10px 48px; }
+    .card { padding:14px; border-radius:16px; }
+
+    /* 筛选区：两个下拉各占半行、搜索框独占一行、两个按钮各半行，避免横向溢出 */
+    .bar select { flex:1 1 calc(50% - 5px); min-width:0; }
+    .bar input[type=search] { flex:1 1 100%; min-width:0; }
+    .bar button { flex:1 1 calc(50% - 5px); }
+
+    /* 条目：第一行「级别 + 时间 + 分类」，第二行消息跨整行 */
+    .log-head { grid-template-columns:26px auto 1fr; gap:6px 8px; }
+    .log-head .lv   { grid-column:1; grid-row:1; }
+    .log-head .time { grid-column:2; grid-row:1; font-size:11.5px; padding-top:2px; }
+    .log-head .cat  { grid-column:3; grid-row:1; justify-self:start; }
+    .log-head .msg  { grid-column:1 / -1; grid-row:2; font-size:13px; }
+
+    .top { gap:8px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 登录门 -->
+  <div class="card" id="gate" style="display:none">
+    <h1>📜 日志管理</h1>
+    <p class="muted">这里能看到每台客户端上传回来的运行日志。<b>只有管理员账号</b>能看。</p>
+    <form onsubmit="doLogin(event)">
+      <label for="u">管理员账号</label>
+      <input type="text" id="u" autocomplete="username" placeholder="注册时填写的账号" required />
+      <label for="p">密码</label>
+      <input type="password" id="p" autocomplete="current-password" placeholder="登录密码" required />
+      <button class="primary" type="submit" style="width:100%;margin-top:18px;padding:13px">进入日志管理</button>
+      <div class="msg" id="gateMsg"></div>
+    </form>
+    <p class="muted" style="margin-top:14px">
+      只想改自己家的设置？<a class="link" href="login.html">回家长后台</a>
+    </p>
+  </div>
+
+  <!-- 主界面 -->
+  <div id="main" style="display:none">
+    <div class="top">
+      <div>
+        <h1>📜 日志管理</h1>
+        <div class="muted" id="serverLine">正在读取…</div>
+      </div>
+      <div class="sp"></div>
+      <a class="link" href="admin.html">👥 账号管理</a>
+      <a class="link" href="logs-analytics.html">📊 日志分析</a>
+      <a class="link" href="index.html">家长后台</a>
+      <button class="ghost tiny" onclick="logout()">退出</button>
+    </div>
+
+    <!-- 筛选 -->
+    <div class="card">
+      <div class="bar">
+        <select id="fDays" onchange="reload(true)">
+          <option value="1">最近 1 天</option>
+          <option value="3">最近 3 天</option>
+          <option value="7" selected>最近 7 天</option>
+          <option value="14">最近 14 天</option>
+          <option value="30">最近 30 天</option>
+        </select>
+        <select id="fLevel" onchange="reload(true)">
+          <option value="-1">全部级别</option>
+          <option value="3">只看出错 (E)</option>
+          <option value="2">只看警告 (W)</option>
+          <option value="1">只看信息 (I)</option>
+          <option value="0">只看追踪 (T)</option>
+        </select>
+        <select id="fDevice" onchange="reload(true)">
+          <option value="">全部设备</option>
+        </select>
+        <input type="search" id="fQ" placeholder="搜消息 / 分类 / 堆栈（回车）" onkeydown="if(event.key==='Enter')reload(true)" />
+        <button class="ghost" onclick="reload(true)">查询</button>
+        <button class="ghost" onclick="exportCsv()">导出 CSV</button>
+      </div>
+      <div class="muted" id="summary" style="margin-top:12px"></div>
+    </div>
+
+    <!-- 列表 -->
+    <div class="card">
+      <div id="list"></div>
+      <div class="empty" id="empty" style="display:none">这段时间没有日志</div>
+      <div class="pager">
+        <button class="ghost tiny" id="prevBtn" onclick="turn(-1)">上一页</button>
+        <span class="muted" id="pageInfo">—</span>
+        <button class="ghost tiny" id="nextBtn" onclick="turn(1)">下一页</button>
+      </div>
+    </div>
+
+    <!-- 清理 -->
+    <div class="card">
+      <h2>🗑 清理日志</h2>
+      <p class="muted" style="margin:0 0 12px">
+        日志是排障用的，留 30 天足够。删除不可恢复。
+      </p>
+      <div class="bar">
+        <button class="ghost tiny" onclick="delDevice()">删除当前筛选设备的日志</button>
+        <button class="ghost tiny" onclick="delOld()">删除 30 天前的日志</button>
+        <button class="danger tiny" onclick="delAll()">清空全部日志</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+const TOKEN_KEY = 'ks_token';
+
+let token = localStorage.getItem(TOKEN_KEY) || '';
+let offset = 0;
+let total = 0;
+const PAGE = 50;
+let items = [];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+function fmtTime(iso){
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d)) return iso;
+  const p = n => String(n).padStart(2,'0');
+  return `${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+/* ───────── 登录门 ───────── */
+function showGate(msg){
+  $('gate').style.display = 'block';
+  $('main').style.display = 'none';
+  if (msg) $('gateMsg').textContent = msg;
+}
+
+async function doLogin(ev){
+  ev.preventDefault();
+  const btn = $('gateBtn') || document.querySelector('#gate button');
+  btn.disabled = true;
+  $('gateMsg').textContent = '';
+  try {
+    const r = await fetch(API + '/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: $('u').value.trim(), password: $('p').value })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.token) {
+      $('gateMsg').textContent = d.error || '账号或密码不对';
+      return;
+    }
+    if (!d.user || d.user.role !== 'owner') {
+      // 普通家长也能登录成功，但看不了日志：不写令牌，避免留下一个「登录了却打不开」的状态
+      $('gateMsg').textContent = '这个账号不是管理员，看不了日志';
+      return;
+    }
+    token = d.token;
+    localStorage.setItem(TOKEN_KEY, token);
+    $('gate').style.display = 'none';
+    $('main').style.display = 'block';
+    boot();
+  } catch (e) {
+    $('gateMsg').textContent = '连接失败：' + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function logout(){
+  localStorage.removeItem(TOKEN_KEY);
+  token = '';
+  showGate('');
+}
+
+async function api(path){
+  const url = API + path + (path.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token);
+  const r = await fetch(url);
+  if (r.status === 401) { showGate('登录已失效，请重新登录'); throw new Error('401'); }
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+/* ───────── 启动 ───────── */
+async function boot(){
+  if (!token) { showGate(''); return; }
+  $('gate').style.display = 'none';
+  $('main').style.display = 'block';
+
+  try {
+    const h = await fetch(API + '/api/health').then(r => r.json());
+    $('serverLine').textContent =
+      `服务端 ${h.serverVersion || '?'} · 日志 ${h.logLines != null ? h.logLines : '?'} 行 · 存储 ${h.logStore || '?'}`;
+    $('gate').style.display = 'none';
+  } catch (e) { /* 健康接口失败不影响列表 */ }
+
+  await loadDevices();
+
+  // 从分析页点设备名跳过来时，直接把筛选切到那台设备
+  const wanted = new URLSearchParams(location.search).get('device');
+  if (wanted){
+    const sel = $('fDevice');
+    if (![...sel.options].some(o => o.value === wanted)){
+      sel.insertAdjacentHTML('beforeend',
+        `<option value="${esc(wanted)}">${esc(wanted.slice(-6))}（指定）</option>`);
+    }
+    sel.value = wanted;
+  }
+
+  await reload(true);
+}
+
+async function loadDevices(){
+  try {
+    const d = await api('/api/logs/devices?days=90');
+    const sel = $('fDevice');
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">全部设备</option>' +
+      (d.items || []).map(x => {
+        const label = `${x.deviceId.slice(-6)} · ${x.platform || '?'} ${x.appVersion || ''} · ${x.lines} 行`;
+        return `<option value="${esc(x.deviceId)}">${esc(label)}</option>`;
+      }).join('');
+    sel.value = cur;
+  } catch (e) { /* 设备列表失败也能用 */ }
+}
+
+function filters(){
+  const p = new URLSearchParams();
+  p.set('days', $('fDays').value);
+  p.set('level', $('fLevel').value);
+  if ($('fDevice').value) p.set('device', $('fDevice').value);
+  if ($('fQ').value.trim()) p.set('q', $('fQ').value.trim());
+  return p;
+}
+
+async function reload(reset){
+  if (reset) offset = 0;
+  const p = filters();
+  p.set('limit', PAGE);
+  p.set('offset', offset);
+
+  try {
+    const d = await api('/api/logs/query?' + p.toString());
+    items = d.items || [];
+    total = d.total || 0;
+    render();
+  } catch (e) {
+    if (e.message !== '401') $('summary').textContent = '查询失败：' + e.message;
+  }
+}
+
+function render(){
+  const errs = items.filter(x => x.level === 'E').length;
+  const warns = items.filter(x => x.level === 'W').length;
+  $('summary').innerHTML =
+    `共 <b>${total}</b> 条　本页 ${items.length} 条（E ${errs} / W ${warns}）`;
+
+  if (!items.length){
+    $('list').innerHTML = '';
+    $('empty').style.display = 'block';
+  } else {
+    $('empty').style.display = 'none';
+    $('list').innerHTML = items.map(logHtml).join('');
+  }
+
+  const page = Math.floor(offset / PAGE) + 1;
+  const pages = Math.max(1, Math.ceil(total / PAGE));
+  $('pageInfo').textContent = `第 ${page} / ${pages} 页`;
+  $('prevBtn').disabled = offset <= 0;
+  $('nextBtn').disabled = offset + PAGE >= total;
+}
+
+function logHtml(x){
+  const hasMore = (x.stack && x.stack.length) || x.deviceId;
+  return `<div class="log" id="log-${x.id}">
+    <div class="log-head" onclick="toggleLog(${x.id})">
+      <span class="lv ${esc(x.level)}">${esc(x.level)}</span>
+      <span class="time">${esc(fmtTime(x.at))}</span>
+      <span class="cat">${esc(x.category || '未分类')}</span>
+      <span class="msg">${esc(x.message || '')}</span>
+    </div>
+    <div class="log-more">
+      <div class="meta">
+        <span class="k">设备</span> ${esc(x.deviceId || '—')}　
+        <span class="k">平台</span> ${esc(x.platform || '—')} ${esc(x.appVersion || '')}　
+        <span class="k">系统</span> ${esc(x.os || '—')}　
+        <span class="k">机型</span> ${esc(x.model || '—')}<br/>
+        <span class="k">发生</span> ${esc(x.at || '—')}　
+        <span class="k">入库</span> ${esc(fmtTime(x.receivedAt))}
+      </div>
+      ${x.stack ? '<pre>' + esc(x.stack) + '</pre>' : '<div class="muted">（这条没有堆栈）</div>'}
+    </div>
+  </div>`;
+}
+
+function toggleLog(id){
+  const el = $('log-' + id);
+  if (el) el.classList.toggle('open');
+}
+
+function turn(dir){
+  const next = offset + dir * PAGE;
+  if (next < 0 || next >= total) return;
+  offset = next;
+  reload(false);
+}
+
+function exportCsv(){
+  const p = filters();
+  const url = API + '/api/logs/export.csv?' + p.toString() + '&token=' + encodeURIComponent(token);
+  window.open(url, '_blank');
+}
+
+/* ───────── 清理 ───────── */
+async function delDevice(){
+  const dev = $('fDevice').value;
+  if (!dev) { alert('先在筛选里选一台设备'); return; }
+  if (!confirm('删除这台设备的全部日志？不可恢复。')) return;
+  await doDelete('&device=' + encodeURIComponent(dev));
+}
+
+async function delOld(){
+  if (!confirm('删除 30 天前的全部日志？不可恢复。')) return;
+  await doDelete('&olderThanDays=30');
+}
+
+async function delAll(){
+  const t = prompt('这会删掉全部日志，且不可恢复。\n请输入「清空」两个字确认：');
+  if (t !== '清空') { alert('已取消'); return; }
+  await doDelete('&all=true');
+}
+
+async function doDelete(qs){
+  try {
+    const r = await fetch(API + '/api/logs?token=' + encodeURIComponent(token) + qs, { method: 'DELETE' });
+    if (r.status === 401) { showGate('登录已失效，请重新登录'); return; }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) { alert(d.error || '删除失败'); return; }
+    alert('已删除 ' + d.deleted + ' 条');
+    await loadDevices();
+    await reload(true);
+  } catch (e) {
+    alert('删除失败：' + e.message);
+  }
+}
+
+/* ───────── 入口 ───────── */
+(function init(){
+  if (token) boot();
+  else showGate('');
+})();
+</script>
+</body>
+</html>
