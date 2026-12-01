@@ -468,6 +468,13 @@ app.MapGet("/api/logs/stats", (string? token, int? days, HttpContext ctx) =>
     return Results.Ok(logs.Stats(days ?? 14));
 });
 
+// 趋势图取数：设备 / 级别 / 关键字与列表一致，管理页的「导出趋势图」用它
+app.MapGet("/api/logs/trend", (string? token, int? days, int? level, string? device, string? q, HttpContext ctx) =>
+{
+    if (!IsOwner(ctx, token)) return NeedOwner();
+    return Results.Ok(logs.Trend(days ?? 7, level ?? -1, device, q));
+});
+
 app.MapGet("/api/logs/devices", (string? token, int? days, HttpContext ctx) =>
 {
     if (!IsOwner(ctx, token)) return NeedOwner();

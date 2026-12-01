@@ -519,6 +519,90 @@ public sealed class LogStore
         return BuildStats(rows, days);
     }
 
+    /// <summary>
+    /// 趋势图数据：跟日志列表共用同一套筛选条件（设备 / 级别 / 关键字），按自然日聚合。
+    ///
+    /// 单独开一个接口而不是给 <see cref="Stats"/> 加参数，是因为 Stats 的故障率分母是
+    /// 「有上报的设备数」——一旦按设备筛过，故障率只会是 0% 或 100%，那个数会被人当真读。
+    /// 趋势图只关心「这段时间每天多少行」，语义干净很多。
+    /// </summary>
+    public object Trend(int days, int level, string? device, string? q)
+    {
+        days = Math.Clamp(days, 1, 90);
+
+        var rows = Snapshot(days);
+
+        if (level >= 0) rows = rows.Where(r => r.Level == level).ToList();
+
+        if (!string.IsNullOrWhiteSpace(device))
+        {
+            var dev = device.Trim();
+            rows = rows.Where(r => string.Equals(r.DeviceId, dev, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var kw = q.Trim();
+            rows = rows.Where(r =>
+                (r.Message?.Contains(kw, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (r.Category?.Contains(kw, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (r.Stack?.Contains(kw, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
+        }
+
+        // 先按天分桶再填窗口：90 天 × 4 万行的逐日扫描没必要，分一次组就够
+        var byDay = rows.GroupBy(r => r.OccurredAt.Date).ToDictionary(g => g.Key, g => new
+        {
+            lines = g.Count(),
+            errors = g.Count(r => r.Level == 3),
+            warns = g.Count(r => r.Level == 2),
+            infos = g.Count(r => r.Level == 1),
+            traces = g.Count(r => r.Level == 0),
+            devices = g.Select(r => r.DeviceId).Distinct().Count(),
+        });
+
+        // 与 BuildStats 一致：从「days-1 天前」排到今天，空的日子也要留一根零柱
+        var startDay = DateTime.UtcNow.Date.AddDays(-(days - 1));
+        var daily = new List<object>(days);
+        for (var d = startDay; d <= DateTime.UtcNow.Date; d = d.AddDays(1))
+        {
+            byDay.TryGetValue(d, out var hit);
+            daily.Add(new
+            {
+                date = d.ToString("yyyy-MM-dd"),
+                lines = hit?.lines ?? 0,
+                errors = hit?.errors ?? 0,
+                warns = hit?.warns ?? 0,
+                infos = hit?.infos ?? 0,
+                traces = hit?.traces ?? 0,
+                devices = hit?.devices ?? 0,
+            });
+        }
+
+        return new
+        {
+            ok = true,
+            days,
+            generatedAt = Iso(DateTime.UtcNow),
+            filter = new
+            {
+                level,
+                device = string.IsNullOrWhiteSpace(device) ? null : device.Trim(),
+                q = string.IsNullOrWhiteSpace(q) ? null : q.Trim(),
+            },
+            // 取数有 4 万行上限，超了要让页面说一声「图被截断了」，不能假装是全量
+            truncated = rows.Count >= StatsRowCap,
+            totals = new
+            {
+                lines = rows.Count,
+                errors = rows.Count(r => r.Level == 3),
+                warns = rows.Count(r => r.Level == 2),
+                infos = rows.Count(r => r.Level == 1),
+                devices = rows.Select(r => r.DeviceId).Distinct().Count(),
+            },
+            daily,
+        };
+    }
+
     private static object BuildStats(List<ClientLogRecord> rows, int days)
     {
         var total = rows.Count;

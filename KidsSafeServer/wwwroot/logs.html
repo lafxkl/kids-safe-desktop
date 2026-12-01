@@ -29,6 +29,12 @@
   .card h2 { font-size:16px; margin:0 0 12px; color:#4527A0; display:flex; align-items:center; gap:8px; }
   .muted { color:var(--gray); font-size:13px; line-height:1.7; }
 
+  /* ── 趋势图 ── */
+  #trendCard h2 { flex-wrap:wrap; margin-bottom:8px; }
+  .trend-tools { display:flex; gap:8px; margin-left:auto; }
+  .trend-sub { font-size:12.5px; color:#8D6E63; margin:0 0 12px; line-height:1.7; }
+  #trend svg { width:100%; height:auto; display:block; }
+
   input, select {
     font-family:inherit; font-size:14px; color:var(--ink); background:#fff;
     border:1.5px solid var(--line); border-radius:12px; padding:9px 12px; outline:none;
@@ -152,6 +158,21 @@
       <div class="muted" id="summary" style="margin-top:12px"></div>
     </div>
 
+    <!-- 趋势 -->
+    <div class="card" id="trendCard">
+      <h2>📈 日志趋势
+        <span class="trend-tools">
+          <button class="ghost tiny" id="btnPng" onclick="exportTrend('png')">导出 PNG</button>
+          <button class="ghost tiny" id="btnSvg" onclick="exportTrend('svg')">导出 SVG</button>
+        </span>
+      </h2>
+      <p class="trend-sub">
+        按当前筛选条件统计每天的行数，柱子里红 / 橙 / 绿 / 灰分别是 E / W / I / T 的构成。
+        导出的就是这张图本身，可以直接贴群或写进周报。
+      </p>
+      <div id="trend"><div class="empty">统计中…</div></div>
+    </div>
+
     <!-- 列表 -->
     <div class="card">
       <div id="list"></div>
@@ -192,6 +213,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s)
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
   .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const num = n => (n == null ? '—' : Number(n).toLocaleString('zh-CN'));
 
 function fmtTime(iso){
   if (!iso) return '—';
@@ -313,6 +335,8 @@ async function reload(reset){
   p.set('limit', PAGE);
   p.set('offset', offset);
 
+  if (reset) loadTrend();   // 翻页不用重画趋势，筛选变了才重画
+
   try {
     const d = await api('/api/logs/query?' + p.toString());
     items = d.items || [];
@@ -383,6 +407,238 @@ function exportCsv(){
   const p = filters();
   const url = API + '/api/logs/export.csv?' + p.toString() + '&token=' + encodeURIComponent(token);
   window.open(url, '_blank');
+}
+
+/* ───────── 趋势图：纯 SVG 手绘，导出不依赖任何外部库 ───────── */
+const TREND_W = 960, TREND_H = 360;
+const TREND_FONT = 'PingFang SC, Microsoft YaHei, Segoe UI, sans-serif';
+const LEVEL_NAME = { 0: 'T 追踪', 1: 'I 信息', 2: 'W 警告', 3: 'E 出错' };
+let trendData = null;
+
+async function loadTrend(){
+  if (!token) return;
+  const p = filters();
+  try {
+    const d = await api('/api/logs/trend?' + p.toString());
+    trendData = d;
+    $('trend').innerHTML = trendSvg(d);
+    $('btnPng').disabled = false;
+    $('btnSvg').disabled = false;
+  } catch (e) {
+    if (e.message !== '401') {
+      trendData = null;
+      $('trend').innerHTML = '<div class="empty">趋势统计失败：' + esc(e.message) + '</div>';
+    }
+  }
+}
+
+/* y 轴取整刻度：31 行不该出现 23/16 这种刻度，看着像数据算错了 */
+function niceAxis(peak, ticks){
+  const raw = Math.max(1, peak) / ticks;
+  const exp = Math.pow(10, Math.floor(Math.log10(raw)));
+  const f = raw / exp;
+  const step = Math.max(1, Math.round((f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * exp));
+  return { step: step, max: step * ticks };
+}
+
+function trendSvg(d){
+  const daily = d.daily || [];
+  const t = d.totals || {};
+  const f = d.filter || {};
+  const W = TREND_W, H = TREND_H;
+
+  const padL = 64, padR = 26, padT = 100, padB = 76;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+  const baseY = padT + innerH;
+  const n = Math.max(1, daily.length);
+  const ax = niceAxis(Math.max(1, ...daily.map(x => x.lines || 0)), 4);
+  const max = ax.max;
+  const step = innerW / n;
+  const bw = Math.max(4, Math.min(40, step * 0.6));
+
+  /* 抬头：把筛选条件原样写进图里，否则图被转手之后就没人知道它统计的是什么 */
+  const cond = [
+    '最近 ' + d.days + ' 天',
+    f.device ? '设备 ' + String(f.device).slice(-6) : '全部设备',
+    (f.level == null || f.level < 0) ? '全部级别' : ('只看 ' + (LEVEL_NAME[f.level] || f.level)),
+  ];
+  if (f.q) cond.push('关键词「' + f.q + '」');
+
+  const g = new Date(d.generatedAt || Date.now());
+  const p2 = v => String(v).padStart(2, '0');
+  const gen = g.getFullYear() + '-' + p2(g.getMonth() + 1) + '-' + p2(g.getDate()) +
+              ' ' + p2(g.getHours()) + ':' + p2(g.getMinutes());
+
+  let head = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#FFFFFF"/>';
+  head += '<text x="26" y="38" font-family="' + TREND_FONT + '" font-size="19" font-weight="700" fill="#4527A0">客户端日志趋势</text>';
+  head += '<text x="26" y="62" font-family="' + TREND_FONT + '" font-size="12.5" fill="#8D6E63">' + esc(cond.join(' · ')) + '</text>';
+  head += '<text x="26" y="82" font-family="' + TREND_FONT + '" font-size="11.5" fill="#A1887F">按 UTC 自然日 · 共 ' +
+          num(t.lines) + ' 行（E ' + num(t.errors) + ' / W ' + num(t.warns) + '）· ' + num(t.devices) +
+          ' 台设备 · 生成于 ' + gen + (d.truncated ? ' · 已截断，仅统计最近 4 万行' : '') + '</text>';
+
+  /* 图例贴右上角，从右往左排 */
+  const legendItems = [
+    ['#C62828', '出错 E'],
+    ['#EF6C00', '警告 W'],
+    ['#66BB6A', '信息 I'],
+    ['#90A4AE', '追踪 T'],
+  ];
+  let lx = W - padR, legend = '';
+  legendItems.slice().reverse().forEach(function(it){
+    const w = it[1].length * 12 + 20;
+    lx -= w;
+    legend += '<rect x="' + lx + '" y="24" width="10" height="10" rx="2.5" fill="' + it[0] + '"/>';
+    legend += '<text x="' + (lx + 15) + '" y="33" font-family="' + TREND_FONT + '" font-size="11.5" fill="#8D6E63">' + it[1] + '</text>';
+    lx -= 8;
+  });
+
+  /* y 轴 4 格网格 */
+  let grid = '';
+  const ticks = 4;
+  for (let i = 0; i <= ticks; i++){
+    const v = ax.step * i;
+    const y = (baseY - innerH * i / ticks).toFixed(1);
+    grid += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="#F0EBF6" stroke-width="1"/>';
+    grid += '<text x="' + (padL - 8) + '" y="' + (Number(y) + 4).toFixed(1) + '" text-anchor="end" font-family="' +
+            TREND_FONT + '" font-size="10.5" fill="#B0A0A0">' + num(v) + '</text>';
+  }
+
+  /* 柱子：底到顶依次 T / I / W / E */
+  let bars = '', tops = '', labels = '';
+  const showTop = n <= 24;
+  const every = Math.max(1, Math.ceil(n / 12));
+
+  daily.forEach(function(x, i){
+    const lines = x.lines || 0;
+    const cx = padL + step * i + (step - bw) / 2;
+    let y = baseY;
+
+    [[x.traces || 0, '#90A4AE'], [x.infos || 0, '#66BB6A'],
+     [x.warns || 0, '#EF6C00'], [x.errors || 0, '#C62828']].forEach(function(s){
+      const v = s[0];
+      if (v <= 0) return;
+      const h = innerH * v / max;
+      y -= h;
+      bars += '<rect x="' + cx.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) +
+              '" height="' + Math.max(1, h).toFixed(1) + '" fill="' + s[1] + '"/>';
+    });
+
+    if (lines === 0){
+      bars += '<rect x="' + cx.toFixed(1) + '" y="' + (baseY - 1.5).toFixed(1) + '" width="' + bw.toFixed(1) +
+              '" height="3" rx="1.5" fill="#EDE7F6"/>';
+    } else {
+      // 透明覆盖层只是为了鼠标悬停能看到明细，不影响导出观感
+      const hTop = innerH * lines / max;
+      bars += '<rect x="' + cx.toFixed(1) + '" y="' + (baseY - hTop).toFixed(1) + '" width="' + bw.toFixed(1) +
+              '" height="' + hTop.toFixed(1) + '" fill="transparent"><title>' + x.date + ' 共 ' + lines +
+              ' 行（E ' + (x.errors || 0) + ' / W ' + (x.warns || 0) + ' / I ' + (x.infos || 0) + ' / T ' + (x.traces || 0) + '）</title></rect>';
+      if (showTop){
+        tops += '<text x="' + (cx + bw / 2).toFixed(1) + '" y="' + (baseY - hTop - 5).toFixed(1) +
+                '" text-anchor="middle" font-family="' + TREND_FONT + '" font-size="9.5" fill="#8D6E63">' + lines + '</text>';
+      }
+    }
+
+    // 日期标签从最后一天往前等距排，保证「今天」一定有标签
+    if ((n - 1 - i) % every === 0){
+      labels += '<text x="' + (cx + bw / 2).toFixed(1) + '" y="' + (baseY + 18).toFixed(1) +
+                '" text-anchor="middle" font-family="' + TREND_FONT + '" font-size="10.5" fill="#A1887F">' +
+                String(x.date || '').slice(5) + '</text>';
+    }
+  });
+
+  const axis = '<line x1="' + padL + '" y1="' + baseY.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + baseY.toFixed(1) + '" stroke="#E0D8EC" stroke-width="1"/>';
+  const empty = (t.lines || 0) === 0
+    ? '<text x="' + (padL + innerW / 2).toFixed(1) + '" y="' + (padT + innerH / 2).toFixed(1) +
+      '" text-anchor="middle" font-family="' + TREND_FONT + '" font-size="14" fill="#B0A0A0">这段时间没有日志</text>'
+    : '';
+  const foot = '<text x="' + (W - padR) + '" y="' + (H - 14) + '" text-anchor="end" font-family="' + TREND_FONT +
+               '" font-size="10" fill="#C7BCB6">儿童安全桌面 · KidsSafeServer</text>';
+
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H +
+         '" font-family="' + TREND_FONT + '" role="img" aria-label="客户端日志趋势图">' +
+         head + legend + grid + axis + bars + tops + labels + empty + foot + '</svg>';
+}
+
+function trendFileName(){
+  const p = filters();
+  const parts = ['logs-trend', p.get('days') + 'd'];
+  const dev = p.get('device');
+  if (dev) parts.push(String(dev).slice(-6));
+  const lv = p.get('level');
+  if (lv && lv !== '-1') parts.push('L' + lv);
+  const d = new Date();
+  const p2 = v => String(v).padStart(2, '0');
+  parts.push('' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()));
+  return parts.join('-');
+}
+
+function downloadBlob(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+async function exportTrend(kind){
+  if (!trendData){ alert('趋势还没统计完，稍等一下再点'); return; }
+  if (!(trendData.totals && trendData.totals.lines)){ alert('这段时间没有日志，导出来也是一张空图'); return; }
+
+  const svg = trendSvg(trendData);
+  const base = trendFileName();
+
+  if (kind === 'svg'){
+    downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), base + '.svg');
+    return;
+  }
+
+  const btn = $('btnPng');
+  const old = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '导出中…';
+  try {
+    // 3 倍图：贴进 PPT 或微信群不会糊
+    const png = await svgToPng(svg, TREND_W, TREND_H, 3);
+    downloadBlob(png, base + '.png');
+  } catch (e) {
+    alert('导出失败：' + e.message + '\n可以改点「导出 SVG」，用浏览器打开后另存为图片。');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+}
+
+/* SVG 文本 → 离屏画布 → PNG。样式全部写在元素属性上，所以不依赖页面 CSS */
+function svgToPng(svgText, w, h, scale){
+  return (async () => {
+    const url = URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' }));
+    try {
+      const img = await new Promise((res, rej) => {
+        const el = new Image();
+        el.onload = () => res(el);
+        el.onerror = () => rej(new Error('浏览器没能渲染这张图'));
+        el.src = url;
+      });
+
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(w * scale);
+      cv.height = Math.round(h * scale);
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+
+      const png = await new Promise(res => cv.toBlob(res, 'image/png'));
+      if (!png) throw new Error('生成图片失败');
+      return png;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  })();
 }
 
 /* ───────── 清理 ───────── */
