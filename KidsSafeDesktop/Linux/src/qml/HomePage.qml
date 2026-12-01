@@ -329,13 +329,18 @@ Item {
         // 四个都有「离线也能用」的部分：故事屋离线时提示去家长后台，
         // 安全学堂、游戏乐园、眼保健操完全内置，不依赖任何服务器。
         // 四卡一行：1280 宽时每张约 290px，副标题会自动省略，标题不会被挤。
-        RowLayout {
+        // 六张卡排成两行三列。一行塞六张时每张只剩 190 出头，而卡内
+        // 图标 64 + 左右边距 40 + 间距 16 = 120 是固定开销，标题
+        // 「学习世界」会被省略号吃掉 —— 与其做窄，不如分成两行。
+        GridLayout {
             Layout.fillWidth: true
-            spacing: 16
+            columns: 3
+            columnSpacing: 16
+            rowSpacing: 14
 
             HomeBanner {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 124
+                Layout.preferredHeight: 120
                 glyph: "book"
                 title: Settings.t("banner.story")
                 subtitle: Settings.t("banner.storySub")
@@ -346,7 +351,7 @@ Item {
 
             HomeBanner {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 124
+                Layout.preferredHeight: 120
                 glyph: "music"
                 title: Settings.t("banner.media")
                 subtitle: Settings.t("banner.mediaSub")
@@ -357,7 +362,7 @@ Item {
 
             HomeBanner {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 124
+                Layout.preferredHeight: 120
                 glyph: "shield"
                 title: Settings.t("banner.safety")
                 subtitle: Settings.t("banner.safetySub")
@@ -368,7 +373,7 @@ Item {
 
             HomeBanner {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 124
+                Layout.preferredHeight: 120
                 glyph: "gamepad"
                 title: Settings.t("banner.games")
                 subtitle: Settings.t("banner.gamesSub")
@@ -377,11 +382,24 @@ Item {
                 onTapped: page.navWin.pushPage(Qt.resolvedUrl("GamesHubPage.qml"))
             }
 
+            // 学习世界：口算练习。放在故事屋与听一听之后 —— 先玩后学，
+            // 但这张卡和游戏乐园是同一类「每天做一点」的入口，所以紧挨着它们。
+            HomeBanner {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 120
+                glyph: "pencil"
+                title: Settings.t("banner.learn")
+                subtitle: Settings.t("banner.learnSub")
+                colorFrom: "#29B6F6"
+                colorTo: "#4FC3F7"
+                onTapped: page.navWin.pushPage(Qt.resolvedUrl("LearnWorldPage.qml"))
+            }
+
             // 眼保健操：对应 Windows 端首页的「👀 眼保健操」磁贴。
             // 排在游戏乐园后面 —— 玩之前先护眼，位置也算个暗示。
             HomeBanner {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 124
+                Layout.preferredHeight: 120
                 glyph: "eye"
                 title: Settings.t("banner.eye")
                 subtitle: Settings.t("banner.eyeSub")

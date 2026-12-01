@@ -649,7 +649,7 @@ Item {
                                     color: "#4A3B32"
                                 }
                                 Text {
-                                    text: "内容来自你自己搭的 KidsSafeServer，不经任何第三方"
+                                    text: "默认用官方服务器；也可以填你自己搭的地址"
                                     font.pixelSize: 13
                                     color: "#B8A492"
                                 }
@@ -672,7 +672,7 @@ Item {
 
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 52
-                                placeholderText: "http://192.168.1.10:8080"
+                                placeholderText: "留空 = 官方服务器；自建填 http://192.168.1.10:8080"
                                 text: Settings.serverUrl
                                 font.pixelSize: 16
                                 // 只在失焦或回车时写回，避免每敲一个字符就落一次盘
@@ -705,7 +705,7 @@ Item {
                                     Stories.refreshOnlineState();
                                     page.serverHint = Stories.onlineEnabled
                                         ? "已启用，回桌面点「故事屋」试试"
-                                        : "地址为空或在线内容未开启";
+                                        : "「在线故事与内容」还没打开";
                                     hintTimer.restart();
                                 }
                             }

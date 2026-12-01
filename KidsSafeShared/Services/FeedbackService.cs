@@ -21,7 +21,7 @@ namespace KidsSafeDesktop.Services;
 public sealed class FeedbackService : IFeedbackService
 {
     /// <summary>接口地址（2026-11-30 起独立到 api 域名，服务端 AllowAnyOrigin）。</summary>
-    public const string OfficialBase = "https://api.siguangblog.cc";
+    public const string OfficialBase = AppEndpoints.OfficialServer;
 
     private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(12) };
 

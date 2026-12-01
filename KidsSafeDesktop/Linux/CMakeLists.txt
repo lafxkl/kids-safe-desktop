@@ -324,6 +324,11 @@ qt_add_resources(kidssafe "qml"
         src/qml/FeedbackPage.qml
         src/qml/StoryHousePage.qml
         src/qml/StoryReaderPage.qml
+        # 学习世界：年级入口 + 口算练习，题目由 OralGenerator.js 现场生成。
+        # 只搬了一～四年级（五年级起 C# 走 SQL 题库），原因写在页面头注释里。
+        src/qml/LearnWorldPage.qml
+        src/qml/OralPracticePage.qml
+        src/qml/OralGenerator.js
         src/qml/SafetyWorldPage.qml
         src/qml/SafetyTopicPage.qml
         src/qml/SafetyQuizPage.qml

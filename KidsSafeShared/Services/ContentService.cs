@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using KidsSafeDesktop.Helpers;
 using KidsSafeDesktop.Models;
 
 namespace KidsSafeDesktop.Services;
@@ -23,8 +24,9 @@ public class ContentService : IContentService
     {
         get
         {
-            var c = _settings.Current;
-            return c.OnlineContentEnabled && !string.IsNullOrWhiteSpace(c.ServerUrl);
+            // 地址不再参与判定：没填就是官方服务器（见 AppEndpoints）。
+            // 「在线内容」开关才是唯一的闸门，家长关它才是真要离线。
+            return _settings.Current.OnlineContentEnabled;
         }
     }
 
@@ -85,8 +87,7 @@ public class ContentService : IContentService
         if (!OnlineEnabled) return null;
         try
         {
-            var baseUrl = Normalize(_settings.Current.ServerUrl);
-            if (baseUrl is null) return null;
+            var baseUrl = AppEndpoints.ResolveServer(_settings.Current.ServerUrl);
             using var resp = await _http.GetAsync($"{baseUrl}{path}");
             if (!resp.IsSuccessStatusCode) return null;
             return await resp.Content.ReadFromJsonAsync<List<ContentGroupDto>>();
@@ -96,16 +97,6 @@ public class ContentService : IContentService
             // 联网失败不应影响儿童正常使用，静默回退离线
             return null;
         }
-    }
-
-    private static string? Normalize(string? raw)
-    {
-        if (string.IsNullOrWhiteSpace(raw)) return null;
-        var s = raw!.Trim();
-        if (!s.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
-            !s.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-            s = "http://" + s;
-        return s.TrimEnd('/');
     }
 
     // ── DTO → 领域模型 ───────────────────────────────────────────

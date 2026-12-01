@@ -40,7 +40,7 @@ public class AccountPageViewModel : BaseViewModel
         Avatar = c.AvatarEmoji;
         Mode = c.Mode;
         // 没连过服务器时直接给官方接口域名，省得家长自己去翻文档
-        ServerUrl = string.IsNullOrWhiteSpace(c.ServerUrl) ? "https://api.siguangblog.cc" : c.ServerUrl;
+        ServerUrl = AppEndpoints.ResolveServer(c.ServerUrl);
         ServerAccount = _account.ServerAccount;
         OnPropertyChanged(nameof(ServerAccount));
     }

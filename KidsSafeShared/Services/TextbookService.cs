@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using KidsSafeDesktop.Helpers;
 using KidsSafeDesktop.Models;
 
 namespace KidsSafeDesktop.Services;
@@ -35,8 +36,8 @@ public sealed class TextbookService : ITextbookService
     {
         get
         {
-            var c = _settings.Current;
-            return c.OnlineContentEnabled && !string.IsNullOrWhiteSpace(c.ServerUrl);
+            // 与故事屋一致：地址留空 = 官方服务器，只由「在线内容」开关决定要不要联网。
+            return _settings.Current.OnlineContentEnabled;
         }
     }
 
@@ -210,14 +211,6 @@ public sealed class TextbookService : ITextbookService
     }
 
     // ── 工具 ───────────────────────────────────────────────────
-    private string? BaseUrl()
-    {
-        var raw = _settings.Current.ServerUrl;
-        if (string.IsNullOrWhiteSpace(raw)) return null;
-        var s = raw.Trim();
-        if (!s.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
-            !s.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-            s = "http://" + s;
-        return s.TrimEnd('/');
-    }
+    private string? BaseUrl() =>
+        AppEndpoints.ResolveServer(_settings.Current.ServerUrl);
 }

@@ -251,7 +251,7 @@ Item {
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     visible: !Stories.onlineEnabled
-                    text: "需要家长在后台填写服务器地址并打开「在线内容」"
+                    text: "默认用官方服务器，家长在后台打开「在线故事与内容」就能看"
                     font.pixelSize: 15
                     color: "#C8B4A2"
                 }

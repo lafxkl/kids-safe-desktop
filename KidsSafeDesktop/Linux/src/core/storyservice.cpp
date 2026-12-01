@@ -45,7 +45,9 @@ QString StoryService::baseUrl() const
 
 bool StoryService::onlineEnabled() const
 {
-    return m_settings->onlineContentEnabled() && !baseUrl().isEmpty();
+    // 只有开关一个条件：地址由 Settings::serverUrl() 保证永远非空，
+    // 原先的「!baseUrl().isEmpty()」在新规则下恒为真，留着只会误导下一个改代码的人。
+    return m_settings->onlineContentEnabled();
 }
 
 void StoryService::refreshOnlineState()

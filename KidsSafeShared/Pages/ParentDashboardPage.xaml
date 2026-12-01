@@ -297,12 +297,12 @@
                       BorderColor="#FFD54F">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="☁️ 家长端服务器（远程管理）" FontSize="18" FontAttributes="Bold" TextColor="#E65100" />
-                        <Label Text="在电脑上运行家长端服务器后，这里填入地址即可远程下发配置。" FontSize="13" TextColor="#8D6E63" />
+                        <Label Text="地址默认填好官方服务器，登录即可用；只有家里自建服务器才需要改它。" FontSize="13" TextColor="#8D6E63" />
                         <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
                             <Label Text="启用" VerticalOptions="Center" TextColor="#5D4037" />
                             <Switch IsToggled="{Binding ServerEnabled, Mode=TwoWay}" VerticalOptions="Center" />
                         </HorizontalStackLayout>
-                        <Entry Placeholder="服务器地址，如 http://192.168.1.10:5180" FontSize="15"
+                        <Entry Placeholder="留空 = 官方服务器；自建填 http://192.168.1.10:5180" FontSize="15"
                                Text="{Binding ServerUrl}" HorizontalOptions="FillAndExpand" />
                         <Entry Placeholder="家长账号（可留空，留空则用密码/配对码）" FontSize="15" MaxLength="32"
                                Text="{Binding ServerUser}" HorizontalOptions="FillAndExpand" />
@@ -378,7 +378,7 @@
                             <Switch Grid.Column="1" IsToggled="{Binding OnlineContentEnabled, Mode=TwoWay}"
                                     VerticalOptions="Center" />
                         </Grid>
-                        <Label Text="开启后从家长服务器取补充内容（需先启用上面的服务器并登录）；关闭则只用本机内置内容，完全离线。内容只来自自己的服务器，不访问第三方站点。"
+                        <Label Text="开启后从服务器取补充内容。地址默认是官方服务器，也可在上面改成自建的；关闭则只用本机内置内容，完全离线。内容只来自自己的服务器，不访问第三方站点。"
                                FontSize="12" TextColor="#0277BD" />
                         <Label Text="💡 服务器后台网页里也有同一个开关，改完点「立即同步」一次即可生效。"
                                FontSize="12" TextColor="#8D6E63" />

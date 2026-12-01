@@ -26,7 +26,11 @@ class Settings : public QObject
     Q_PROPERTY(bool onboardingDone READ onboardingDone WRITE setOnboardingDone NOTIFY changed)
     Q_PROPERTY(QVariantList allowedApps READ allowedApps NOTIFY changed)
 
-    /// 家长自建 KidsSafeServer 地址。留空表示不启用联网内容。
+    /// 内容/同步服务器地址。
+    ///
+    /// 默认就是官方接口域名（见 officialServerUrl），**不是空串**：故事屋、
+    /// 宝宝听、电子课本都按「没填就用官方服务器」处理。家长要换自建服务器才改它；
+    /// 要彻底离线，关的是下面那个「在线故事与内容」开关。
     Q_PROPERTY(QString serverUrl READ serverUrl WRITE setServerUrl NOTIFY changed)
     /// 是否允许从家长服务器拉取在线内容（故事 / 补充教材）。
     Q_PROPERTY(bool onlineContentEnabled READ onlineContentEnabled WRITE setOnlineContentEnabled NOTIFY changed)
@@ -98,7 +102,11 @@ public:
 
     QVariantList allowedApps() const { return m_allowedApps; }
 
-    QString serverUrl() const { return m_serverUrl; }
+    /// 官方接口域名，与 C# 端 AppEndpoints.OfficialServer 必须一致。
+    static QString officialServerUrl();
+
+    /// 读到的地址为空时返回官方服务器，调用方不必再判空。
+    QString serverUrl() const;
     void setServerUrl(const QString &value);
 
     bool onlineContentEnabled() const { return m_onlineContentEnabled; }

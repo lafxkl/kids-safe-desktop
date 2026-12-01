@@ -75,16 +75,13 @@ LearnReport::LearnReport(Settings *settings, CodeLab *codeLab, QObject *parent)
 
 bool LearnReport::canReport() const
 {
-    return m_settings->onlineContentEnabled() && !baseUrl().isEmpty();
+    // 地址不再参与判定：Settings::serverUrl() 为空时会回落到官方域名（见 AppEndpoints 的对应实现）。
+    return m_settings->onlineContentEnabled();
 }
 
 QString LearnReport::blockedReason() const
 {
-    // 两种情况分开说：一个是没配地址，一个是配了但开关关着 ——
-    // 让家长知道该动哪一个，而不是笼统地「没开」。
-    if (baseUrl().isEmpty()) {
-        return QStringLiteral("还没填服务器地址，成绩只存在本机");
-    }
+    // 只剩一种情况了：地址永远有值（默认官方服务器），挡路的只有开关。
     return QStringLiteral("「在线故事与内容」开关关着，成绩只存在本机");
 }
 

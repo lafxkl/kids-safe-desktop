@@ -245,6 +245,9 @@ public class OralPracticeViewModel : BaseViewModel
             if (char.IsDigit(ch) || ch == '.')
             {
                 num.Append(ch);
+                // prev 必须跟着数字走：否则「1005 - 8」里的减号前面看到的还是上一个分隔符，
+                // 会被当成负号读成「一千零五 负 八」。
+                prev = ch;
                 continue;
             }
             FlushNum();

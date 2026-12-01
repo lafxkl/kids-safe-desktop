@@ -1,3 +1,4 @@
+using KidsSafeDesktop.Helpers;
 using KidsSafeDesktop.Services;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Storage;
@@ -16,8 +17,8 @@ namespace KidsSafeDesktop.Pages;
 /// </summary>
 public partial class LoginPage : ContentPage
 {
-    /// <summary>默认接口地址：独立域名，和客户端反馈上报同一个（见 FeedbackService）。</summary>
-    private const string DefaultServer = "https://api.siguangblog.cc";
+    /// <summary>默认接口地址：与反馈上报、故事屋、电子课本共用同一个常量。</summary>
+    private const string DefaultServer = AppEndpoints.OfficialServer;
 
     private readonly IAccountService _account;
     private bool _registerMode;

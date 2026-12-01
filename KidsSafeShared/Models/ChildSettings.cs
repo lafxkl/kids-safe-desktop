@@ -52,8 +52,14 @@ public class ChildSettings
     /// <summary>喜马拉雅儿童默认进入的分类 Key（见媒体中心分类 Key）。</summary>
     public string XimalayaDefaultCategory { get; set; } = "story";
 
-    /// <summary>家长端服务器地址（留空表示不启用远程管理）。</summary>
-    public string ServerUrl { get; set; } = string.Empty;
+    /// <summary>
+    /// 内容/同步服务器地址。
+    ///
+    /// 默认就是官方接口域名，不是空串——故事屋、宝宝听、宝宝看、亲子阅、电子课本
+    /// 都按「没填就用官方服务器」处理（见 <see cref="KidsSafeDesktop.Helpers.AppEndpoints"/>）。
+    /// 家长要换自建服务器才需要改这里；要彻底离线，关的是「在线内容」开关。
+    /// </summary>
+    public string ServerUrl { get; set; } = KidsSafeDesktop.Helpers.AppEndpoints.OfficialServer;
 
     /// <summary>是否启用家长端服务器同步。</summary>
     public bool ServerEnabled { get; set; } = false;

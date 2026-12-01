@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using KidsSafeDesktop.Helpers;
 using KidsSafeDesktop.Models;
 
 namespace KidsSafeDesktop.Services;
@@ -24,7 +25,9 @@ public class StoryService : IStoryService
     private string? BaseUrl()
     {
         if (!OnlineEnabled) return null;
-        return Normalize(_settings.Current.ServerUrl);
+        // 没填地址就用官方服务器：故事屋是「打开就能看」的入口，
+        // 不该因为家长没去后台填一串域名而只剩一句「还没开启」。
+        return AppEndpoints.ResolveServer(_settings.Current.ServerUrl);
     }
 
     // ── 分类 ────────────────────────────────────────────────────
@@ -93,16 +96,6 @@ public class StoryService : IStoryService
         {
             return null;
         }
-    }
-
-    private static string? Normalize(string? raw)
-    {
-        if (string.IsNullOrWhiteSpace(raw)) return null;
-        var s = raw!.Trim();
-        if (!s.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
-            !s.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-            s = "http://" + s;
-        return s.TrimEnd('/');
     }
 
     /// <summary>给分类分配一个直观的图标。</summary>

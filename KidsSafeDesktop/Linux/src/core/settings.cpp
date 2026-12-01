@@ -43,7 +43,7 @@ void Settings::load()
         }
     }
 
-    m_serverUrl = group.readEntry("ServerUrl", QString());
+    m_serverUrl = group.readEntry("ServerUrl", QString());  // 空值由 serverUrl() 回落到官方域名
     m_onlineContentEnabled = group.readEntry("OnlineContentEnabled", false);
     m_netplayEnabled = group.readEntry("NetplayEnabled", false);
 
@@ -237,6 +237,20 @@ void Settings::setOnboardingDone(bool value)
     save();
 }
 
+QString Settings::officialServerUrl()
+{
+    // 与 C# 端 KidsSafeShared/Helpers/AppEndpoints.cs 的 OfficialServer 一字不差。
+    // 改域名时两边必须同时改，否则会出现「Windows 能看到新故事、Linux 还在老地址」。
+    return QStringLiteral("https://api.siguangblog.cc");
+}
+
+QString Settings::serverUrl() const
+{
+    // 家长清空输入框不等于「要离线」，只等于「用官方服务器」——
+    // 真离线由 onlineContentEnabled 决定，这样两个开关各管一件事。
+    return m_serverUrl.isEmpty() ? officialServerUrl() : m_serverUrl;
+}
+
 void Settings::setServerUrl(const QString &value)
 {
     if (m_serverUrl == value) {
@@ -417,6 +431,9 @@ QString Settings::t(const QString &key) const
         {QStringLiteral("banner.games"), {"游戏乐园", "Playground"}},
         {QStringLiteral("banner.gamesSub"),
          {"小游戏 · 编程 · 网页 15 款", "Mini games · coding · 15 web games"}},
+        {QStringLiteral("banner.learn"), {"学习世界", "Learn World"}},
+        {QStringLiteral("banner.learnSub"),
+         {"口算练习 · 一到四年级", "Mental math · grades 1-4"}},
         {QStringLiteral("banner.eye"), {"眼保健操", "Eye Exercises"}},
         {QStringLiteral("banner.eyeSub"), {"闭眼 · 按揉 · 远眺", "Close eyes · massage · look far"}},
     };
