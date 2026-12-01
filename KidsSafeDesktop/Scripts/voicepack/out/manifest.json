@@ -1,0 +1,2261 @@
+{
+ "version": 3,
+ "builtAt": "2026-12-01",
+ "voice": "zh-CN-XiaoxiaoNeural",
+ "rate": "-10%",
+ "engine": "edge",
+ "format": "mp3",
+ "sampleRate": 24000,
+ "clips": {
+  "page.account": {
+   "file": "page_account.mp3",
+   "text": "我的账号。这里能看到你的名字和头像，也能退出登录。",
+   "group": "page",
+   "ms": 6192,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 37152,
+   "sha": "98e69b6a47ef"
+  },
+  "page.articlereader": {
+   "file": "page_articlereader.mp3",
+   "text": "亲子阅读。点一下开始读，左右滑是翻页。",
+   "group": "page",
+   "ms": 5328,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 31968,
+   "sha": "b75cbdf35802"
+  },
+  "page.audioplayer": {
+   "file": "page_audioplayer.mp3",
+   "text": "播放器。点中间的大按钮，就开始听了。",
+   "group": "page",
+   "ms": 4992,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 29952,
+   "sha": "cce50686ce15"
+  },
+  "page.balloongame": {
+   "file": "page_balloongame.mp3",
+   "text": "欢乐打气球。手指点到气球，它就破了。",
+   "group": "page",
+   "ms": 5280,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 31680,
+   "sha": "e08c6e3a6d3e"
+  },
+  "page.bodyencyclopedia": {
+   "file": "page_bodyencyclopedia.mp3",
+   "text": "身体百科。上下滑看不同的身体小知识。",
+   "group": "page",
+   "ms": 5352,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 32112,
+   "sha": "220912bb19a9"
+  },
+  "page.breathing": {
+   "file": "page_breathing.mp3",
+   "text": "呼吸放松。跟着声音吸气、呼气，慢慢来。",
+   "group": "page",
+   "ms": 5544,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 33264,
+   "sha": "0056df7a61d4"
+  },
+  "page.carecenter": {
+   "file": "page_carecenter.mp3",
+   "text": "关爱中心。这里有很多照顾心情的内容。",
+   "group": "page",
+   "ms": 5016,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 30096,
+   "sha": "4ec83dababa7"
+  },
+  "page.carelessondetail": {
+   "file": "page_carelessondetail.mp3",
+   "text": "心理小课堂。点一下开始学。",
+   "group": "page",
+   "ms": 4032,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 24192,
+   "sha": "1375229eaed8"
+  },
+  "page.carelesson": {
+   "file": "page_carelesson.mp3",
+   "text": "心理小课堂。这里有很多节课，上下滑选一节。",
+   "group": "page",
+   "ms": 5760,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 34560,
+   "sha": "ca6e04ca6494"
+  },
+  "page.childpsych": {
+   "file": "page_childpsych.mp3",
+   "text": "儿童心理学。讲孩子心里在想什么。",
+   "group": "page",
+   "ms": 4560,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 27360,
+   "sha": "61969fc273eb"
+  },
+  "page.chorehero": {
+   "file": "page_chorehero.mp3",
+   "text": "小小家务英雄。点一下完成一件家务。",
+   "group": "page",
+   "ms": 4872,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 29232,
+   "sha": "2e41ad8dcfe8"
+  },
+  "page.countinggame": {
+   "file": "page_countinggame.mp3",
+   "text": "数一数。数清屏幕上有几个，再点数字。",
+   "group": "page",
+   "ms": 5376,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 32256,
+   "sha": "6ed8cc285337"
+  },
+  "page.depression": {
+   "file": "page_depression.mp3",
+   "text": "抑郁症专区。这里讲怎么识别和帮助。",
+   "group": "page",
+   "ms": 4896,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 29376,
+   "sha": "64f26bd91007"
+  },
+  "page.diagnostics": {
+   "file": "page_diagnostics.mp3",
+   "text": "诊断日志。给家长看的技术记录，你不用管。",
+   "group": "page",
+   "ms": 5400,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 32400,
+   "sha": "5ce88152fc71"
+  },
+  "page.diary": {
+   "file": "page_diary.mp3",
+   "text": "我的日记。点一下写今天的事，说完会自动记下来。",
+   "group": "page",
+   "ms": 5856,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 35136,
+   "sha": "5d9471bb9467"
+  },
+  "page.doodlegame": {
+   "file": "page_doodlegame.mp3",
+   "text": "快乐涂鸦。手指按在屏幕上，就能画出颜色。",
+   "group": "page",
+   "ms": 5616,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 33696,
+   "sha": "6e50f78a831d"
+  },
+  "page.edu36": {
+   "file": "page_edu36.mp3",
+   "text": "教育三十六计。一计一计往下滑。",
+   "group": "page",
+   "ms": 4440,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 26640,
+   "sha": "95de6ce84988"
+  },
+  "page.emotionmatchgame": {
+   "file": "page_emotionmatchgame.mp3",
+   "text": "表情配对。把一样的表情连起来。",
+   "group": "page",
+   "ms": 4176,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 25056,
+   "sha": "d31f8308dd59"
+  },
+  "page.encourage": {
+   "file": "page_encourage.mp3",
+   "text": "学习打卡。今天做到了，就点一下打卡。",
+   "group": "page",
+   "ms": 5016,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 30096,
+   "sha": "8bd0ac7c5d0a"
+  },
+  "page.encyclopediaquizgame": {
+   "file": "page_encyclopediaquizgame.mp3",
+   "text": "百科问答。听题，然后点你选的答案。",
+   "group": "page",
+   "ms": 4800,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 28800,
+   "sha": "032bba3688a4"
+  },
+  "page.englishstudy": {
+   "file": "page_englishstudy.mp3",
+   "text": "英语学习。点一下听发音，跟着念。",
+   "group": "page",
+   "ms": 4752,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 28512,
+   "sha": "972bc0c617b2"
+  },
+  "page.englishworld": {
+   "file": "page_englishworld.mp3",
+   "text": "英语天地。这里分单词和句子，点一下听发音。",
+   "group": "page",
+   "ms": 5760,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 34560,
+   "sha": "ca24be89c943"
+  },
+  "page.exam": {
+   "file": "page_exam.mp3",
+   "text": "模拟考试。准备好了再开始，做完会告诉你分数。",
+   "group": "page",
+   "ms": 5832,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 34992,
+   "sha": "10cc25f0a2fd"
+  },
+  "page.exampaperlist": {
+   "file": "page_exampaperlist.mp3",
+   "text": "模拟考试。这里有几套卷子，选一套开始。",
+   "group": "page",
+   "ms": 5256,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 31536,
+   "sha": "c740a648c85c"
+  },
+  "page.eyeexercise": {
+   "file": "page_eyeexercise.mp3",
+   "text": "眼保健操。跟着节拍做，眼睛会舒服一些。",
+   "group": "page",
+   "ms": 5304,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 31824,
+   "sha": "fbc16003dfc7"
+  },
+  "page.feedback": {
+   "file": "page_feedback.mp3",
+   "text": "意见反馈。把你遇到的问题告诉家长或我们。",
+   "group": "page",
+   "ms": 5472,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 32832,
+   "sha": "945ed1defa1b"
+  },
+  "page.findcolorgame": {
+   "file": "page_findcolorgame.mp3",
+   "text": "找颜色。找出说的那个颜色，点它。",
+   "group": "page",
+   "ms": 4752,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 28512,
+   "sha": "c876f76acd76"
+  },
+  "page.fishgame": {
+   "file": "page_fishgame.mp3",
+   "text": "大鱼吃小鱼。手指滑动，让小鱼吃掉更小的鱼。",
+   "group": "page",
+   "ms": 5976,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 35856,
+   "sha": "8bd42e8e0481"
+  },
+  "page.gamemaker": {
+   "file": "page_gamemaker.mp3",
+   "text": "小游戏工坊。自己拼一个小游戏出来。",
+   "group": "page",
+   "ms": 4584,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 27504,
+   "sha": "9e3521ee28bd"
+  },
+  "page.gameshub": {
+   "file": "page_gameshub.mp3",
+   "text": "游戏乐园。这里有三排游戏，点一下选中，再点一次进去。",
+   "group": "page",
+   "ms": 6552,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 39312,
+   "sha": "ae3b15fc494c"
+  },
+  "page.gogame": {
+   "file": "page_gogame.mp3",
+   "text": "围棋小课堂。一步一步学下围棋。",
+   "group": "page",
+   "ms": 4512,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 27072,
+   "sha": "e39099ece03c"
+  },
+  "page.happyliteracy": {
+   "file": "page_happyliteracy.mp3",
+   "text": "开心识字。点一下字，会读给你听。",
+   "group": "page",
+   "ms": 4680,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 28080,
+   "sha": "7efc30cea688"
+  },
+  "page.help": {
+   "file": "page_help.mp3",
+   "text": "操作帮助。不知道怎么用的时候，来这里听一遍。",
+   "group": "page",
+   "ms": 5568,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 33408,
+   "sha": "ab710ee8ea7c"
+  },
+  "page.home": {
+   "file": "page_home.mp3",
+   "text": "儿童桌面。下面是几排入口，点一下选中，再点一次进去。",
+   "group": "page",
+   "ms": 6648,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 39888,
+   "sha": "d783c3e87f83"
+  },
+  "page.leaderboard": {
+   "file": "page_leaderboard.mp3",
+   "text": "我的排行榜。看看自己得了多少星星。",
+   "group": "page",
+   "ms": 4584,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 27504,
+   "sha": "8d510d6426d8"
+  },
+  "page.learnworld": {
+   "file": "page_learnworld.mp3",
+   "text": "学习天地。有识字、拼音、古诗和口算，点一下选中，再点一次进去。",
+   "group": "page",
+   "ms": 8328,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 49968,
+   "sha": "a8d08947ce40"
+  },
+  "page.lettertoparents": {
+   "file": "page_lettertoparents.mp3",
+   "text": "想对爸妈说。把心里的话说出来，会存下来给爸妈看。",
+   "group": "page",
+   "ms": 6120,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 36720,
+   "sha": "7c915ec9cbf9"
+  },
+  "page.linkmatchgame": {
+   "file": "page_linkmatchgame.mp3",
+   "text": "连连看。把一样的两个图案连起来。",
+   "group": "page",
+   "ms": 4248,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 25488,
+   "sha": "0f57e2fdb093"
+  },
+  "page.listengame": {
+   "file": "page_listengame.mp3",
+   "text": "听音选物。听声音，选出对应的东西。",
+   "group": "page",
+   "ms": 4872,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 29232,
+   "sha": "ded8c16fa174"
+  },
+  "page.lockout": {
+   "file": "page_lockout.mp3",
+   "text": "时间到了。今天的时长用完了，休息一下，明天再来。",
+   "group": "page",
+   "ms": 6240,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 37440,
+   "sha": "83c7d8643889"
+  },
+  "page.login": {
+   "file": "page_login.mp3",
+   "text": "登录。输入账号和密码，只有家长能帮你做这一步。",
+   "group": "page",
+   "ms": 5928,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 35568,
+   "sha": "dec7efc0194e"
+  },
+  "page.matchinggame": {
+   "file": "page_matchinggame.mp3",
+   "text": "拼图配对。把两半拼成一个。",
+   "group": "page",
+   "ms": 3984,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 23904,
+   "sha": "7a7271637825"
+  },
+  "page.mathgame": {
+   "file": "page_mathgame.mp3",
+   "text": "算术乐园。听题，算出答案再点数字。",
+   "group": "page",
+   "ms": 5376,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 32256,
+   "sha": "6f002a8887b6"
+  },
+  "page.mathrhymedetail": {
+   "file": "page_mathrhymedetail.mp3",
+   "text": "口诀。跟着读一遍，就记住了。",
+   "group": "page",
+   "ms": 4200,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 25200,
+   "sha": "bf3d04e0f22c"
+  },
+  "page.mathrhymes": {
+   "file": "page_mathrhymes.mp3",
+   "text": "口诀乐园。这里有很多口诀，选一个跟着念。",
+   "group": "page",
+   "ms": 5400,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 32400,
+   "sha": "32d862f717d1"
+  },
+  "page.mazegame": {
+   "file": "page_mazegame.mp3",
+   "text": "走迷宫。手指在屏幕上滑，带小动物走出去。",
+   "group": "page",
+   "ms": 5400,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 32400,
+   "sha": "26ad70dbb6a8"
+  },
+  "page.mediahub": {
+   "file": "page_mediahub.mp3",
+   "text": "媒体中心。这里是故事和儿歌，点一下选中，再点一次进去。",
+   "group": "page",
+   "ms": 6552,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 39312,
+   "sha": "f0dacdc2a2dd"
+  },
+  "page.mindreadgame": {
+   "file": "page_mindreadgame.mp3",
+   "text": "心灵感应魔法。心里想一个，让它猜猜看。",
+   "group": "page",
+   "ms": 5328,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 31968,
+   "sha": "b50fcc06b596"
+  },
+  "page.moodjournal": {
+   "file": "page_moodjournal.mp3",
+   "text": "心情日记。点一下你今天的表情，说说为什么。",
+   "group": "page",
+   "ms": 5496,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 32976,
+   "sha": "7ae2f7c3e928"
+  },
+  "page.onboarding": {
+   "file": "page_onboarding.mp3",
+   "text": "首次设置。要填几项内容，可以请家长帮忙。",
+   "group": "page",
+   "ms": 5640,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 33840,
+   "sha": "7271f1dc589f"
+  },
+  "page.oralpractice": {
+   "file": "page_oralpractice.mp3",
+   "text": "口算练习。听题，算出答案再点数字键盘。",
+   "group": "page",
+   "ms": 5856,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 35136,
+   "sha": "246e9209fc78"
+  },
+  "page.parentdashboard": {
+   "file": "page_parentdashboard.mp3",
+   "text": "家长设置。这里只有家长能进，需要先验证。",
+   "group": "page",
+   "ms": 5544,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 33264,
+   "sha": "0d359ef18749"
+  },
+  "page.parentgate": {
+   "file": "page_parentgate.mp3",
+   "text": "家长验证。请输入只有家长知道的那四个数字。",
+   "group": "page",
+   "ms": 5568,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 33408,
+   "sha": "09c9da4358cd"
+  },
+  "page.parentguide": {
+   "file": "page_parentguide.mp3",
+   "text": "成长指南。给家长看的养育建议。",
+   "group": "page",
+   "ms": 4440,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 26640,
+   "sha": "97a915febfb4"
+  },
+  "page.picturewordgame": {
+   "file": "page_picturewordgame.mp3",
+   "text": "看图识字。看图，选出对应的字。",
+   "group": "page",
+   "ms": 4608,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 27648,
+   "sha": "0994b5a8de4b"
+  },
+  "page.pinyinliteracy": {
+   "file": "page_pinyinliteracy.mp3",
+   "text": "拼音识字。点一下拼音，会读给你听。",
+   "group": "page",
+   "ms": 4848,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 29088,
+   "sha": "51ae294cf254"
+  },
+  "page.playland": {
+   "file": "page_playland.mp3",
+   "text": "游戏乐园。这里有三排游戏，点一下选中，再点一次进去。",
+   "group": "page",
+   "ms": 6552,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 39312,
+   "sha": "ae3b15fc494c"
+  },
+  "page.poemdetail": {
+   "file": "page_poemdetail.mp3",
+   "text": "古诗学习。点一下开始听，跟着念。",
+   "group": "page",
+   "ms": 4704,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 28224,
+   "sha": "a3053d1ac0c9"
+  },
+  "page.poemworld": {
+   "file": "page_poemworld.mp3",
+   "text": "古诗学习。这里有很多首诗，上下滑选一首。",
+   "group": "page",
+   "ms": 5664,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 33984,
+   "sha": "fd2678c87fa0"
+  },
+  "page.privacyconsent": {
+   "file": "page_privacyconsent.mp3",
+   "text": "隐私保护。第一次打开要先同意，可以请家长读一遍。",
+   "group": "page",
+   "ms": 6120,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 36720,
+   "sha": "b6cc07b4d9bb"
+  },
+  "page.privacypolicy": {
+   "file": "page_privacypolicy.mp3",
+   "text": "隐私政策。这里写了我们怎么保护你的信息。",
+   "group": "page",
+   "ms": 4968,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 29808,
+   "sha": "a5b391335a86"
+  },
+  "page.reading": {
+   "file": "page_reading.mp3",
+   "text": "绘本怎么找。这里告诉家长去哪里找好绘本。",
+   "group": "page",
+   "ms": 5328,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 31968,
+   "sha": "ea07fdddd380"
+  },
+  "page.rewardresult": {
+   "file": "page_rewardresult.mp3",
+   "text": "本局结算。这一局结束了，看看得了多少分。",
+   "group": "page",
+   "ms": 5376,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 32256,
+   "sha": "496e5698c891"
+  },
+  "page.rhythmlightgame": {
+   "file": "page_rhythmlightgame.mp3",
+   "text": "节奏光影。跟着节奏点，屏幕会亮起来。",
+   "group": "page",
+   "ms": 5184,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 31104,
+   "sha": "69ce946b0686"
+  },
+  "page.safetyknowledgedetail": {
+   "file": "page_safetyknowledgedetail.mp3",
+   "text": "安全小贴士。点一下听这一条。",
+   "group": "page",
+   "ms": 4080,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 24480,
+   "sha": "f5c8db9f531c"
+  },
+  "page.safetyknowledge": {
+   "file": "page_safetyknowledge.mp3",
+   "text": "安全知识。这里有很多条小贴士，上下滑选一条。",
+   "group": "page",
+   "ms": 6312,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 37872,
+   "sha": "f24e55030b98"
+  },
+  "page.safetyquizgame": {
+   "file": "page_safetyquizgame.mp3",
+   "text": "安全小问答。听题，选出安全的做法。",
+   "group": "page",
+   "ms": 4944,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 29664,
+   "sha": "68a20a475091"
+  },
+  "page.satisfaction": {
+   "file": "page_satisfaction.mp3",
+   "text": "满意度调查。几个小问题，点一下就能答。",
+   "group": "page",
+   "ms": 5112,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 30672,
+   "sha": "0d970f0c1925"
+  },
+  "page.signcardgame": {
+   "file": "page_signcardgame.mp3",
+   "text": "手语图卡。点一下图卡，会告诉你意思。",
+   "group": "page",
+   "ms": 4992,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 29952,
+   "sha": "add5868ffaab"
+  },
+  "page.soundoddonegame": {
+   "file": "page_soundoddonegame.mp3",
+   "text": "听声辨物。听三个声音，找出不一样的那个。",
+   "group": "page",
+   "ms": 5304,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 31824,
+   "sha": "22505561f6e6"
+  },
+  "page.soundsequencegame": {
+   "file": "page_soundsequencegame.mp3",
+   "text": "听音复述。听完一串声音，按顺序点出来。",
+   "group": "page",
+   "ms": 5280,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 31680,
+   "sha": "42a24ea1f22c"
+  },
+  "page.soundtreasuregame": {
+   "file": "page_soundtreasuregame.mp3",
+   "text": "声音寻宝。跟着声音的方向，找到宝贝。",
+   "group": "page",
+   "ms": 5112,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 30672,
+   "sha": "f68ecb4bce2d"
+  },
+  "page.specialhub": {
+   "file": "page_specialhub.mp3",
+   "text": "特需关爱。这里是为需要特别帮助的小朋友准备的内容。",
+   "group": "page",
+   "ms": 6288,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 37728,
+   "sha": "6fd239153ef3"
+  },
+  "page.specialparentguide": {
+   "file": "page_specialparentguide.mp3",
+   "text": "家长心理守护。给家长看的，怎么照顾自己的心情。",
+   "group": "page",
+   "ms": 5976,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 35856,
+   "sha": "18abeb98d971"
+  },
+  "page.splash": {
+   "file": "page_splash.mp3",
+   "text": "启动中。马上就好。",
+   "group": "page",
+   "ms": 3216,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 19296,
+   "sha": "0cdb8d5cac35"
+  },
+  "page.starboard": {
+   "file": "page_starboard.mp3",
+   "text": "我的星星。这里记着你攒下的每一颗星星。",
+   "group": "page",
+   "ms": 5040,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 30240,
+   "sha": "73ead8eac44a"
+  },
+  "page.storyhouse": {
+   "file": "page_storyhouse.mp3",
+   "text": "星夜故事屋。这里有很多故事，点一下选中，再点一次开始听。",
+   "group": "page",
+   "ms": 6984,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 41904,
+   "sha": "25924c3775a2"
+  },
+  "page.storylist": {
+   "file": "page_storylist.mp3",
+   "text": "故事屋。这里有很多故事，上下滑选一个。",
+   "group": "page",
+   "ms": 5208,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 31248,
+   "sha": "6c1a3fc0ce7a"
+  },
+  "page.storyloom": {
+   "file": "page_storyloom.mp3",
+   "text": "无限想象。你说一句，故事就往下长一句。",
+   "group": "page",
+   "ms": 5232,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 31392,
+   "sha": "da34d982437f"
+  },
+  "page.storyplayer": {
+   "file": "page_storyplayer.mp3",
+   "text": "听故事。点播放就开始，左右滑是上一段下一段。",
+   "group": "page",
+   "ms": 6096,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 36576,
+   "sha": "8aa675e5ba4b"
+  },
+  "page.storyreader": {
+   "file": "page_storyreader.mp3",
+   "text": "故事。点一下开始读，可以慢慢看。",
+   "group": "page",
+   "ms": 4584,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 27504,
+   "sha": "87fa72202a39"
+  },
+  "page.sudokugame": {
+   "file": "page_sudokugame.mp3",
+   "text": "数独小游戏。每一行每一列，数字都不能重复。",
+   "group": "page",
+   "ms": 5616,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 33696,
+   "sha": "850c6dbba32f"
+  },
+  "page.survey": {
+   "file": "page_survey.mp3",
+   "text": "使用问卷。几个小问题，帮我们做得更好。",
+   "group": "page",
+   "ms": 5160,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 30960,
+   "sha": "c53324558e04"
+  },
+  "page.tetrisgame": {
+   "file": "page_tetrisgame.mp3",
+   "text": "俄罗斯方块。左右滑移动，点一下转方向。",
+   "group": "page",
+   "ms": 5208,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 31248,
+   "sha": "2af9f9ca807d"
+  },
+  "page.textbookreader": {
+   "file": "page_textbookreader.mp3",
+   "text": "翻课本。点一下翻页，可以听这一页的内容。",
+   "group": "page",
+   "ms": 5160,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 30960,
+   "sha": "9111c76908f2"
+  },
+  "page.textbookshelf": {
+   "file": "page_textbookshelf.mp3",
+   "text": "电子课本。这里有几本书，选一本打开。",
+   "group": "page",
+   "ms": 5016,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 30096,
+   "sha": "2999af3e79e8"
+  },
+  "page.themepicker": {
+   "file": "page_themepicker.mp3",
+   "text": "换皮肤。点一下就能换一个颜色。",
+   "group": "page",
+   "ms": 4416,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 26496,
+   "sha": "6a0d27176f22"
+  },
+  "page.thirdpartysdk": {
+   "file": "page_thirdpartysdk.mp3",
+   "text": "第三方软件清单。给家长看的技术说明。",
+   "group": "page",
+   "ms": 5112,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 30672,
+   "sha": "11fe71fc37ab"
+  },
+  "page.typinggame": {
+   "file": "page_typinggame.mp3",
+   "text": "打字游戏。看到字母就点它。",
+   "group": "page",
+   "ms": 3960,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 23760,
+   "sha": "8ea3419d3a10"
+  },
+  "page.videoplayer": {
+   "file": "page_videoplayer.mp3",
+   "text": "宝宝看。点播放就开始，可以全屏。",
+   "group": "page",
+   "ms": 4920,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 29520,
+   "sha": "d9acedc13b5f"
+  },
+  "page.whackmolegame": {
+   "file": "page_whackmolegame.mp3",
+   "text": "打地鼠。地鼠一冒头就点它。",
+   "group": "page",
+   "ms": 4056,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 24336,
+   "sha": "3d88c5ff9854"
+  },
+  "page.nsfd": {
+   "file": "page_nsfd.mp3",
+   "text": "新页面。这里还在准备中。",
+   "group": "page",
+   "ms": 3744,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 22464,
+   "sha": "df81637bf0b3"
+  },
+  "page.sciencelab": {
+   "file": "page_sciencelab.mp3",
+   "text": "科学实验室。点一下做一个小实验。",
+   "group": "page",
+   "ms": 4560,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 27360,
+   "sha": "b3fb7769a7a2"
+  },
+  "tip.tap_once": {
+   "file": "tip_tap_once.mp3",
+   "text": "点一下，会先读出它的名字。",
+   "group": "tip",
+   "ms": 3360,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 20160,
+   "sha": "8e7f139f9aa7"
+  },
+  "tip.tap_again": {
+   "file": "tip_tap_again.mp3",
+   "text": "再点一次，就进去了。",
+   "group": "tip",
+   "ms": 2664,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 15984,
+   "sha": "5a622d648aef"
+  },
+  "tip.swipe_up": {
+   "file": "tip_swipe_up.mp3",
+   "text": "上下滑动，可以换下一个。",
+   "group": "tip",
+   "ms": 3120,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 18720,
+   "sha": "eae27e56e05a"
+  },
+  "tip.swipe_left": {
+   "file": "tip_swipe_left.mp3",
+   "text": "左右滑动，可以翻页。",
+   "group": "tip",
+   "ms": 2760,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 16560,
+   "sha": "05690265b088"
+  },
+  "tip.back": {
+   "file": "tip_back.mp3",
+   "text": "左上角是返回，点一下回到上一页。",
+   "group": "tip",
+   "ms": 4008,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 24048,
+   "sha": "10bcc31cb120"
+  },
+  "tip.home": {
+   "file": "tip_home.mp3",
+   "text": "右下角是回首页，点一下回到儿童桌面。",
+   "group": "tip",
+   "ms": 4536,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 27216,
+   "sha": "296eaeef9c4c"
+  },
+  "tip.list": {
+   "file": "tip_list.mp3",
+   "text": "这里是一个列表，上下滑选择，点一下选中。",
+   "group": "tip",
+   "ms": 4968,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 29808,
+   "sha": "15d0405107a9"
+  },
+  "tip.grid": {
+   "file": "tip_grid.mp3",
+   "text": "这里是卡片，点一下选中，再点一次进入。",
+   "group": "tip",
+   "ms": 4584,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 27504,
+   "sha": "743f62a9e60b"
+  },
+  "tip.wait": {
+   "file": "tip_wait.mp3",
+   "text": "正在打开，稍等一下。",
+   "group": "tip",
+   "ms": 2808,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 16848,
+   "sha": "b2e7f9734e53"
+  },
+  "tip.locked": {
+   "file": "tip_locked.mp3",
+   "text": "这一步需要家长，请叫家长过来。",
+   "group": "tip",
+   "ms": 3624,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 21744,
+   "sha": "c99d4d696577"
+  },
+  "tip.no_item": {
+   "file": "tip_no_item.mp3",
+   "text": "这里现在还没有内容。",
+   "group": "tip",
+   "ms": 2520,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 15120,
+   "sha": "333ed59dd49d"
+  },
+  "tip.playing": {
+   "file": "tip_playing.mp3",
+   "text": "正在播放。",
+   "group": "tip",
+   "ms": 1752,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 10512,
+   "sha": "f5aeb33a8571"
+  },
+  "tip.paused": {
+   "file": "tip_paused.mp3",
+   "text": "已暂停。",
+   "group": "tip",
+   "ms": 1656,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 9936,
+   "sha": "f9419c45149c"
+  },
+  "tip.stopped": {
+   "file": "tip_stopped.mp3",
+   "text": "已停止。",
+   "group": "tip",
+   "ms": 1584,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 9504,
+   "sha": "41ad3d4eb5f5"
+  },
+  "tip.play": {
+   "file": "tip_play.mp3",
+   "text": "点播放，就开始听。",
+   "group": "tip",
+   "ms": 2640,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 15840,
+   "sha": "bceace28e421"
+  },
+  "tip.pause": {
+   "file": "tip_pause.mp3",
+   "text": "再点一下，暂停。",
+   "group": "tip",
+   "ms": 2496,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 14976,
+   "sha": "49f7f24cbf9b"
+  },
+  "tip.next": {
+   "file": "tip_next.mp3",
+   "text": "点右边，下一段。",
+   "group": "tip",
+   "ms": 2472,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 14832,
+   "sha": "e45d50489560"
+  },
+  "tip.prev": {
+   "file": "tip_prev.mp3",
+   "text": "点左边，上一段。",
+   "group": "tip",
+   "ms": 2496,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 14976,
+   "sha": "41d5ac4c51fc"
+  },
+  "tip.volume_up": {
+   "file": "tip_volume_up.mp3",
+   "text": "音量可以调大一点。",
+   "group": "tip",
+   "ms": 2424,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 14544,
+   "sha": "f909d9cbcf18"
+  },
+  "tip.mute": {
+   "file": "tip_mute.mp3",
+   "text": "现在没有声音，检查一下音量。",
+   "group": "tip",
+   "ms": 3624,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 21744,
+   "sha": "1b27eedabca5"
+  },
+  "tip.try_again": {
+   "file": "tip_try_again.mp3",
+   "text": "没成功，再试一次。",
+   "group": "tip",
+   "ms": 2664,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 15984,
+   "sha": "633a1ef68f72"
+  },
+  "tip.good_job": {
+   "file": "tip_good_job.mp3",
+   "text": "做得很好。",
+   "group": "tip",
+   "ms": 1728,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 10368,
+   "sha": "d74ad15c3f2a"
+  },
+  "tip.keep_going": {
+   "file": "tip_keep_going.mp3",
+   "text": "继续加油。",
+   "group": "tip",
+   "ms": 1800,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 10800,
+   "sha": "2436fea5d736"
+  },
+  "tip.almost": {
+   "file": "tip_almost.mp3",
+   "text": "差一点点。",
+   "group": "tip",
+   "ms": 1752,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 10512,
+   "sha": "a4dabef6dacb"
+  },
+  "tip.read_question": {
+   "file": "tip_read_question.mp3",
+   "text": "听题，想好了再点。",
+   "group": "tip",
+   "ms": 2664,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 15984,
+   "sha": "cff184b593b5"
+  },
+  "tip.choose_one": {
+   "file": "tip_choose_one.mp3",
+   "text": "选一个你喜欢的。",
+   "group": "tip",
+   "ms": 2280,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 13680,
+   "sha": "25bdacd8706e"
+  },
+  "tip.input_number": {
+   "file": "tip_input_number.mp3",
+   "text": "点数字键盘，输入答案。",
+   "group": "tip",
+   "ms": 3096,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 18576,
+   "sha": "3f681a515bfc"
+  },
+  "tip.kb_delete": {
+   "file": "tip_kb_delete.mp3",
+   "text": "右下角是删除，点一下删掉一位。",
+   "group": "tip",
+   "ms": 3840,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 23040,
+   "sha": "159ce007ecda"
+  },
+  "tip.kb_confirm": {
+   "file": "tip_kb_confirm.mp3",
+   "text": "左下角是确定，点一下提交答案。",
+   "group": "tip",
+   "ms": 3792,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 22752,
+   "sha": "59928abcc488"
+  },
+  "tip.speech_start": {
+   "file": "tip_speech_start.mp3",
+   "text": "开始说吧，说完会自动停。",
+   "group": "tip",
+   "ms": 3288,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 19728,
+   "sha": "8c0e981ed95f"
+  },
+  "tip.speech_stop": {
+   "file": "tip_speech_stop.mp3",
+   "text": "说完了，点一下停止。",
+   "group": "tip",
+   "ms": 2832,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 16992,
+   "sha": "4170c4ad1eed"
+  },
+  "tip.parent_zone": {
+   "file": "tip_parent_zone.mp3",
+   "text": "这里是家长区域，小朋友可以先等一下。",
+   "group": "tip",
+   "ms": 4440,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 26640,
+   "sha": "0ed6bbbb1019"
+  },
+  "tip.exit_app": {
+   "file": "tip_exit_app.mp3",
+   "text": "要退出的话，需要家长验证。",
+   "group": "tip",
+   "ms": 3408,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 20448,
+   "sha": "770e949c5e42"
+  },
+  "tip.time_left": {
+   "file": "tip_time_left.mp3",
+   "text": "今天还剩一些时间，可以用。",
+   "group": "tip",
+   "ms": 3288,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 19728,
+   "sha": "daaf694477b8"
+  },
+  "tip.screen_off": {
+   "file": "tip_screen_off.mp3",
+   "text": "屏幕黑了不要紧，声音还在。",
+   "group": "tip",
+   "ms": 3408,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 20448,
+   "sha": "b6252b9ac32c"
+  },
+  "tip.headphones": {
+   "file": "tip_headphones.mp3",
+   "text": "戴上耳机，听得更清楚。",
+   "group": "tip",
+   "ms": 3000,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 18000,
+   "sha": "654c15a803d2"
+  },
+  "tip.bright_room": {
+   "file": "tip_bright_room.mp3",
+   "text": "在亮一点的地方用，眼睛更舒服。",
+   "group": "tip",
+   "ms": 3672,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 22032,
+   "sha": "74e133bd2523"
+  },
+  "tip.rest_eyes": {
+   "file": "tip_rest_eyes.mp3",
+   "text": "看一会儿就休息一下眼睛。",
+   "group": "tip",
+   "ms": 2952,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 17712,
+   "sha": "d28a246a4cd3"
+  },
+  "tip.slow_down": {
+   "file": "tip_slow_down.mp3",
+   "text": "慢一点，不着急。",
+   "group": "tip",
+   "ms": 2424,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 14544,
+   "sha": "91f48266d356"
+  },
+  "tip.quiet": {
+   "file": "tip_quiet.mp3",
+   "text": "这里要安静一点。",
+   "group": "tip",
+   "ms": 2208,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 13248,
+   "sha": "772c0eecf5e6"
+  },
+  "tip.pick_color": {
+   "file": "tip_pick_color.mp3",
+   "text": "选一个颜色。",
+   "group": "tip",
+   "ms": 1968,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 11808,
+   "sha": "c335d9f83a14"
+  },
+  "tip.pick_size": {
+   "file": "tip_pick_size.mp3",
+   "text": "选一个大小。",
+   "group": "tip",
+   "ms": 1944,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 11664,
+   "sha": "5520ebaf3d5c"
+  },
+  "tip.pick_level": {
+   "file": "tip_pick_level.mp3",
+   "text": "选一个难度。",
+   "group": "tip",
+   "ms": 1944,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 11664,
+   "sha": "ae0dd3c35135"
+  },
+  "tip.start": {
+   "file": "tip_start.mp3",
+   "text": "点开始，就出发。",
+   "group": "tip",
+   "ms": 2496,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 14976,
+   "sha": "12c00be7023e"
+  },
+  "tip.finish": {
+   "file": "tip_finish.mp3",
+   "text": "做完了，点一下提交。",
+   "group": "tip",
+   "ms": 2760,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 16560,
+   "sha": "275d7985585a"
+  },
+  "tip.review": {
+   "file": "tip_review.mp3",
+   "text": "点一下，可以再看一遍。",
+   "group": "tip",
+   "ms": 2832,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 16992,
+   "sha": "349ae5e02a8c"
+  },
+  "tip.share": {
+   "file": "tip_share.mp3",
+   "text": "点一下，可以给家长看。",
+   "group": "tip",
+   "ms": 2856,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 17136,
+   "sha": "f578f1dd1a1e"
+  },
+  "tip.saved": {
+   "file": "tip_saved.mp3",
+   "text": "已经保存好了。",
+   "group": "tip",
+   "ms": 2040,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 12240,
+   "sha": "244e4deef65c"
+  },
+  "tip.deleted": {
+   "file": "tip_deleted.mp3",
+   "text": "已经删掉了。",
+   "group": "tip",
+   "ms": 1872,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 11232,
+   "sha": "30d53fa21732"
+  },
+  "tip.retry_network": {
+   "file": "tip_retry_network.mp3",
+   "text": "网络不太好，等一下会自动重试。",
+   "group": "tip",
+   "ms": 3816,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 22896,
+   "sha": "4567d4ca2c74"
+  },
+  "tip.offline_ok": {
+   "file": "tip_offline_ok.mp3",
+   "text": "现在没有网络，先用本地的。",
+   "group": "tip",
+   "ms": 3432,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 20592,
+   "sha": "c188e608d271"
+  },
+  "fb.returned_home": {
+   "file": "fb_returned_home.mp3",
+   "text": "已回到儿童桌面。",
+   "group": "fb",
+   "ms": 2376,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 14256,
+   "sha": "b4cfd88c64c5"
+  },
+  "fb.entered": {
+   "file": "fb_entered.mp3",
+   "text": "进来了。",
+   "group": "fb",
+   "ms": 1440,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8640,
+   "sha": "c161d5307e2b"
+  },
+  "fb.went_back": {
+   "file": "fb_went_back.mp3",
+   "text": "退回去了。",
+   "group": "fb",
+   "ms": 1632,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 9792,
+   "sha": "417b7179d1f3"
+  },
+  "fb.time_up": {
+   "file": "fb_time_up.mp3",
+   "text": "时间到了，休息一下，明天再来。",
+   "group": "fb",
+   "ms": 3912,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 23472,
+   "sha": "c8267735951b"
+  },
+  "fb.time_warning": {
+   "file": "fb_time_warning.mp3",
+   "text": "还有五分钟，把手里的事情做完。",
+   "group": "fb",
+   "ms": 3648,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 21888,
+   "sha": "678f4ce06a6c"
+  },
+  "fb.no_network": {
+   "file": "fb_no_network.mp3",
+   "text": "网络没连上，先用本地的内容。",
+   "group": "fb",
+   "ms": 3624,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 21744,
+   "sha": "4272dd5a4794"
+  },
+  "fb.load_failed": {
+   "file": "fb_load_failed.mp3",
+   "text": "内容没能打开，再试一次。",
+   "group": "fb",
+   "ms": 3288,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 19728,
+   "sha": "0878449619bb"
+  },
+  "fb.play_failed": {
+   "file": "fb_play_failed.mp3",
+   "text": "这个没能播放，换一个试试。",
+   "group": "fb",
+   "ms": 3312,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 19872,
+   "sha": "b27d2557ea40"
+  },
+  "fb.need_parent": {
+   "file": "fb_need_parent.mp3",
+   "text": "这一步需要家长来完成。",
+   "group": "fb",
+   "ms": 3072,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 18432,
+   "sha": "4a35f576c549"
+  },
+  "fb.wrong_pin": {
+   "file": "fb_wrong_pin.mp3",
+   "text": "数字不对，再试一次。",
+   "group": "fb",
+   "ms": 2928,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 17568,
+   "sha": "4dff8a4bc2d1"
+  },
+  "fb.correct": {
+   "file": "fb_correct.mp3",
+   "text": "答对了。",
+   "group": "fb",
+   "ms": 1536,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 9216,
+   "sha": "0d750cadc308"
+  },
+  "fb.wrong": {
+   "file": "fb_wrong.mp3",
+   "text": "这个不对，再想想。",
+   "group": "fb",
+   "ms": 2664,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 15984,
+   "sha": "789b23bdf162"
+  },
+  "fb.level_up": {
+   "file": "fb_level_up.mp3",
+   "text": "升级了，真棒。",
+   "group": "fb",
+   "ms": 2376,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 14256,
+   "sha": "4b441597b322"
+  },
+  "fb.new_star": {
+   "file": "fb_new_star.mp3",
+   "text": "得到一颗星星。",
+   "group": "fb",
+   "ms": 2112,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 12672,
+   "sha": "4ac4c1acb3f9"
+  },
+  "fb.game_over": {
+   "file": "fb_game_over.mp3",
+   "text": "这一局结束了。",
+   "group": "fb",
+   "ms": 2064,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 12384,
+   "sha": "51a354f2ce1d"
+  },
+  "fb.score": {
+   "file": "fb_score.mp3",
+   "text": "这一局得了分。",
+   "group": "fb",
+   "ms": 1992,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 11952,
+   "sha": "35b8ea7b631d"
+  },
+  "fb.saved_diary": {
+   "file": "fb_saved_diary.mp3",
+   "text": "日记已经记下来了。",
+   "group": "fb",
+   "ms": 2400,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 14400,
+   "sha": "637be55b498d"
+  },
+  "fb.saved_letter": {
+   "file": "fb_saved_letter.mp3",
+   "text": "话已经存下来了，爸妈会看到。",
+   "group": "fb",
+   "ms": 3576,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 21456,
+   "sha": "6f0c478327d5"
+  },
+  "fb.feedback_sent": {
+   "file": "fb_feedback_sent.mp3",
+   "text": "已经发出去了，谢谢你。",
+   "group": "fb",
+   "ms": 2928,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 17568,
+   "sha": "fa7dd83c79fb"
+  },
+  "fb.voice_on": {
+   "file": "fb_voice_on.mp3",
+   "text": "语音提示已经打开，以后每一步都会有人告诉你。",
+   "group": "fb",
+   "ms": 5040,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 30240,
+   "sha": "c60448491254"
+  },
+  "fb.voice_off": {
+   "file": "fb_voice_off.mp3",
+   "text": "语音提示已经关掉了。",
+   "group": "fb",
+   "ms": 2664,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 15984,
+   "sha": "507d76db037a"
+  },
+  "fb.downloading": {
+   "file": "fb_downloading.mp3",
+   "text": "正在准备声音，请稍等。",
+   "group": "fb",
+   "ms": 3024,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 18144,
+   "sha": "2a6f5ed5d0f0"
+  },
+  "fb.download_done": {
+   "file": "fb_download_done.mp3",
+   "text": "声音准备好了。",
+   "group": "fb",
+   "ms": 2136,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 12816,
+   "sha": "d5ce57d22a0b"
+  },
+  "fb.download_failed": {
+   "file": "fb_download_failed.mp3",
+   "text": "声音没能下载下来，先用设备自带的声音。",
+   "group": "fb",
+   "ms": 4704,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 28224,
+   "sha": "655007555077"
+  },
+  "fb.no_voice_pack": {
+   "file": "fb_no_voice_pack.mp3",
+   "text": "还没有声音包，先用设备自带的声音。",
+   "group": "fb",
+   "ms": 4056,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 24336,
+   "sha": "6bb3c939d1e6"
+  },
+  "fb.good_night": {
+   "file": "fb_good_night.mp3",
+   "text": "晚安，明天见。",
+   "group": "fb",
+   "ms": 2352,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 14112,
+   "sha": "6f006cc5e4bc"
+  },
+  "fb.good_morning": {
+   "file": "fb_good_morning.mp3",
+   "text": "早上好。",
+   "group": "fb",
+   "ms": 1560,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 9360,
+   "sha": "e6f2d6266f35"
+  },
+  "fb.hello": {
+   "file": "fb_hello.mp3",
+   "text": "你好呀。",
+   "group": "fb",
+   "ms": 1440,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8640,
+   "sha": "fc896b7a76f0"
+  },
+  "fb.welcome_back": {
+   "file": "fb_welcome_back.mp3",
+   "text": "欢迎回来。",
+   "group": "fb",
+   "ms": 1704,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 10224,
+   "sha": "3b2ba3efc1f1"
+  },
+  "fb.lets_go": {
+   "file": "fb_lets_go.mp3",
+   "text": "我们开始吧。",
+   "group": "fb",
+   "ms": 1848,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 11088,
+   "sha": "bd5e45371fb9"
+  },
+  "fb.one_more": {
+   "file": "fb_one_more.mp3",
+   "text": "再来一次。",
+   "group": "fb",
+   "ms": 1752,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 10512,
+   "sha": "c3a60bf93951"
+  },
+  "fb.take_break": {
+   "file": "fb_take_break.mp3",
+   "text": "休息一下吧。",
+   "group": "fb",
+   "ms": 1824,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 10944,
+   "sha": "7d6e0e01465c"
+  },
+  "fb.almost_done": {
+   "file": "fb_almost_done.mp3",
+   "text": "快好了。",
+   "group": "fb",
+   "ms": 1488,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8928,
+   "sha": "86aeffeb89b7"
+  },
+  "fb.exam_start": {
+   "file": "fb_exam_start.mp3",
+   "text": "考试开始，慢慢做。",
+   "group": "fb",
+   "ms": 2784,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 16704,
+   "sha": "c562fd706b55"
+  },
+  "fb.exam_end": {
+   "file": "fb_exam_end.mp3",
+   "text": "考试结束，看看得了多少分。",
+   "group": "fb",
+   "ms": 3432,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 20592,
+   "sha": "905658192441"
+  },
+  "fb.practice_done": {
+   "file": "fb_practice_done.mp3",
+   "text": "练习做完了，做得不错。",
+   "group": "fb",
+   "ms": 3072,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 18432,
+   "sha": "a47e993ef92c"
+  },
+  "fb.story_end": {
+   "file": "fb_story_end.mp3",
+   "text": "故事讲完了。",
+   "group": "fb",
+   "ms": 1848,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 11088,
+   "sha": "5a0a439eedcd"
+  },
+  "fb.song_end": {
+   "file": "fb_song_end.mp3",
+   "text": "儿歌放完了。",
+   "group": "fb",
+   "ms": 1968,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 11808,
+   "sha": "f8ec958f96b1"
+  },
+  "fb.chapter_next": {
+   "file": "fb_chapter_next.mp3",
+   "text": "下一段。",
+   "group": "fb",
+   "ms": 1512,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 9072,
+   "sha": "72bc8896bbb3"
+  },
+  "fb.page_next": {
+   "file": "fb_page_next.mp3",
+   "text": "下一页。",
+   "group": "fb",
+   "ms": 1536,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 9216,
+   "sha": "9bf70917b1eb"
+  },
+  "num.0": {
+   "file": "num_0.mp3",
+   "text": "零。",
+   "group": "num",
+   "ms": 1152,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 6912,
+   "sha": "5c192d110417"
+  },
+  "num.1": {
+   "file": "num_1.mp3",
+   "text": "一。",
+   "group": "num",
+   "ms": 1152,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 6912,
+   "sha": "7f04c77a6be5"
+  },
+  "num.2": {
+   "file": "num_2.mp3",
+   "text": "二。",
+   "group": "num",
+   "ms": 1200,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 7200,
+   "sha": "e2d5017e62ca"
+  },
+  "num.3": {
+   "file": "num_3.mp3",
+   "text": "三。",
+   "group": "num",
+   "ms": 1248,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 7488,
+   "sha": "539eb03dbe74"
+  },
+  "num.4": {
+   "file": "num_4.mp3",
+   "text": "四。",
+   "group": "num",
+   "ms": 1248,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 7488,
+   "sha": "ac46acea70a7"
+  },
+  "num.5": {
+   "file": "num_5.mp3",
+   "text": "五。",
+   "group": "num",
+   "ms": 1152,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 6912,
+   "sha": "916ffd6907d4"
+  },
+  "num.6": {
+   "file": "num_6.mp3",
+   "text": "六。",
+   "group": "num",
+   "ms": 1176,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 7056,
+   "sha": "0b56d1d6aa3a"
+  },
+  "num.7": {
+   "file": "num_7.mp3",
+   "text": "七。",
+   "group": "num",
+   "ms": 1224,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 7344,
+   "sha": "0b6a2f1439ef"
+  },
+  "num.8": {
+   "file": "num_8.mp3",
+   "text": "八。",
+   "group": "num",
+   "ms": 1176,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 7056,
+   "sha": "cb30ad9fcb37"
+  },
+  "num.9": {
+   "file": "num_9.mp3",
+   "text": "九。",
+   "group": "num",
+   "ms": 1152,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 6912,
+   "sha": "2a9a4797928f"
+  },
+  "num.10": {
+   "file": "num_10.mp3",
+   "text": "十。",
+   "group": "num",
+   "ms": 1272,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 7632,
+   "sha": "336c6796c4cc"
+  },
+  "num.11": {
+   "file": "num_11.mp3",
+   "text": "十一。",
+   "group": "num",
+   "ms": 1440,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8640,
+   "sha": "3c20b443261c"
+  },
+  "num.12": {
+   "file": "num_12.mp3",
+   "text": "十二。",
+   "group": "num",
+   "ms": 1416,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8496,
+   "sha": "1f3339c26dcf"
+  },
+  "num.13": {
+   "file": "num_13.mp3",
+   "text": "十三。",
+   "group": "num",
+   "ms": 1440,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8640,
+   "sha": "45409fa7d4ff"
+  },
+  "num.14": {
+   "file": "num_14.mp3",
+   "text": "十四。",
+   "group": "num",
+   "ms": 1488,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8928,
+   "sha": "734d57160e48"
+  },
+  "num.15": {
+   "file": "num_15.mp3",
+   "text": "十五。",
+   "group": "num",
+   "ms": 1464,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8784,
+   "sha": "45bb6f2f022a"
+  },
+  "num.16": {
+   "file": "num_16.mp3",
+   "text": "十六。",
+   "group": "num",
+   "ms": 1488,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8928,
+   "sha": "d20bae52c495"
+  },
+  "num.17": {
+   "file": "num_17.mp3",
+   "text": "十七。",
+   "group": "num",
+   "ms": 1488,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8928,
+   "sha": "71eea88ddf58"
+  },
+  "num.18": {
+   "file": "num_18.mp3",
+   "text": "十八。",
+   "group": "num",
+   "ms": 1416,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8496,
+   "sha": "5d2e7206660f"
+  },
+  "num.19": {
+   "file": "num_19.mp3",
+   "text": "十九。",
+   "group": "num",
+   "ms": 1488,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8928,
+   "sha": "51894bd38b55"
+  },
+  "num.20": {
+   "file": "num_20.mp3",
+   "text": "二十。",
+   "group": "num",
+   "ms": 1440,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8640,
+   "sha": "f134b9fc03b3"
+  },
+  "num.30": {
+   "file": "num_30.mp3",
+   "text": "三十。",
+   "group": "num",
+   "ms": 1536,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 9216,
+   "sha": "6c89aed51ff3"
+  },
+  "num.40": {
+   "file": "num_40.mp3",
+   "text": "四十。",
+   "group": "num",
+   "ms": 1512,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 9072,
+   "sha": "293b0a09dfd8"
+  },
+  "num.50": {
+   "file": "num_50.mp3",
+   "text": "五十。",
+   "group": "num",
+   "ms": 1416,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8496,
+   "sha": "39f674b97b82"
+  },
+  "num.60": {
+   "file": "num_60.mp3",
+   "text": "六十。",
+   "group": "num",
+   "ms": 1488,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8928,
+   "sha": "07932d2272aa"
+  },
+  "num.70": {
+   "file": "num_70.mp3",
+   "text": "七十。",
+   "group": "num",
+   "ms": 1488,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8928,
+   "sha": "a074f5cddf8e"
+  },
+  "num.80": {
+   "file": "num_80.mp3",
+   "text": "八十。",
+   "group": "num",
+   "ms": 1464,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8784,
+   "sha": "d25c94a59487"
+  },
+  "num.90": {
+   "file": "num_90.mp3",
+   "text": "九十。",
+   "group": "num",
+   "ms": 1440,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8640,
+   "sha": "834439b6bf4f"
+  },
+  "num.100": {
+   "file": "num_100.mp3",
+   "text": "一百。",
+   "group": "num",
+   "ms": 1368,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8208,
+   "sha": "72f920e4694d"
+  },
+  "num.minute": {
+   "file": "num_minute.mp3",
+   "text": "分钟。",
+   "group": "num",
+   "ms": 1392,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8352,
+   "sha": "4c39eabf0148"
+  },
+  "num.second": {
+   "file": "num_second.mp3",
+   "text": "秒。",
+   "group": "num",
+   "ms": 1152,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 6912,
+   "sha": "29b7e92a3362"
+  },
+  "num.point": {
+   "file": "num_point.mp3",
+   "text": "分。",
+   "group": "num",
+   "ms": 1176,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 7056,
+   "sha": "0554030bb041"
+  },
+  "num.times": {
+   "file": "num_times.mp3",
+   "text": "次。",
+   "group": "num",
+   "ms": 1200,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 7200,
+   "sha": "7161c87946b3"
+  },
+  "num.star": {
+   "file": "num_star.mp3",
+   "text": "颗星星。",
+   "group": "num",
+   "ms": 1632,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 9792,
+   "sha": "3ed1971aa781"
+  },
+  "num.question": {
+   "file": "num_question.mp3",
+   "text": "道题。",
+   "group": "num",
+   "ms": 1440,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8640,
+   "sha": "1bccfb09ecf0"
+  },
+  "num.right": {
+   "file": "num_right.mp3",
+   "text": "道答对。",
+   "group": "num",
+   "ms": 1560,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 9360,
+   "sha": "3a28aeb18b2f"
+  },
+  "num.page": {
+   "file": "num_page.mp3",
+   "text": "页。",
+   "group": "num",
+   "ms": 1176,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 7056,
+   "sha": "5fb0a6332f78"
+  },
+  "num.day": {
+   "file": "num_day.mp3",
+   "text": "天。",
+   "group": "num",
+   "ms": 1224,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 7344,
+   "sha": "ceca76778d24"
+  },
+  "unit.and": {
+   "file": "unit_and.mp3",
+   "text": "还有。",
+   "group": "unit",
+   "ms": 1416,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8496,
+   "sha": "89e750560cc9"
+  },
+  "unit.done": {
+   "file": "unit_done.mp3",
+   "text": "做完了。",
+   "group": "unit",
+   "ms": 1512,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 9072,
+   "sha": "8c88eaa1cdda"
+  },
+  "unit.start": {
+   "file": "unit_start.mp3",
+   "text": "开始。",
+   "group": "unit",
+   "ms": 1488,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8928,
+   "sha": "8721161c4217"
+  }
+ }
+}

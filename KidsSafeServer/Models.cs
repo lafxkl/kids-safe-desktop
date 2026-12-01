@@ -39,6 +39,19 @@ public class ManagedProfile
     /// <summary>允许在儿童桌面显示的应用白名单</summary>
     public List<ServerApp> AllowedApps { get; set; } = new();
 
+    // ── 语音提示（视障辅助：全程语音报读页面名与操作提示）──
+    // 故意用可空 bool：null = 家长没在网页后台设过，儿童端保留自己本地的值。
+    // 用非可空 bool 会让「在设备上打开的语音提示」被一次云同步静默关掉。
+
+    /// <summary>全程语音提示总开关。</summary>
+    public bool? VoiceGuideEnabled { get; set; }
+
+    /// <summary>两步确认：点一下先读名字，再点才进入（盲童防迷路）。</summary>
+    public bool? VoiceTwoStepConfirm { get; set; }
+
+    /// <summary>状态音效：进 / 退 / 失败三个短音，语音包失效时的最后一道保险。</summary>
+    public bool? VoiceEarconEnabled { get; set; }
+
     /// <summary>最后更新时间（UTC）</summary>
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }

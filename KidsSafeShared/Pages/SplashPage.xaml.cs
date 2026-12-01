@@ -54,6 +54,9 @@ public partial class SplashPage : ContentPage
         var steps = new (string Name, Func<Task> Run)[]
         {
             ("读取本地设置", () => ServiceProvider.Get<ISettingsService>().LoadAsync()),
+            // 语音提示：加载本地语音包（内置冷启动包 + 已下载的全量包），
+            // 后台再补齐全量。放在「读取设置」之后，因为它要读三个开关。
+            ("准备语音提示", () => KidsSafeDesktop.Helpers.VoiceGuide.InitAsync()),
             ("准备护眼滤镜", () => { KidsSafeDesktop.Helpers.EyeCare.Refresh(); return Task.CompletedTask; }),
             ("检查账号状态", () => ServiceProvider.Get<IAccountService>().EnsureAccountAsync()),
             ("启动时长守护", () => { ServiceProvider.Get<IScreenTimeService>().Start(); return Task.CompletedTask; }),
@@ -169,7 +172,7 @@ public partial class SplashPage : ContentPage
             }
 #endif
 
-            var page = new NavigationPage(root);
+            var page = KidsSafeDesktop.Helpers.AppNav.Create(root);
             var app = Application.Current;
             if (app is not null && app.Windows.Count > 0)
                 app.Windows[0].Page = page;

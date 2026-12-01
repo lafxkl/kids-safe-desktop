@@ -248,7 +248,7 @@ public partial class OnboardingPage : ContentPage
 
         await MainThread.InvokeOnMainThreadAsync(() =>
         {
-            var page = new NavigationPage(new HomePage());
+            var page = KidsSafeDesktop.Helpers.AppNav.Create(new HomePage());
             var app = Application.Current;
             if (app is not null && app.Windows.Count > 0)
                 app.Windows[0].Page = page;

@@ -495,7 +495,7 @@ public partial class StoryPlayerPage : ContentPage
     private async void OnShareCard(object sender, EventArgs e)
     {
         var subtitle = $"{_story.Category} · {_story.Paragraphs.Length} 段 · {_story.MinutesText}";
-        await Navigation.PushAsync(new StoryCardPage(
+        await Navigation.PushGuardedAsync(new StoryCardPage(
             _story.Emoji,
             _story.Title,
             subtitle,

@@ -1,6 +1,8 @@
 using KidsSafeDesktop.Models;
 using Microsoft.Maui.Controls;
 
+using KidsSafeDesktop.Helpers;
+
 namespace KidsSafeDesktop.Pages;
 
 /// <summary>
@@ -52,7 +54,7 @@ public partial class ThirdPartySdkPage : ContentPage
         if (Navigation.NavigationStack.Count > 1)
             await Navigation.PopAsync();
         else
-            await Navigation.PushAsync(new PrivacyPolicyPage());
+            await Navigation.PushGuardedAsync(new PrivacyPolicyPage());
     }
 
     private async void OnOpenPolicy(object? sender, EventArgs e)
@@ -64,7 +66,7 @@ public partial class ThirdPartySdkPage : ContentPage
             await Navigation.PopAsync();
             return;
         }
-        await Navigation.PushAsync(new PrivacyPolicyPage());
+        await Navigation.PushGuardedAsync(new PrivacyPolicyPage());
     }
 
     private async void OnOpenSdkPolicy(object? sender, EventArgs e)

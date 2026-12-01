@@ -131,7 +131,7 @@ public partial class StoryHousePage : ContentPage
     private async void OnStoryTapped(object sender, TappedEventArgs e)
     {
         if (sender is not Frame frame || frame.BindingContext is not BedtimeStory story) return;
-        await Navigation.PushAsync(new StoryPlayerPage(story));
+        await Navigation.PushGuardedAsync(new StoryPlayerPage(story));
     }
 
     private async void OnBack(object sender, EventArgs e) => await Navigation.PopAsync();

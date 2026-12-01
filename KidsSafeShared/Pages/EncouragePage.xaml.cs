@@ -1,6 +1,8 @@
 using KidsSafeDesktop.Models;
 using KidsSafeDesktop.Services;
 
+using KidsSafeDesktop.Helpers;
+
 namespace KidsSafeDesktop.Pages;
 
 /// <summary>
@@ -192,5 +194,5 @@ public partial class EncouragePage : ContentPage
     }
 
     private async void OnStarBoard(object sender, EventArgs e)
-        => await Navigation.PushAsync(new StarBoardPage());
+        => await Navigation.PushGuardedAsync(new StarBoardPage());
 }

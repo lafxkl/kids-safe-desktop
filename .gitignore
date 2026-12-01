@@ -68,6 +68,16 @@ KidsSafeDesktop/Docs/软著申请材料/
 
 # PDF 转页图工具的二进制产物
 KidsSafeDesktop/Scripts/BookRender/winrt-render/
+
+# ── 4. 语音包音频（可再生产物）──────────────────────────────────────────
+# 音频由 Scripts/voicepack/build_voicepack.py 从 sentences.csv 生成，
+# 只把 manifest.json 与文案入库（改了什么、什么时候改的，看 diff 就够）。
+# 音频本身走部署脚本上传到 wwwroot/voicepack/，不进仓库，
+# 否则每次改一句文案都会在历史里留下一份 4.5 MB 的二进制。
+KidsSafeDesktop/Scripts/voicepack/out/*.mp3
+KidsSafeDesktop/Scripts/voicepack/out/.build.json
+KidsSafeServer/wwwroot/voicepack/*.mp3
+!KidsSafeDesktop/Scripts/voicepack/out/manifest.json
 KidsSafeDesktop/Scripts/BookRender/__pycache__/
 KidsSafeDesktop/Scripts/BookRender/logs/
 

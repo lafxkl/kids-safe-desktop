@@ -3,6 +3,8 @@ using KidsSafeDesktop.Services;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Controls;
 
+using KidsSafeDesktop.Helpers;
+
 namespace KidsSafeDesktop.Pages;
 
 /// <summary>
@@ -28,10 +30,10 @@ public partial class PrivacyConsentPage : ContentPage
     protected override bool OnBackButtonPressed() => true;   // 首屏禁止用返回键跳过
 
     private async void OnOpenPolicy(object? sender, TappedEventArgs e)
-        => await Navigation.PushAsync(new PrivacyPolicyPage());
+        => await Navigation.PushGuardedAsync(new PrivacyPolicyPage());
 
     private async void OnOpenSdk(object? sender, TappedEventArgs e)
-        => await Navigation.PushAsync(new ThirdPartySdkPage());
+        => await Navigation.PushGuardedAsync(new ThirdPartySdkPage());
 
     private async void OnAgree(object? sender, EventArgs e)
     {

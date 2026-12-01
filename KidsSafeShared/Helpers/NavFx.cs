@@ -17,11 +17,37 @@ public static class NavFx
     {
         try
         {
-            await nav.PushAsync(page);
+            // 两步确认的闸门：开启后第一次点只「读出目标名字」，第二次点才真的进入。
+            // 拦在这一层等于拦住了所有入口，不用改 93 个页面的点击事件。
+            var target = VoiceGuide.Gate(page);
+            if (target is null) return;
+
+            await nav.PushAsync(target);
         }
         catch (Exception ex)
         {
             await ReportAsync("进入页面失败", ex);
+        }
+    }
+
+    /// <summary>
+    /// 带语音闸门的推入，供原本直接调 <c>Navigation.PushAsync</c> 的地方使用。
+    /// 返回 <c>false</c> 表示被两步确认拦下（只播报、没进入），调用方可以据此跳过后续动作。
+    /// </summary>
+    public static async Task<bool> PushGuardedAsync(this INavigation nav, Page page, bool animated = true)
+    {
+        try
+        {
+            var target = VoiceGuide.Gate(page);
+            if (target is null) return false;
+
+            await nav.PushAsync(target, animated);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            await ReportAsync("进入页面失败", ex);
+            return false;
         }
     }
 
@@ -57,7 +83,11 @@ public static class NavFx
             if (pressed is not null)
                 await pressed.PopAsync(shrinkMs, restoreMs);   // 短促一点，别让小朋友等
 
-            await nav.PushAsync(factory());
+            var page = factory();
+            var target = VoiceGuide.Gate(page);
+            if (target is null) return;                        // 第一次点：只播报，不进入
+
+            await nav.PushAsync(target);
         }
         catch (Exception ex)
         {

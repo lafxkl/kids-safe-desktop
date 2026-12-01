@@ -21,6 +21,20 @@ public class RemoteProfile
     public bool OnlineContentEnabled { get; set; }
 
     public List<RemoteApp> AllowedApps { get; set; } = new();
+
+    // ── 语音提示（视障辅助）──
+    // 用可空类型是有意的：null = 「家长从没在网页后台设过这一项」，
+    // 此时保留设备本地的值；只有明确设过 true/false 才覆盖。
+    // 用 bool 会让「在设备上开启语音提示」的孩子被一次云同步悄悄关掉。
+
+    /// <summary>全程语音提示总开关。</summary>
+    public bool? VoiceGuideEnabled { get; set; }
+
+    /// <summary>两步确认（点一下先读名字，再点才进入）。</summary>
+    public bool? VoiceTwoStepConfirm { get; set; }
+
+    /// <summary>状态音效（进 / 退 / 失败）。</summary>
+    public bool? VoiceEarconEnabled { get; set; }
 }
 
 /// <summary>服务端定义的一个允许应用。</summary>

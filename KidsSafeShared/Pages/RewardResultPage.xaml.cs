@@ -2,6 +2,8 @@ using KidsSafeDesktop.Models;
 using Microsoft.Maui.Layouts;
 using KidsSafeDesktop.Services;
 
+using KidsSafeDesktop.Helpers;
+
 namespace KidsSafeDesktop.Pages;
 
 /// <summary>
@@ -213,7 +215,7 @@ public partial class RewardResultPage : ContentPage
     }
 
     private async void OnStarBoard(object sender, EventArgs e)
-        => await Navigation.PushAsync(new StarBoardPage());
+        => await Navigation.PushGuardedAsync(new StarBoardPage());
 
     private async void OnBackToHub(object sender, EventArgs e)
     {

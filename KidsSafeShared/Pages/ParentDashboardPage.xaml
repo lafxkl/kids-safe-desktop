@@ -108,6 +108,53 @@
                     </VerticalStackLayout>
                 </Frame>
 
+                <!-- 语音提示（视障辅助） -->
+                <Frame BackgroundColor="White" CornerRadius="16" Padding="16" HasShadow="False"
+                       BorderColor="#B39DDB">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="🔊 语音提示（视障辅助）" FontSize="18" FontAttributes="Bold" TextColor="#263238" />
+                        <Label Text="开启后孩子每进一个页面都会听到「这是什么、怎么操作」。语音是随包/随服务器下发的音频文件，不装语音引擎、不联网也能出声，音色语速在所有设备上完全一致。"
+                               FontSize="13" TextColor="#607D8B" />
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="全程语音提示" FontSize="15" TextColor="#5D4037" VerticalOptions="Center" />
+                            <Switch Grid.Column="1" IsToggled="{Binding VoiceGuideEnabled, Mode=TwoWay}"
+                                    OnColor="#7E57C2" ThumbColor="White" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto" IsEnabled="{Binding VoiceGuideEnabled}">
+                            <Label Text="点一下先读名字，再点才进入" FontSize="15"
+                                   TextColor="#5D4037" VerticalOptions="Center" />
+                            <Switch Grid.Column="1" IsToggled="{Binding VoiceTwoStepConfirm, Mode=TwoWay}"
+                                    OnColor="#7E57C2" ThumbColor="White" />
+                        </Grid>
+                        <Label Text="孩子靠声音找目标，误触直接跳页会彻底迷失。建议视障孩子保持开启；普通孩子不需要。"
+                               FontSize="12" TextColor="#90A4AE" IsVisible="{Binding VoiceGuideEnabled}" />
+
+                        <Grid ColumnDefinitions="*,Auto" IsEnabled="{Binding VoiceGuideEnabled}">
+                            <Label Text="进 / 退 / 失败用音效提示" FontSize="15"
+                                   TextColor="#5D4037" VerticalOptions="Center" />
+                            <Switch Grid.Column="1" IsToggled="{Binding VoiceEarconEnabled, Mode=TwoWay}"
+                                    OnColor="#7E57C2" ThumbColor="White" />
+                        </Grid>
+
+                        <Label Text="{Binding VoicePackStatus}" FontSize="13" TextColor="#00897B" />
+
+                        <HorizontalStackLayout Spacing="10">
+                            <Button Text="🔈 试听一段" Clicked="OnVoicePreview"
+                                    BackgroundColor="#7E57C2" TextColor="White" CornerRadius="10"
+                                    HeightRequest="40" Padding="14,0" FontSize="14"
+                                    IsEnabled="{Binding VoiceGuideEnabled}" />
+                            <Button Text="检查语音包更新" Clicked="OnVoiceUpdate"
+                                    BackgroundColor="#EDE7F6" TextColor="#5E35B1" CornerRadius="10"
+                                    HeightRequest="40" Padding="14,0" FontSize="14" />
+                        </HorizontalStackLayout>
+
+                        <Label Text="提示：语音包约 5 MB，联网时后台自动下载，下好一次可长期离线使用。"
+                               FontSize="12" TextColor="#90A4AE" />
+                    </VerticalStackLayout>
+                </Frame>
+
                 <!-- 防退出（仅安卓） -->
                 <Frame BackgroundColor="White" CornerRadius="16" Padding="16" HasShadow="False"
                        BorderColor="#FFCC80" IsVisible="{OnPlatform Android=True, Default=False}">

@@ -97,6 +97,28 @@ public class ChildSettings
     /// <summary>自动护眼结束小时（0~23，默认 7 点，支持跨零点）。</summary>
     public int EyeCareAutoEndHour { get; set; } = 7;
 
+    // ===== 语音提示（视障辅助：家长勾一下，孩子全程有人「念」） =====
+
+    /// <summary>
+    /// 全程语音提示总开关。开启后每进入一个页面都会朗读页面名与操作提示，
+    /// 音频来自语音包（服务端下发，本地缓存），**不依赖设备 TTS**。
+    /// 默认关闭：普通孩子不需要每页都被念一遍。
+    /// </summary>
+    public bool VoiceGuideEnabled { get; set; } = false;
+
+    /// <summary>
+    /// 两步确认：点一下先读出目标名字、不进入；再点一次才进去。
+    /// 盲童靠声音找目标时，误触直接跳页会彻底迷失，这个开关是关键。
+    /// 只对已开启总开关的用户生效。
+    /// </summary>
+    public bool VoiceTwoStepConfirm { get; set; } = true;
+
+    /// <summary>
+    /// 状态音效：进入（上行三音）、返回（下行三音）、失败（低频两短）。
+    /// 语音包损坏或设备静音时的最后一道保险，成本几乎为零，默认开。
+    /// </summary>
+    public bool VoiceEarconEnabled { get; set; } = true;
+
     /// <summary>判断某个游戏当前是否对小朋友开放。</summary>
     public bool IsGameEnabled(GameType type)
     {

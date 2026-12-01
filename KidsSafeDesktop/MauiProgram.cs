@@ -62,6 +62,9 @@ public static class MauiProgram
 		// 运行日志自动上传：默认关闭，家长在「诊断日志」页打开；未登录服务器时自动跳过
 		builder.Services.AddSingleton<ILogUploadService, LogUploadService>();
 
+		// 语音包仓库：本地缓存 + 服务端增量下载（视障辅助的全程语音提示）
+		builder.Services.AddSingleton<IVoicePackStore, VoicePackStore>();
+
 		// 平台服务
 #if ANDROID
 		builder.Services.AddSingleton<IAppCatalogService, Platforms.Android.AndroidAppCatalogService>();
@@ -70,6 +73,10 @@ public static class MauiProgram
 		builder.Services.AddSingleton<ISoundService, Platforms.Android.AndroidSoundService>();
 		builder.Services.AddSingleton<IAudioPlayerService, Platforms.Android.AndroidAudioPlayerService>();
 		builder.Services.AddSingleton<IXimalayaService, Platforms.Android.XimalayaService>();
+		// 语音提示用「第二个播放器实例」：和儿歌/故事共用一个会把正在放的故事 Stop 掉
+		builder.Services.AddSingleton<IVoicePlayer>(sp => new VoicePlayer(
+			new Platforms.Android.AndroidAudioPlayerService(),
+			sp.GetRequiredService<IVoicePackStore>()));
 #elif WINDOWS
 		builder.Services.AddSingleton<IAppCatalogService, Platforms.Windows.WindowsAppCatalogService>();
 		builder.Services.AddSingleton<IAppLauncherService, Platforms.Windows.WindowsAppLauncherService>();
@@ -77,6 +84,9 @@ public static class MauiProgram
 		builder.Services.AddSingleton<ISoundService, Platforms.Windows.WindowsSoundService>();
 		builder.Services.AddSingleton<IAudioPlayerService, Platforms.Windows.WindowsAudioPlayerService>();
 		builder.Services.AddSingleton<IXimalayaService, Platforms.Windows.XimalayaService>();
+		builder.Services.AddSingleton<IVoicePlayer>(sp => new VoicePlayer(
+			new Platforms.Windows.WindowsAudioPlayerService(),
+			sp.GetRequiredService<IVoicePackStore>()));
 #elif IOS
 		// iOS 是「内容版」：应用白名单、桌面替换、锁机、第三方音频站这些依赖
 		// 系统级权限/私有能力的部分，iOS 不开放（也不允许），保持桩实现，
@@ -88,6 +98,9 @@ public static class MauiProgram
 		builder.Services.AddSingleton<ISoundService, Platforms.iOS.IosSoundService>();
 		builder.Services.AddSingleton<IAudioPlayerService, Platforms.iOS.IosAudioPlayerService>();
 		builder.Services.AddSingleton<IXimalayaService, StubXimalayaService>();
+		builder.Services.AddSingleton<IVoicePlayer>(sp => new VoicePlayer(
+			new Platforms.iOS.IosAudioPlayerService(),
+			sp.GetRequiredService<IVoicePackStore>()));
 #elif MACCATALYST
 		builder.Services.AddSingleton<IAppCatalogService, StubAppCatalogService>();
 		builder.Services.AddSingleton<IAppLauncherService, StubAppLauncherService>();
@@ -95,6 +108,9 @@ public static class MauiProgram
 		builder.Services.AddSingleton<ISoundService, StubSoundService>();
 		builder.Services.AddSingleton<IXimalayaService, StubXimalayaService>();
 		builder.Services.AddSingleton<IAudioPlayerService, StubAudioPlayerService>();
+		builder.Services.AddSingleton<IVoicePlayer>(sp => new VoicePlayer(
+			new StubAudioPlayerService(),
+			sp.GetRequiredService<IVoicePackStore>()));
 #endif
 
 		var app = builder.Build();

@@ -1,5 +1,7 @@
 using KidsSafeDesktop.Models;
 
+using KidsSafeDesktop.Helpers;
+
 namespace KidsSafeDesktop.Pages;
 
 /// <summary>心理小课堂列表（给孩子 / 给家长两种视角）。</summary>
@@ -31,7 +33,7 @@ public partial class CareLessonPage : ContentPage
     private async void OnLessonTapped(object sender, TappedEventArgs e)
     {
         if (sender is not Frame frame || frame.BindingContext is not CareLesson lesson) return;
-        await Navigation.PushAsync(new CareLessonDetailPage(lesson));
+        await Navigation.PushGuardedAsync(new CareLessonDetailPage(lesson));
     }
 
     private async void OnBack(object sender, EventArgs e) => await Navigation.PopAsync();

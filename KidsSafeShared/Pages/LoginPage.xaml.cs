@@ -108,7 +108,7 @@ public partial class LoginPage : ContentPage
             var onboarded = Preferences.Get("onboarding_done", false);
             Page root = onboarded ? new HomePage() : new OnboardingPage();
 
-            var page = new NavigationPage(root);
+            var page = KidsSafeDesktop.Helpers.AppNav.Create(root);
             var app = Application.Current;
             if (app is not null && app.Windows.Count > 0)
                 app.Windows[0].Page = page;

@@ -1,6 +1,8 @@
 using KidsSafeDesktop.ViewModels;
 using Microsoft.Maui.Controls;
 
+using KidsSafeDesktop.Helpers;
+
 namespace KidsSafeDesktop.Pages;
 
 public partial class ParentGatePage : ContentPage
@@ -39,7 +41,7 @@ public partial class ParentGatePage : ContentPage
 
     private async Task NavigateToDashboard()
     {
-        await Navigation.PushAsync(new ParentDashboardPage());
+        await Navigation.PushGuardedAsync(new ParentDashboardPage());
     }
 
     private async void OnSuccess(object? sender, EventArgs e)

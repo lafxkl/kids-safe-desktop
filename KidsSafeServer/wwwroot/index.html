@@ -203,6 +203,52 @@
     </div>
 
     <div class="card">
+      <h2>🔊 语音提示（视障辅助）</h2>
+      <p class="muted">
+        开启后，孩子每进入一个页面都会听到「这是什么、怎么操作」。
+        语音是官方下发的音频文件（约 5 MB），儿童端联网时自动下载，之后完全离线可用——
+        不依赖设备自带的语音引擎，所以不会出现「换了手机就没声」。
+      </p>
+
+      <div class="row" style="gap:18px;flex-wrap:wrap;margin-top:14px">
+        <div>
+          <label>全程语音提示</label>
+          <select id="voiceGuide">
+            <option value="">跟随儿童端（不修改）</option>
+            <option value="true">开启</option>
+            <option value="false">关闭</option>
+          </select>
+        </div>
+        <div>
+          <label>两步确认</label>
+          <select id="voiceTwoStep">
+            <option value="">跟随儿童端（不修改）</option>
+            <option value="true">开启（点一下先读名字，再点才进入）</option>
+            <option value="false">关闭（点一下直接进入）</option>
+          </select>
+        </div>
+        <div>
+          <label>状态音效</label>
+          <select id="voiceEarcon">
+            <option value="">跟随儿童端（不修改）</option>
+            <option value="true">开启</option>
+            <option value="false">关闭</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="muted" style="margin-top:12px">
+        <b>两步确认</b>对全盲孩子几乎必需：靠声音找目标时，误触直接跳页会让他彻底迷失方向。
+        普通孩子不需要，保持「跟随儿童端」即可。
+        <br />
+        选「跟随儿童端」= 不改动孩子那台机器上的设置，适合只在设备上手动调过的家庭。
+      </p>
+      <div class="stats">
+        <div class="stat"><b id="voicePackInfo">读取中…</b><span class="muted">语音包版本</span></div>
+      </div>
+    </div>
+
+    <div class="card">
       <h2>🧩 允许的应用</h2>
       <p class="muted">名称 + 包名(安卓)/启动目标(Windows exe 或网址) + 图标 emoji + 主题色</p>
       <div id="appsList"></div>
@@ -306,8 +352,18 @@ function gather(){
     weatherCity: $("weatherCity").value.trim()||"auto",
     ximalayaDefaultCategory: $("ximalayaDefault").value,
     onlineContentEnabled: $("onlineContent").checked,
+    // 三态：空串 = 不修改（服务端存 null，儿童端保留本地值）
+    voiceGuideEnabled: tri("voiceGuide"),
+    voiceTwoStepConfirm: tri("voiceTwoStep"),
+    voiceEarconEnabled: tri("voiceEarcon"),
     allowedApps: apps
   };
+}
+
+/** 三态开关：'' → null（跟随儿童端），'true'/'false' → 布尔 */
+function tri(id){
+  const v = $(id).value;
+  return v === "" ? null : v === "true";
 }
 
 async function save(){
@@ -425,10 +481,23 @@ async function enter(){
   $("themeId").value=p.themeId;
   $("ximalayaDefault").value=p.ximalayaDefaultCategory;
   $("onlineContent").checked = !!p.onlineContentEnabled;
+  // null/undefined → 「跟随儿童端」
+  const triOf = v => (v === null || v === undefined) ? "" : String(v);
+  $("voiceGuide").value = triOf(p.voiceGuideEnabled);
+  $("voiceTwoStep").value = triOf(p.voiceTwoStepConfirm);
+  $("voiceEarcon").value = triOf(p.voiceEarconEnabled);
   renderGames(p.enabledGames||[]);
   $("appsList").innerHTML="";
   (p.allowedApps||[]).forEach(appRow);
   $("syncBadge").textContent="已连接 · "+new Date(p.updatedAt).toLocaleString();
+
+  // 语音包版本：家长最关心的是「孩子那台能不能离线出声」，所以直接把条数和体积写出来
+  fetch(API+"/voicepack/info").then(r=>r.json()).then(d=>{
+    const el=$("voicePackInfo");
+    if(!el) return;
+    if(!d.available){ el.textContent="尚未发布"; return; }
+    el.textContent = `v${d.version} · ${d.clips} 条 · ${(d.bytes/1048576).toFixed(1)} MB`;
+  }).catch(()=>{ const el=$("voicePackInfo"); if(el) el.textContent="读取失败"; });
 }
 
 // ── 账号与设备 ──

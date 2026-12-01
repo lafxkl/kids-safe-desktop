@@ -14,7 +14,7 @@ public partial class App : Application
 		// 同意之前不读取设置、不申请推送 token、不连接服务器、不进入 Kiosk —— 这些都在 SplashPage 里。
 		MainPage = PrivacyConsent.HasAgreed
 			? new SplashPage()
-			: new NavigationPage(new PrivacyConsentPage());
+			: KidsSafeDesktop.Helpers.AppNav.Create(new PrivacyConsentPage());
 	}
 
 	/// <summary>窗口创建后挂载护眼遮罩（窗口 Handler 就绪时自动生效）。</summary>

@@ -131,7 +131,7 @@ public partial class AudioPlayerPage : ContentPage
 
         // 更新全局迷你播放器
         PlaybackHub.Set(item.Emoji, item.Title, false,
-            () => _ = Navigation.PushAsync(new AudioPlayerPage(_group, item)));
+            () => _ = Navigation.PushGuardedAsync(new AudioPlayerPage(_group, item)));
 
         if (isSpeech)
         {
@@ -452,7 +452,7 @@ public partial class AudioPlayerPage : ContentPage
     }
 
     private async void OnOpenHelp(object sender, EventArgs e)
-        => await Navigation.PushAsync(new HelpPage());
+        => await Navigation.PushGuardedAsync(new HelpPage());
 
     private static string FormatTime(double seconds)
     {

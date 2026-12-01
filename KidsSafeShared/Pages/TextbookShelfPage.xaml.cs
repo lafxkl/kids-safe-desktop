@@ -3,6 +3,8 @@ using KidsSafeDesktop.Models;
 using KidsSafeDesktop.Services;
 using Microsoft.Maui.Controls;
 
+using KidsSafeDesktop.Helpers;
+
 namespace KidsSafeDesktop.Pages;
 
 /// <summary>
@@ -282,7 +284,7 @@ public partial class TextbookShelfPage : ContentPage
         BooksView.SelectedItem = null;      // 消掉选中底色，下次还能点同一本
 
         if (tile.Book.Pages <= 0) return;
-        await Navigation.PushAsync(new TextbookReaderPage(tile.Book));
+        await Navigation.PushGuardedAsync(new TextbookReaderPage(tile.Book));
     }
 
     private async void OnBack(object? sender, EventArgs e) => await Navigation.PopAsync();

@@ -1,5 +1,7 @@
 using Microsoft.Maui.Controls;
 
+using KidsSafeDesktop.Helpers;
+
 namespace KidsSafeDesktop.Pages;
 
 public partial class LockoutPage : ContentPage
@@ -14,6 +16,6 @@ public partial class LockoutPage : ContentPage
 
     private async void OnParentEnter(object sender, EventArgs e)
     {
-        await Navigation.PushAsync(new ParentGatePage());
+        await Navigation.PushGuardedAsync(new ParentGatePage());
     }
 }

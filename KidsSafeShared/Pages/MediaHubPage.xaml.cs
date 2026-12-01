@@ -146,7 +146,7 @@ public partial class MediaHubPage : ContentPage
             tap.Tapped += (_, _) =>
             {
                 ServiceProvider.Get<ISoundService>().PlayClick();
-                Navigation.PushAsync(new StoryListPage(c.Id, c.Name, c.Emoji));
+                Navigation.PushGuardedAsync(new StoryListPage(c.Id, c.Name, c.Emoji));
             };
             card.GestureRecognizers.Add(tap);
             CategoryList.Children.Add(card);
@@ -164,7 +164,7 @@ public partial class MediaHubPage : ContentPage
         var kw = (StorySearch.Text ?? "").Trim();
         if (kw.Length == 0) return;
         ServiceProvider.Get<ISoundService>().PlayClick();
-        await Navigation.PushAsync(new StoryListPage(kw));
+        await Navigation.PushGuardedAsync(new StoryListPage(kw));
     }
 
     // ── 卡片点击 ───────────────────────────────────────────────

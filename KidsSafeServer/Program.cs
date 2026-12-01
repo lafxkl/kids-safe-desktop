@@ -710,6 +710,39 @@ app.MapGet("/api/download/list", () =>
     });
 });
 
+// ── 语音包：视障辅助的「全程语音提示」音频，客户端按版本增量下载 ──
+// 不鉴权：语音包不含任何个人信息，且首次配置发生在登录之前（首次设置页就要出声）。
+// 音视频文件本身由 UseStaticFiles 从 wwwroot/voicepack/ 提供，这里只管清单。
+app.MapGet("/api/voicepack/info", (IWebHostEnvironment env) =>
+{
+    var root = env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot");
+    return Results.Ok(VoicePack.Info(root));
+});
+
+app.MapGet("/api/voicepack/manifest", (int? version, HttpContext ctx, IWebHostEnvironment env) =>
+{
+    var root = env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot");
+    var bytes = VoicePack.ReadManifest(root);
+    if (bytes is null)
+    {
+        // 还没放语音包：告诉客户端「用你内置的那份」，这不是错误
+        return Results.NotFound(new { ok = false, available = false, error = "服务端还没有语音包" });
+    }
+
+    var current = VoicePack.Version(root);
+    var etag = $"\"vp{current}\"";
+    ctx.Response.Headers.ETag = etag;
+
+    // 客户端已是这个版本 → 304，省掉一次 100 KB 传输
+    if ((version is > 0 && version == current) ||
+        string.Equals(ctx.Request.Headers.IfNoneMatch.ToString(), etag, StringComparison.Ordinal))
+    {
+        return Results.StatusCode(StatusCodes.Status304NotModified);
+    }
+
+    return Results.Bytes(bytes, "application/json; charset=utf-8");
+});
+
 // 短地址，方便口头告诉家长 / 打印在二维码里
 app.MapGet("/download", () => Results.Redirect("/download.html"));
 app.MapGet("/docs", () => Results.Redirect("/docs.html"));

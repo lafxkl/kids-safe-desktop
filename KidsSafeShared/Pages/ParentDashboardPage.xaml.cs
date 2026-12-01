@@ -3,6 +3,8 @@ using KidsSafeDesktop.Updates;
 using KidsSafeDesktop.ViewModels;
 using Microsoft.Maui.Controls;
 
+using KidsSafeDesktop.Helpers;
+
 namespace KidsSafeDesktop.Pages;
 
 public partial class ParentDashboardPage : ContentPage
@@ -40,14 +42,14 @@ public partial class ParentDashboardPage : ContentPage
     /// <summary>重新打开首次设置引导（不清除已有配置，走一遍即可覆盖）。</summary>
     private async void OnReplayOnboarding(object sender, EventArgs e)
     {
-        await Navigation.PushAsync(new OnboardingPage());
+        await Navigation.PushGuardedAsync(new OnboardingPage());
     }
 
     private async void OnOpenDiagnostics(object sender, EventArgs e)
     {
         try
         {
-            await Navigation.PushAsync(new DiagnosticsPage());
+            await Navigation.PushGuardedAsync(new DiagnosticsPage());
         }
         catch (Exception ex)
         {
@@ -138,6 +140,9 @@ public partial class ParentDashboardPage : ContentPage
         // 更新卡片：没检查过就顺手查一次（只下几十 KB 的清单，失败也只写状态文字）
         _vm.AutoCheckUpdate();
 
+        // 语音包状态：本地条数 / 版本 / 是否最新。进面板刷一次，家长能直接看到「能不能离线用」
+        _ = _vm.RefreshVoicePackAsync();
+
         // 反馈卡片：进面板时补传上次断网攒下的反馈；补传在后台做，不挡界面。
         // 用 GetOrDefault：家长端（KidsSafeParent）没有注册反馈服务，不能因为少了它崩在 OnAppearing。
         RefreshFeedbackPending();
@@ -166,10 +171,36 @@ public partial class ParentDashboardPage : ContentPage
         }
     }
 
-    protected override void OnDisappearing()
+    protected override async void OnDisappearing()
     {
         base.OnDisappearing();
         _vm.Detach();
+
+        // 离开家长页时落盘。
+        // 以前只有「保存并返回」按钮会保存，家长点左上角「← 主页」时，
+        // 刚调好的护眼强度 / 语音开关会悄悄丢掉——开关看起来是开的，实际没存。
+        try
+        {
+            await ServiceProvider.Get<ISettingsService>().SaveAsync();
+        }
+        catch (Exception ex)
+        {
+            Helpers.AppLog.W("家长设置", "离开家长页时保存失败", ex);
+        }
+    }
+
+    // ── 语音提示（视障辅助）──────────────────────────────────────────────
+
+    /// <summary>试听：固定播「再点一次，就进去了。」——家长最常听到的一句，判断音量语速最直观。</summary>
+    private async void OnVoicePreview(object sender, EventArgs e)
+    {
+        await _vm.PreviewVoiceAsync();
+    }
+
+    /// <summary>手动检查语音包更新（弱网环境家长自己点一下，不用等后台）。</summary>
+    private async void OnVoiceUpdate(object sender, EventArgs e)
+    {
+        await _vm.UpdateVoicePackAsync();
     }
 
     private void OnLimitChanged(object sender, ValueChangedEventArgs e)
@@ -191,7 +222,7 @@ public partial class ParentDashboardPage : ContentPage
 
     /// <summary>打开小游戏工坊（网页编辑器）。</summary>
     private async void OnOpenMaker(object sender, EventArgs e)
-        => await Navigation.PushAsync(new GameMakerPage());
+        => await Navigation.PushGuardedAsync(new GameMakerPage());
 
     private void OnRemoveSite(object sender, EventArgs e)
     {
@@ -219,18 +250,18 @@ public partial class ParentDashboardPage : ContentPage
     }
 
     private async void OnAccount(object sender, EventArgs e)
-        => await Navigation.PushAsync(new AccountPage());
+        => await Navigation.PushGuardedAsync(new AccountPage());
 
     // ── 反馈与问卷 ────────────────────────────────────────────────────────
 
     private async void OnOpenFeedback(object sender, EventArgs e)
-        => await Navigation.PushAsync(new FeedbackPage());
+        => await Navigation.PushGuardedAsync(new FeedbackPage());
 
     private async void OnOpenSatisfaction(object sender, EventArgs e)
-        => await Navigation.PushAsync(new SatisfactionPage());
+        => await Navigation.PushGuardedAsync(new SatisfactionPage());
 
     private async void OnOpenSurvey(object sender, EventArgs e)
-        => await Navigation.PushAsync(new SurveyPage());
+        => await Navigation.PushGuardedAsync(new SurveyPage());
 
     // ── 隐私与合规 ────────────────────────────────────────────────────────
 
@@ -251,10 +282,10 @@ public partial class ParentDashboardPage : ContentPage
     }
 
     private async void OnOpenPrivacyPolicy(object sender, EventArgs e)
-        => await Navigation.PushAsync(new PrivacyPolicyPage());
+        => await Navigation.PushGuardedAsync(new PrivacyPolicyPage());
 
     private async void OnOpenSdkList(object sender, EventArgs e)
-        => await Navigation.PushAsync(new ThirdPartySdkPage());
+        => await Navigation.PushGuardedAsync(new ThirdPartySdkPage());
 
     /// <summary>
     /// 撤回授权：按《个人信息保护法》第 15 条，个人有权撤回同意。

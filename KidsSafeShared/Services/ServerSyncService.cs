@@ -176,6 +176,12 @@ public class ServerSyncService : IServerSyncService
         // 在线内容由家长在服务器后台统一控制：关掉后儿童端只用离线内置内容
         c.OnlineContentEnabled = p.OnlineContentEnabled;
 
+        // 语音提示：只在网页后台明确设过时才覆盖，null 表示「没设过」，保留设备本地值。
+        // 这一段等于「家长在手机上勾一下，孩子那台下次连上就生效」。
+        if (p.VoiceGuideEnabled is bool vg) c.VoiceGuideEnabled = vg;
+        if (p.VoiceTwoStepConfirm is bool vt) c.VoiceTwoStepConfirm = vt;
+        if (p.VoiceEarconEnabled is bool ve) c.VoiceEarconEnabled = ve;
+
         c.AllowedApps = p.AllowedApps
             .Where(a => !string.IsNullOrWhiteSpace(a.Name))
             .Select(a => new AppItem
@@ -189,6 +195,8 @@ public class ServerSyncService : IServerSyncService
             .ToList();
 
         _ = _settings.SaveAsync();
+        // 云同步改了开关后，静态门面要立刻跟上，否则这次运行期间仍按旧值播报
+        KidsSafeDesktop.Helpers.VoiceGuide.LoadSwitches();
         ThemeService.Instance.SetTheme(c.ThemeId);
     }
 

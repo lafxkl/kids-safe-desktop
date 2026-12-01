@@ -58,6 +58,12 @@ public class ParentDashboardViewModel : BaseViewModel
     private int _eyeCareAutoStartHour = 19;
     private int _eyeCareAutoEndHour = 7;
 
+    // —— 语音提示（视障辅助）——
+    private bool _voiceGuideEnabled;
+    private bool _voiceTwoStep = true;
+    private bool _voiceEarcon = true;
+    private string _voicePackStatus = "正在检查语音包…";
+
     // —— 家长端服务器同步 ——
     private string _serverUrl = string.Empty;
     private bool _serverEnabled;
@@ -440,6 +446,128 @@ public class ParentDashboardViewModel : BaseViewModel
         }
     }
 
+    // ===== 语音提示（视障辅助）=====
+
+    /// <summary>
+    /// 总开关。打开时立刻广播给静态门面 —— 家长改完不用重启，回到儿童桌面就生效。
+    /// </summary>
+    public bool VoiceGuideEnabled
+    {
+        get => _voiceGuideEnabled;
+        set
+        {
+            if (!SetProperty(ref _voiceGuideEnabled, value)) return;
+
+            _settings.Current.VoiceGuideEnabled = value;
+            Helpers.VoiceGuide.Enabled = value;
+            OnPropertyChanged(nameof(VoicePackStatus));
+
+            // 开关本身要「出声确认」：家长多半是当着孩子的面开的，
+            // 打开后立刻有一句话，能马上判断音量合不合适。
+            if (value)
+            {
+                Helpers.VoiceGuide.SayNow("fb.voice_on");
+                // 刚打开：立刻去拿全量包（家长多半就在旁边等着听效果），
+                // 拿到后再刷状态文字，避免显示「还是 24 条」
+                _ = UpdateVoicePackAsync();
+            }
+            else
+            {
+                Helpers.VoiceGuide.SayNow("fb.voice_off");
+                Helpers.VoiceGuide.Stop();
+            }
+        }
+    }
+
+    /// <summary>两步确认：点一下只读名字，再点才进入。</summary>
+    public bool VoiceTwoStepConfirm
+    {
+        get => _voiceTwoStep;
+        set
+        {
+            if (!SetProperty(ref _voiceTwoStep, value)) return;
+            _settings.Current.VoiceTwoStepConfirm = value;
+            Helpers.VoiceGuide.TwoStepConfirm = value;
+            Helpers.VoiceGuide.ResetPending();
+        }
+    }
+
+    /// <summary>状态音效（进 / 退 / 失败）。</summary>
+    public bool VoiceEarconEnabled
+    {
+        get => _voiceEarcon;
+        set
+        {
+            if (!SetProperty(ref _voiceEarcon, value)) return;
+            _settings.Current.VoiceEarconEnabled = value;
+            Helpers.VoiceGuide.EarconEnabled = value;
+        }
+    }
+
+    /// <summary>语音包状态文字：「已下载 225 条（v3）· 可离线使用」。</summary>
+    public string VoicePackStatus
+    {
+        get => _voicePackStatus;
+        private set => SetProperty(ref _voicePackStatus, value);
+    }
+
+    /// <summary>刷新语音包状态（页面出现、下载完成后调用）。</summary>
+    public async Task RefreshVoicePackAsync()
+    {
+        try
+        {
+            var store = ServiceProvider.Get<IVoicePackStore>();
+            await store.EnsureAsync();
+
+            var count = store.Count;
+            var version = store.Version;
+            var err = store.LastSyncError;
+
+            if (count <= 0)
+            {
+                VoicePackStatus = "⚠️ 还没有语音包：联网后会自动下载，在此之前用设备自带语音。";
+            }
+            else if (!string.IsNullOrEmpty(err))
+            {
+                VoicePackStatus = $"已下载 {count} 条（v{version}）· 上次更新未完成：{err}";
+            }
+            else if (!store.RemoteAvailable)
+            {
+                VoicePackStatus = $"已下载 {count} 条（v{version}）· 当前连不上服务器，可正常离线使用。";
+            }
+            else
+            {
+                VoicePackStatus = $"已下载 {count} 条（v{version}）· 已是最新，可完全离线使用。";
+            }
+        }
+        catch (Exception ex)
+        {
+            VoicePackStatus = "语音包状态读取失败：" + ex.Message;
+        }
+    }
+
+    /// <summary>试听一句，让家长当场判断音量与语速。</summary>
+    public Task PreviewVoiceAsync()
+    {
+        Helpers.VoiceGuide.SayNow("tip.tap_again");
+        return Task.CompletedTask;
+    }
+
+    /// <summary>手动触发一次语音包更新（弱网环境家长可以自己点）。</summary>
+    public async Task UpdateVoicePackAsync()
+    {
+        VoicePackStatus = "正在检查更新…";
+        try
+        {
+            await ServiceProvider.Get<IVoicePackStore>().SyncAsync();
+        }
+        catch (Exception ex)
+        {
+            Helpers.AppLog.W("语音", "手动更新语音包失败", ex);
+        }
+        await RefreshVoicePackAsync();
+    }
+
     /// <summary>家长请求退出儿童模式</summary>
     public event EventHandler? ExitRequested;
 
@@ -650,6 +778,16 @@ public class ParentDashboardViewModel : BaseViewModel
         _eyeCareAutoEnabled = _settings.Current.EyeCareAutoEnabled;
         _eyeCareAutoStartHour = _settings.Current.EyeCareAutoStartHour;
         _eyeCareAutoEndHour = _settings.Current.EyeCareAutoEndHour;
+        _voiceGuideEnabled = _settings.Current.VoiceGuideEnabled;
+        _voiceTwoStep = _settings.Current.VoiceTwoStepConfirm;
+        _voiceEarcon = _settings.Current.VoiceEarconEnabled;
+
+        // 家长页是「开关的唯一真源」：一进来就把静态门面对齐，避免出现
+        // 「设置里是开的、但这次启动没生效」这种对不上的状态。
+        Helpers.VoiceGuide.Enabled = _voiceGuideEnabled;
+        Helpers.VoiceGuide.TwoStepConfirm = _voiceTwoStep;
+        Helpers.VoiceGuide.EarconEnabled = _voiceEarcon;
+
         foreach (var s in _settings.Current.AllowedSites)
             AllowedSites.Add(s);
         foreach (var g in GameCatalog.All)
@@ -767,6 +905,16 @@ public class ParentDashboardViewModel : BaseViewModel
         OnPropertyChanged(nameof(EyeCareAutoEndHour));
         OnPropertyChanged(nameof(EyeCareStatusText));
         OnPropertyChanged(nameof(EyeCareIntensityText));
+
+        _voiceGuideEnabled = _settings.Current.VoiceGuideEnabled;
+        OnPropertyChanged(nameof(VoiceGuideEnabled));
+        _voiceTwoStep = _settings.Current.VoiceTwoStepConfirm;
+        OnPropertyChanged(nameof(VoiceTwoStepConfirm));
+        _voiceEarcon = _settings.Current.VoiceEarconEnabled;
+        OnPropertyChanged(nameof(VoiceEarconEnabled));
+        Helpers.VoiceGuide.Enabled = _voiceGuideEnabled;
+        Helpers.VoiceGuide.TwoStepConfirm = _voiceTwoStep;
+        Helpers.VoiceGuide.EarconEnabled = _voiceEarcon;
 
         await LoadCatalogAsync();
     }

@@ -91,7 +91,7 @@ public partial class StoryListPage : ContentPage
     {
         if (sender is not View view || view.BindingContext is not StorySummary s) return;
         ServiceProvider.Get<ISoundService>().PlayClick();
-        await Navigation.PushAsync(new StoryReaderPage(s.Id, s.Title, s.Type));
+        await Navigation.PushGuardedAsync(new StoryReaderPage(s.Id, s.Title, s.Type));
     }
 
     private async void OnLoadMore(object sender, EventArgs e)

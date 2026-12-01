@@ -1,0 +1,47 @@
+# 内置冷启动包名单（随安装包发布，约 28 条 / 560 KB）
+#
+# 为什么要有这份内置包：语音包主体在服务端（4.5 MB，随时可更新），
+# 但「第一次开机、还没连上 Wi-Fi」的那个时刻必须也有声音——
+# 视障孩子按下电源键后是一片死寂，比音质一般糟糕得多。
+#
+# 选取标准：一个孩子从开机到被锁定时，**不下网也能走完的一条最短链路**。
+# 其余 200 多条等联网后由 VoicePackStore 在后台补齐。
+#
+# 改这份名单后重新执行：
+#   python build_voicepack.py --keys bootstrap.txt --out Resources/Raw/voiceguide --version 0
+
+# —— 主路径页面 ——
+page.home
+page.gameshub
+page.learnworld
+page.mediahub
+page.storyhouse
+page.playland
+page.specialhub
+page.carecenter
+page.splash
+page.help
+page.account
+
+# —— 家长与锁定（这几个不出声会让孩子以为是死机）——
+page.parentgate
+page.lockout
+
+# —— 操作提示 ——
+tip.tap_once
+tip.tap_again
+tip.back
+tip.home
+tip.wait
+tip.locked
+
+# —— 反馈 ——
+fb.went_back
+fb.returned_home
+fb.time_up
+fb.need_parent
+fb.wrong_pin
+fb.hello
+fb.voice_on
+fb.voice_off
+fb.no_voice_pack

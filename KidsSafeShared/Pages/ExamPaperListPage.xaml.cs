@@ -2,6 +2,8 @@ using KidsSafeDesktop.Models;
 using KidsSafeDesktop.Services;
 using Microsoft.Maui.Controls;
 
+using KidsSafeDesktop.Helpers;
+
 namespace KidsSafeDesktop.Pages;
 
 /// <summary>
@@ -33,7 +35,7 @@ public partial class ExamPaperListPage : ContentPage
     private void OnPaperTapped(object sender, TappedEventArgs e)
     {
         if ((sender as BindableObject)?.BindingContext is not ExamPaper paper) return;
-        _ = Navigation.PushAsync(new ExamPage(paper));
+        _ = Navigation.PushGuardedAsync(new ExamPage(paper));
     }
 
     private async void OnBack(object sender, EventArgs e) => await Navigation.PopAsync();

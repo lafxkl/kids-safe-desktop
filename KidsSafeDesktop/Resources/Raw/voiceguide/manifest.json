@@ -1,0 +1,291 @@
+{
+ "version": 0,
+ "builtAt": "2026-12-01",
+ "voice": "zh-CN-XiaoxiaoNeural",
+ "rate": "-10%",
+ "engine": "edge",
+ "format": "mp3",
+ "sampleRate": 24000,
+ "clips": {
+  "page.account": {
+   "file": "page_account.mp3",
+   "text": "我的账号。这里能看到你的名字和头像，也能退出登录。",
+   "group": "page",
+   "ms": 6192,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 37152,
+   "sha": "98e69b6a47ef"
+  },
+  "page.carecenter": {
+   "file": "page_carecenter.mp3",
+   "text": "关爱中心。这里有很多照顾心情的内容。",
+   "group": "page",
+   "ms": 5016,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 30096,
+   "sha": "4ec83dababa7"
+  },
+  "page.gameshub": {
+   "file": "page_gameshub.mp3",
+   "text": "游戏乐园。这里有三排游戏，点一下选中，再点一次进去。",
+   "group": "page",
+   "ms": 6552,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 39312,
+   "sha": "ae3b15fc494c"
+  },
+  "page.help": {
+   "file": "page_help.mp3",
+   "text": "操作帮助。不知道怎么用的时候，来这里听一遍。",
+   "group": "page",
+   "ms": 5568,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 33408,
+   "sha": "ab710ee8ea7c"
+  },
+  "page.home": {
+   "file": "page_home.mp3",
+   "text": "儿童桌面。下面是几排入口，点一下选中，再点一次进去。",
+   "group": "page",
+   "ms": 6648,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 39888,
+   "sha": "d783c3e87f83"
+  },
+  "page.learnworld": {
+   "file": "page_learnworld.mp3",
+   "text": "学习天地。有识字、拼音、古诗和口算，点一下选中，再点一次进去。",
+   "group": "page",
+   "ms": 8328,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 49968,
+   "sha": "a8d08947ce40"
+  },
+  "page.lockout": {
+   "file": "page_lockout.mp3",
+   "text": "时间到了。今天的时长用完了，休息一下，明天再来。",
+   "group": "page",
+   "ms": 6240,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 37440,
+   "sha": "83c7d8643889"
+  },
+  "page.mediahub": {
+   "file": "page_mediahub.mp3",
+   "text": "媒体中心。这里是故事和儿歌，点一下选中，再点一次进去。",
+   "group": "page",
+   "ms": 6552,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 39312,
+   "sha": "f0dacdc2a2dd"
+  },
+  "page.parentgate": {
+   "file": "page_parentgate.mp3",
+   "text": "家长验证。请输入只有家长知道的那四个数字。",
+   "group": "page",
+   "ms": 5568,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 33408,
+   "sha": "09c9da4358cd"
+  },
+  "page.playland": {
+   "file": "page_playland.mp3",
+   "text": "游戏乐园。这里有三排游戏，点一下选中，再点一次进去。",
+   "group": "page",
+   "ms": 6552,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 39312,
+   "sha": "ae3b15fc494c"
+  },
+  "page.specialhub": {
+   "file": "page_specialhub.mp3",
+   "text": "特需关爱。这里是为需要特别帮助的小朋友准备的内容。",
+   "group": "page",
+   "ms": 6288,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 37728,
+   "sha": "6fd239153ef3"
+  },
+  "page.splash": {
+   "file": "page_splash.mp3",
+   "text": "启动中。马上就好。",
+   "group": "page",
+   "ms": 3216,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 19296,
+   "sha": "0cdb8d5cac35"
+  },
+  "page.storyhouse": {
+   "file": "page_storyhouse.mp3",
+   "text": "星夜故事屋。这里有很多故事，点一下选中，再点一次开始听。",
+   "group": "page",
+   "ms": 6984,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 41904,
+   "sha": "25924c3775a2"
+  },
+  "tip.tap_once": {
+   "file": "tip_tap_once.mp3",
+   "text": "点一下，会先读出它的名字。",
+   "group": "tip",
+   "ms": 3360,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 20160,
+   "sha": "8e7f139f9aa7"
+  },
+  "tip.tap_again": {
+   "file": "tip_tap_again.mp3",
+   "text": "再点一次，就进去了。",
+   "group": "tip",
+   "ms": 2664,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 15984,
+   "sha": "5a622d648aef"
+  },
+  "tip.back": {
+   "file": "tip_back.mp3",
+   "text": "左上角是返回，点一下回到上一页。",
+   "group": "tip",
+   "ms": 4008,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 24048,
+   "sha": "10bcc31cb120"
+  },
+  "tip.home": {
+   "file": "tip_home.mp3",
+   "text": "右下角是回首页，点一下回到儿童桌面。",
+   "group": "tip",
+   "ms": 4536,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 27216,
+   "sha": "296eaeef9c4c"
+  },
+  "tip.wait": {
+   "file": "tip_wait.mp3",
+   "text": "正在打开，稍等一下。",
+   "group": "tip",
+   "ms": 2808,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 16848,
+   "sha": "b2e7f9734e53"
+  },
+  "tip.locked": {
+   "file": "tip_locked.mp3",
+   "text": "这一步需要家长，请叫家长过来。",
+   "group": "tip",
+   "ms": 3624,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 21744,
+   "sha": "c99d4d696577"
+  },
+  "fb.returned_home": {
+   "file": "fb_returned_home.mp3",
+   "text": "已回到儿童桌面。",
+   "group": "fb",
+   "ms": 2376,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 14256,
+   "sha": "b4cfd88c64c5"
+  },
+  "fb.went_back": {
+   "file": "fb_went_back.mp3",
+   "text": "退回去了。",
+   "group": "fb",
+   "ms": 1632,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 9792,
+   "sha": "417b7179d1f3"
+  },
+  "fb.time_up": {
+   "file": "fb_time_up.mp3",
+   "text": "时间到了，休息一下，明天再来。",
+   "group": "fb",
+   "ms": 3912,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 23472,
+   "sha": "c8267735951b"
+  },
+  "fb.need_parent": {
+   "file": "fb_need_parent.mp3",
+   "text": "这一步需要家长来完成。",
+   "group": "fb",
+   "ms": 3072,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 18432,
+   "sha": "4a35f576c549"
+  },
+  "fb.wrong_pin": {
+   "file": "fb_wrong_pin.mp3",
+   "text": "数字不对，再试一次。",
+   "group": "fb",
+   "ms": 2928,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 17568,
+   "sha": "4dff8a4bc2d1"
+  },
+  "fb.voice_on": {
+   "file": "fb_voice_on.mp3",
+   "text": "语音提示已经打开，以后每一步都会有人告诉你。",
+   "group": "fb",
+   "ms": 5040,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 30240,
+   "sha": "c60448491254"
+  },
+  "fb.voice_off": {
+   "file": "fb_voice_off.mp3",
+   "text": "语音提示已经关掉了。",
+   "group": "fb",
+   "ms": 2664,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 15984,
+   "sha": "507d76db037a"
+  },
+  "fb.no_voice_pack": {
+   "file": "fb_no_voice_pack.mp3",
+   "text": "还没有声音包，先用设备自带的声音。",
+   "group": "fb",
+   "ms": 4056,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 24336,
+   "sha": "6bb3c939d1e6"
+  },
+  "fb.hello": {
+   "file": "fb_hello.mp3",
+   "text": "你好呀。",
+   "group": "fb",
+   "ms": 1440,
+   "hz": 24000,
+   "kbps": 48,
+   "bytes": 8640,
+   "sha": "fc896b7a76f0"
+  }
+ }
+}

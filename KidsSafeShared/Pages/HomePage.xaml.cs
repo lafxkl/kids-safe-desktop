@@ -60,7 +60,7 @@ public partial class HomePage : ContentPage
             "诊断信息：" + detail, "打开帮助", "知道了");
 
         if (openHelp)
-            await Navigation.PushAsync(new HelpPage());
+            await Navigation.PushGuardedAsync(new HelpPage());
     }
 
     protected override void OnDisappearing()
@@ -272,7 +272,7 @@ public partial class HomePage : ContentPage
 
     private async Task GoParentAsync()
     {
-        await Navigation.PushAsync(new ParentGatePage());
+        await Navigation.PushGuardedAsync(new ParentGatePage());
     }
 
     private async void OnLimitReached(object? sender, EventArgs e)

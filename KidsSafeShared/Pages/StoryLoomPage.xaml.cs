@@ -767,7 +767,7 @@ public partial class StoryLoomPage : ContentPage
     private async Task OpenStoryAsync(LoomSavedStory saved)
     {
         StopTts();
-        await Navigation.PushAsync(new StoryLoomViewPage(saved));
+        await Navigation.PushGuardedAsync(new StoryLoomViewPage(saved));
         RenderLibrary();
     }
 

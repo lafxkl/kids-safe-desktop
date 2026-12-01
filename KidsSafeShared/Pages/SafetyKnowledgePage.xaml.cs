@@ -30,7 +30,7 @@ public partial class SafetyKnowledgePage : ContentPage
     }
 
     private async void OnQuiz(object sender, EventArgs e)
-        => await Navigation.PushAsync(new SafetyQuizGamePage());
+        => await Navigation.PushGuardedAsync(new SafetyQuizGamePage());
 
     private async void OnBack(object sender, EventArgs e)
         => await Navigation.PopAsync();

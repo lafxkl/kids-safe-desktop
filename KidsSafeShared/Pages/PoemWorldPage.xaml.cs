@@ -94,7 +94,7 @@ public partial class PoemWorldPage : ContentPage
         var index = list.IndexOf(poem);
         if (index < 0) index = 0;
 
-        await Navigation.PushAsync(new PoemDetailPage(list, index));
+        await Navigation.PushGuardedAsync(new PoemDetailPage(list, index));
     }
 
     private async void OnBack(object sender, EventArgs e) => await Navigation.PopAsync();

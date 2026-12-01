@@ -141,7 +141,20 @@ echo '--- health ---'
 curl -sS --max-time 8 http://127.0.0.1:5180/api/health || (docker logs --tail 30 kidssafe-server; exit 1)
 '@
 $remote = $remote.Replace('__REMOTE_DIR__', $RemoteDir).Replace('__ENV_ARGS__', $envArgs)
-& ssh @sshArgs $Server $remote
+
+# 这段脚本必须当**文件**传，不能塞进 ssh 的最后一个参数里。
+# 它里面有多层双引号（数据库连接串、${DB_ENV:+-e "$DB_ENV"}），
+# 拼成一行后远端 shell 会把它拆断，报 `unexpected EOF while looking for matching "`。
+# 那次失败发生在 tar 已经解压、容器还没重建之间 —— 线上会短暂没有服务端，
+# 所以不能用「再试一次」的心态放过它。
+$shPath = Join-Path ([IO.Path]::GetTempPath()) 'kidssafe-restart.sh'
+[IO.File]::WriteAllText($shPath, ($remote -replace "`r`n", "`n"),
+    (New-Object System.Text.UTF8Encoding($false)))
+
+& scp @scpArgs $shPath "${Server}:/tmp/kidssafe-restart.sh"
+if ($LASTEXITCODE -ne 0) { Fail '上传重启脚本失败' }
+
+& ssh @sshArgs $Server 'bash /tmp/kidssafe-restart.sh'
 if ($LASTEXITCODE -ne 0) { Fail '远端部署失败，看上面 docker logs' }
 Ok '容器已重启'
 

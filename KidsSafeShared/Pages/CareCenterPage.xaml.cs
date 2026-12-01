@@ -264,39 +264,39 @@ public partial class CareCenterPage : ContentPage
     // ── 导航 ────────────────────────────────────────────────
 
     private async void OnOpenJournal(object sender, EventArgs e)
-        => await Navigation.PushAsync(new MoodJournalPage());
+        => await Navigation.PushGuardedAsync(new MoodJournalPage());
 
     private async void OnOpenDiary(object sender, EventArgs e)
-        => await Navigation.PushAsync(new DiaryPage());
+        => await Navigation.PushGuardedAsync(new DiaryPage());
 
     private async void OnOpenLessons(object sender, EventArgs e)
-        => await Navigation.PushAsync(new CareLessonPage("kids"));
+        => await Navigation.PushGuardedAsync(new CareLessonPage("kids"));
 
     private async void OnOpenGrowthGuide(object sender, EventArgs e)
-        => await Navigation.PushAsync(new ParentGuidePage());
+        => await Navigation.PushGuardedAsync(new ParentGuidePage());
 
     /// <summary>绘本怎么找：免费合法来源 + 经典绘本去哪借（清单内置，链接外跳）。</summary>
     private async void OnOpenReading(object sender, EventArgs e)
-        => await Navigation.PushAsync(new ReadingPage());
+        => await Navigation.PushGuardedAsync(new ReadingPage());
 
     /// <summary>儿童心理学 · 自闭症关怀（公益科普，离线内置网页）。</summary>
     private async void OnOpenChildPsych(object sender, EventArgs e)
-        => await Navigation.PushAsync(new ChildPsychPage());
+        => await Navigation.PushGuardedAsync(new ChildPsychPage());
 
     private async void OnOpenDepression(object sender, EventArgs e)
-        => await Navigation.PushAsync(new DepressionPage());
+        => await Navigation.PushGuardedAsync(new DepressionPage());
 
     private async void OnOpenEdu36(object sender, EventArgs e)
-        => await Navigation.PushAsync(new Edu36Page());
+        => await Navigation.PushGuardedAsync(new Edu36Page());
 
     private async void OnOpenParents(object sender, EventArgs e)
-        => await Navigation.PushAsync(new CareLessonPage("parents"));
+        => await Navigation.PushGuardedAsync(new CareLessonPage("parents"));
 
     private async void OnOpenBreathing(object sender, EventArgs e)
-        => await Navigation.PushAsync(new BreathingPage());
+        => await Navigation.PushGuardedAsync(new BreathingPage());
 
     private async void OnOpenLetters(object sender, EventArgs e)
-        => await Navigation.PushAsync(new LetterToParentsPage());
+        => await Navigation.PushGuardedAsync(new LetterToParentsPage());
 
     private async void OnBack(object sender, EventArgs e) => await Navigation.PopAsync();
 }

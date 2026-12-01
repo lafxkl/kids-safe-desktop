@@ -185,7 +185,7 @@ public partial class GamesHubPage : ContentPage
     }
 
     private async void OnLeaderboard(object sender, EventArgs e)
-        => await Navigation.PushAsync(new LeaderboardPage());
+        => await Navigation.PushGuardedAsync(new LeaderboardPage());
 
     protected override void OnDisappearing()
     {
