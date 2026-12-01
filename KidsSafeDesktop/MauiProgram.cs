@@ -59,6 +59,9 @@ public static class MauiProgram
 		// 用户反馈：意见反馈 / 满意度 / 问卷，统一上报官网（断网先存本机，联网自动补传）
 		builder.Services.AddSingleton<IFeedbackService, FeedbackService>();
 
+		// 运行日志自动上传：默认关闭，家长在「诊断日志」页打开；未登录服务器时自动跳过
+		builder.Services.AddSingleton<ILogUploadService, LogUploadService>();
+
 		// 平台服务
 #if ANDROID
 		builder.Services.AddSingleton<IAppCatalogService, Platforms.Android.AndroidAppCatalogService>();

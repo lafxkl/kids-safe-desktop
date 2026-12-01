@@ -17,6 +17,100 @@ public partial class DiagnosticsPage : ContentPage
         // 推送只接在安卓端，Windows 上这个按钮没有意义
         RetryPushButton.IsVisible = false;
 #endif
+
+        InitUploadUi();
+    }
+
+    // ───────────────────────── 匿名日志上传 ─────────────────────────
+
+    /// <summary>正在按代码初始化开关，别把这次变动当成家长操作写进偏好项。</summary>
+    private bool _uploadUiLoading;
+
+    /// <summary>页面是无参构造的（各处直接 new），服务只能从容器里取。</summary>
+    private static ILogUploadService? UploadService
+    {
+        get
+        {
+            try { return ServiceProvider.Get<ILogUploadService>(); }
+            catch { return null; }
+        }
+    }
+
+    private void InitUploadUi()
+    {
+        var svc = UploadService;
+
+        _uploadUiLoading = true;
+        UploadSwitch.IsToggled = svc?.Enabled ?? false;
+        _uploadUiLoading = false;
+
+        UploadNowButton.IsEnabled = svc?.Enabled ?? false;
+        UpdateUploadStatus();
+    }
+
+    private void UpdateUploadStatus()
+    {
+        var svc = UploadService;
+        if (svc is null)
+        {
+            UploadStatusLabel.Text = "日志上传服务不可用";
+            return;
+        }
+
+        if (!svc.Enabled)
+        {
+            UploadStatusLabel.Text = "未开启 · 日志只留在本机";
+            UploadNowButton.IsEnabled = false;
+            return;
+        }
+
+        UploadNowButton.IsEnabled = true;
+        var last = svc.LastUploadAt;
+        UploadStatusLabel.Text = last is null
+            ? "已开启 · 还没上传过"
+            : $"已开启 · 上次 {last:MM-dd HH:mm}";
+    }
+
+    private void OnUploadToggled(object sender, ToggledEventArgs e)
+    {
+        if (_uploadUiLoading) return;
+
+        var svc = UploadService;
+        if (svc is null) return;
+
+        svc.Enabled = e.Value;
+        UpdateUploadStatus();
+        StatusLabel.Text = e.Value ? "已开启匿名日志上传" : "已关闭匿名日志上传";
+    }
+
+    private async void OnUploadNow(object sender, EventArgs e)
+    {
+        var svc = UploadService;
+        if (svc is null) return;
+
+        if (!svc.Enabled)
+        {
+            StatusLabel.Text = "先打开上面的开关";
+            return;
+        }
+
+        UploadNowButton.IsEnabled = false;
+        UploadNowButton.Text = "上传中…";
+        try
+        {
+            var n = await svc.UploadNowAsync();
+            StatusLabel.Text = n > 0 ? $"已上传 {n} 行日志" : svc.Status;
+        }
+        catch (Exception ex)
+        {
+            StatusLabel.Text = "上传失败：" + ex.Message;
+        }
+        finally
+        {
+            UploadNowButton.IsEnabled = true;
+            UploadNowButton.Text = "立即上传";
+            UpdateUploadStatus();
+        }
     }
 
     private DateTime _lastRetry = DateTime.MinValue;
@@ -57,6 +151,7 @@ public partial class DiagnosticsPage : ContentPage
         base.OnAppearing();
         AppLog.I("诊断", "打开诊断日志页");
         Refresh();
+        UpdateUploadStatus();
     }
 
     /// <summary>当前显示的是不是「运行日志」；false 表示在看 nav.log / crash.log。</summary>

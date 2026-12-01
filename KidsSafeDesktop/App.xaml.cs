@@ -50,6 +50,11 @@ public partial class App : Application
 		base.OnStart();
 		Helpers.AppLog.I("生命周期", "OnStart（应用已在前台）");
 
+		// 日志自动上传（默认关，家长在诊断页打开）。内部会再确认一遍：隐私已同意、
+		// 已登录服务器、开关打开 —— 任一不满足就安静不做事，这里不必重复判断。
+		try { ServiceProvider.Get<ILogUploadService>().Start(); }
+		catch (Exception ex) { Helpers.AppLog.W("日志上传", "启动定时上传失败", ex); }
+
 #if ANDROID
 		// 能走到这里说明补丁没有把启动搞崩，把「连续失败计数」归零。
 		PatchBootstrapper.MarkHealthy();

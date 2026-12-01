@@ -29,6 +29,23 @@
 
                 <Label Text="🔄 实时下发通道（长轮询，不依赖厂商推送）" FontSize="15" FontAttributes="Bold" TextColor="#263238" />
                 <Label x:Name="LiveLabel" FontSize="12" TextColor="#546E7A" LineBreakMode="CharacterWrap" />
+
+                <BoxView HeightRequest="1" Color="#ECEFF1" Margin="0,4" />
+
+                <Label Text="☁️ 匿名上传运行日志" FontSize="15" FontAttributes="Bold" TextColor="#263238" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <Label FontSize="12" TextColor="#546E7A" LineBreakMode="WordWrap" VerticalOptions="Center"
+                           Text="只上传本机运行日志（已去掉用户名、令牌、邮箱、IP），约 30 分钟一次，用来定位崩溃与兼容问题。默认关闭。" />
+                    <Switch x:Name="UploadSwitch" Grid.Column="1" OnColor="#00897B"
+                            VerticalOptions="Center" Toggled="OnUploadToggled" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label x:Name="UploadStatusLabel" FontSize="12" TextColor="#2E7D32"
+                           LineBreakMode="WordWrap" VerticalOptions="Center" />
+                    <Button x:Name="UploadNowButton" Grid.Column="1" Text="立即上传" FontSize="12"
+                            Padding="12,0" HeightRequest="32" CornerRadius="9"
+                            BackgroundColor="#ECEFF1" TextColor="#37474F" Clicked="OnUploadNow" />
+                </Grid>
             </VerticalStackLayout>
         </Border>
 

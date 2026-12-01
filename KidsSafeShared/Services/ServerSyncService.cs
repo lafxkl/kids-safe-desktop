@@ -193,7 +193,11 @@ public class ServerSyncService : IServerSyncService
     }
 
     /// <summary>规范化服务器地址：补全协议、去掉尾部斜杠。</summary>
-    private static string? Normalize(string? raw)
+    /// <summary>
+    /// 把用户填的地址规范成可用基地址。公开给日志上传等其它服务复用 ——
+    /// 少了这一步，「公网域名不带 https」会在 301 处把 POST 变成 GET。
+    /// </summary>
+    public static string? Normalize(string? raw)
     {
         if (string.IsNullOrWhiteSpace(raw)) return null;
         var s = raw!.Trim();
