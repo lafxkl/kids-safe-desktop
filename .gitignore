@@ -78,6 +78,10 @@ KidsSafeDesktop/Scripts/voicepack/out/*.mp3
 KidsSafeDesktop/Scripts/voicepack/out/.build.json
 KidsSafeServer/wwwroot/voicepack/*.mp3
 !KidsSafeDesktop/Scripts/voicepack/out/manifest.json
+
+# 内置冷启动包：mp3 与 manifest 入库（否则 clone 下来打不出有声的安装包），
+# 但构建缓存是本地状态，不入库
+KidsSafeDesktop/Resources/Raw/voiceguide/.build.json
 KidsSafeDesktop/Scripts/BookRender/__pycache__/
 KidsSafeDesktop/Scripts/BookRender/logs/
 
