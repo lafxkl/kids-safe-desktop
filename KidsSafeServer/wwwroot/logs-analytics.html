@@ -146,6 +146,8 @@
       <b>口径</b>（看清这三个数怎么来的，比看数字本身重要）：<br/>
       <b>故障率</b> = 出现过至少 1 条 E 级日志的设备数 ÷ 有日志上报的设备数。<br/>
       <b>错误率</b> = E 级行数 ÷ 总行数。<b>崩溃数</b> = 分类为「崩溃」的 E 级行数。<br/>
+      分母是<b>开了日志上传、且窗口内有上报</b>的设备，不是装机量；一台都没报时显示「—」而不是 0%。
+      时间窗口按 UTC 自然日算，含今天共 N 天。<br/>
       日志量小的时候故障率会很跳（1 台设备出错就是 100%），看趋势比看单点可靠。
     </div>
 
@@ -298,8 +300,11 @@ function render(d){
     card(num(t.errors), '错误 E', t.errors ? 'bad' : 'ok'),
     card(num(t.warns), '警告 W', t.warns ? 'warn' : ''),
     card(num(t.devices), '上报设备', ''),
-    card(t.failureRate == null ? '—' : t.failureRate + '%', `故障率（${t.faultyDevices || 0}/${t.devices || 0} 台）`,
-         (t.failureRate || 0) >= 50 ? 'bad' : (t.failureRate || 0) > 0 ? 'warn' : 'ok'),
+    // 分母为 0 时后端给 null：显示「—」且不着色，不能显示成 0% 绿色，
+    // 那会被读成「零故障」，而真相是「这段时间没有任何设备上报」
+    card(t.failureRate == null ? '—' : t.failureRate + '%',
+         t.devices ? `故障率（${t.faultyDevices || 0}/${t.devices} 台）` : '故障率（无上报设备）',
+         t.failureRate == null ? '' : (t.failureRate >= 50 ? 'bad' : t.failureRate > 0 ? 'warn' : 'ok')),
     card(num(t.crashCount), '崩溃记录', t.crashCount ? 'bad' : 'ok'),
   ].join('');
 

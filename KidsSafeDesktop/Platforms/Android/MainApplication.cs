@@ -16,7 +16,7 @@ public class MainApplication : MauiApplication
 		 */
 		AndroidEnvironment.UnhandledExceptionRaiser += (_, e) =>
 		{
-			Helpers.AppLog.E("崩溃", "Android 未捕获异常", e.Exception);
+			Helpers.AppLog.E(Helpers.AppLog.CrashCategory, "Android 未捕获异常", e.Exception);
 		};
 
 		Helpers.AppLog.I("启动", "MainApplication 构造完成（安卓）");

@@ -43,6 +43,27 @@ public sealed class LogUploadRequest
     public List<LogLineIn>? lines { get; set; }
 }
 
+/// <summary>
+/// 崩溃的判定规则，全库只此一处。
+///
+/// 原来散在统计里写成 `Category.Contains("崩溃")`：一是「崩溃恢复」「防崩溃」这类分类会被误算，
+/// 二是改客户端分类文案时没有任何地方会提醒你要同步改服务端 —— 崩溃数就这么静默归零了。
+/// 现在客户端 `AppLog.CrashCategory` 与本类的常量必须同时改，改错那一侧会立刻在
+/// 「崩溃数」上显示成 0，而不是悄悄漂移。
+///
+/// 仍然依赖一个字符串，是因为日志是纯文本行、上传协议里没有字段位；
+/// 真要彻底结构化，得给上传报文加 `crash` 布尔位并给表加列，那是下一版的事。
+/// </summary>
+public static class LogRules
+{
+    /// <summary>崩溃分类名。与客户端 <c>AppLog.CrashCategory</c> 必须一致。</summary>
+    public const string CrashCategory = "崩溃";
+
+    /// <summary>这条日志算不算崩溃：E 级 + 分类**精确等于**「崩溃」。</summary>
+    public static bool IsCrash(ClientLogRecord r) =>
+        r.Level == 3 && string.Equals(r.Category, CrashCategory, StringComparison.Ordinal);
+}
+
 /// <summary>一条入库日志。字段冗余了设备信息，列表页就不用再 join 批次表。</summary>
 public sealed class ClientLogRecord
 {
@@ -371,6 +392,25 @@ public sealed class LogStore
         }
     }
 
+    // ───────────────────────── 窗口 ─────────────────────────
+
+    /// <summary>
+    /// 时间窗口起点，**统一按 UTC 自然日对齐**。
+    ///
+    /// 之前取数用滚动窗口（now 往前推 N×24 小时）、柱子用自然日窗口（N-1 天前的 00:00），
+    /// 两条线差半天：比如 now 是 12-01 02:37、days=7，取数从 11-24 02:37 开始，
+    /// 柱子从 11-25 00:00 开始 —— 中间 21 小时的日志进了 totals 和列表总数，
+    /// 却没有对应的柱子，页面上「共 N 条」和柱子的和对不上。
+    ///
+    /// 现在三处（列表 / 统计 / 趋势）都从这里取起点，days 的含义统一成
+    /// 「含今天在内一共几天」：days=7 → 6 天前的 00:00 起。
+    /// </summary>
+    private static DateTime WindowStart(int days)
+    {
+        days = Math.Clamp(days, 1, 3650);
+        return DateTime.UtcNow.Date.AddDays(-(days - 1));
+    }
+
     // ───────────────────────── 查询 ─────────────────────────
 
     public (List<ClientLogRecord> items, int total) Query(LogQuery q)
@@ -378,7 +418,7 @@ public sealed class LogStore
         q.Days = Math.Clamp(q.Days, 0, 3650);
         q.Limit = Math.Clamp(q.Limit, 1, 500);
         q.Offset = Math.Max(0, q.Offset);
-        var from = DateTime.UtcNow.AddDays(-q.Days);
+        var from = WindowStart(q.Days);
 
         return _mysql ? QueryMySql(q, from) : QueryMemory(q, from);
     }
@@ -465,10 +505,10 @@ public sealed class LogStore
         ReceivedAt = DateTime.SpecifyKind(rd.GetDateTime(13), DateTimeKind.Utc),
     };
 
-    /// <summary>统计取数：最近 N 天，最多 StatsRowCap 行。</summary>
+    /// <summary>统计取数：最近 N 天（自然日窗口，与查询、趋势同一口径），最多 StatsRowCap 行。</summary>
     private List<ClientLogRecord> Snapshot(int days)
     {
-        var from = DateTime.UtcNow.AddDays(-Math.Clamp(days, 1, 365));
+        var from = WindowStart(days);
         if (!_mysql)
         {
             lock (_gate)
@@ -560,8 +600,8 @@ public sealed class LogStore
             devices = g.Select(r => r.DeviceId).Distinct().Count(),
         });
 
-        // 与 BuildStats 一致：从「days-1 天前」排到今天，空的日子也要留一根零柱
-        var startDay = DateTime.UtcNow.Date.AddDays(-(days - 1));
+        // 与取数窗口同一个起点（WindowStart），否则首日会多算半天
+        var startDay = WindowStart(days);
         var daily = new List<object>(days);
         for (var d = startDay; d <= DateTime.UtcNow.Date; d = d.AddDays(1))
         {
@@ -634,11 +674,15 @@ public sealed class LogStore
 
         var deviceCount = byDevice.Count;
         var faultyDevices = byDevice.Count(d => d.faulty);
-        var failureRate = deviceCount == 0 ? 0 : Math.Round(faultyDevices * 100.0 / deviceCount, 1);
-        var errorRate = total == 0 ? 0 : Math.Round(errors * 100.0 / total, 2);
 
-        // ── 趋势：按自然日（UTC）──
-        var startDay = DateTime.UtcNow.Date.AddDays(-(days - 1));
+        // 分母为 0 时给 null，不给 0：
+        // 「一台设备都没上报」和「上报了但都没出错」是两件事，前者显示 0% 会被读成零故障。
+        // 页面已经把 null 渲染成「—」，null 才是这里唯一诚实的结果。
+        double? failureRate = deviceCount == 0 ? null : Math.Round(faultyDevices * 100.0 / deviceCount, 1);
+        double? errorRate = total == 0 ? null : Math.Round(errors * 100.0 / total, 2);
+
+        // ── 趋势：按自然日（UTC），起点与取数窗口对齐 ──
+        var startDay = WindowStart(days);
         var daily = new List<object>(days);
         for (var d = startDay; d <= DateTime.UtcNow.Date; d = d.AddDays(1))
         {
@@ -719,8 +763,8 @@ public sealed class LogStore
             .Take(12)
             .ToList();
 
-        var crashCount = rows.Count(r => r.Level == 3 &&
-            (r.Category?.Contains("崩溃", StringComparison.Ordinal) ?? false));
+        // 崩溃只认「E 级 + 分类精确等于崩溃」，规则在 LogRules.IsCrash 里
+        var crashCount = rows.Count(LogRules.IsCrash);
 
         return new
         {
@@ -755,7 +799,7 @@ public sealed class LogStore
     public List<object> Devices(int days)
     {
         days = Math.Clamp(days, 1, 365);
-        var from = DateTime.UtcNow.AddDays(-days);
+        var from = WindowStart(days);
 
         if (!_mysql)
         {

@@ -37,6 +37,13 @@ public static class AppLog
     /// <summary>运行日志文件名（在 <see cref="DiagLog.Dir"/> 下）。</summary>
     public const string FileName = "runtime.log";
 
+    /// <summary>
+    /// 崩溃分类名。服务端 <c>LogRules.CrashCategory</c> 必须与这里**逐字一致**，
+    /// 它靠这个字符串把「崩溃」从普通 E 级日志里分出来（例如「启动步骤失败」不是崩溃）。
+    /// 要改就两边一起改，只改一边的表现是后台崩溃数变成 0，不会报错。
+    /// </summary>
+    public const string CrashCategory = "崩溃";
+
     /// <summary>切分阈值。到量就滚成 runtime.1.log，只保留一份旧的。</summary>
     private const long MaxBytes = 512 * 1024;
 
@@ -192,14 +199,14 @@ public static class AppLog
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {
             var ex = e.ExceptionObject as Exception;
-            E("崩溃", "AppDomain 未处理异常（IsTerminating=" + e.IsTerminating + "）", ex);
+            E(CrashCategory, "AppDomain 未处理异常（IsTerminating=" + e.IsTerminating + "）", ex);
             try { DiagLog.Append("crash.log", e.ExceptionObject?.ToString() ?? "(null)"); } catch { }
         };
 
         // ② 被丢弃的 Task 异常：await 没人接、也没人观察，以往完全静默
         TaskScheduler.UnobservedTaskException += (_, e) =>
         {
-            E("崩溃", "未观察的 Task 异常", e.Exception);
+            E(CrashCategory, "未观察的 Task 异常", e.Exception);
             e.SetObserved();     // 保持原有行为：不因为记了日志就改掉「吞掉」的语义
         };
 

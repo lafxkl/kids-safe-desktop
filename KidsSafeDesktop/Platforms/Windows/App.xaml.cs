@@ -54,7 +54,7 @@ public partial class App : MauiWinUIApplication
 		 */
 		this.UnhandledException += (_, e) =>
 		{
-			KidsSafeDesktop.Helpers.AppLog.E("崩溃", "WinUI 界面线程未处理异常", e.Exception);
+			KidsSafeDesktop.Helpers.AppLog.E(KidsSafeDesktop.Helpers.AppLog.CrashCategory, "WinUI 界面线程未处理异常", e.Exception);
 		};
 
 		KidsSafeDesktop.Helpers.AppLog.I("启动", "WinUI Application 构造完成（PC）");
