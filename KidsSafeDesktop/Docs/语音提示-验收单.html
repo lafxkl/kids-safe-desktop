@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>无障碍语音提示 功能验收单</title>
+<style>
+  @page { size: A4; margin: 10mm 9mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: #1b1b1b; font-size: 8.6pt; line-height: 1.34;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  h1 { font-size: 14.5pt; text-align: center; margin: 0 0 0.8mm; letter-spacing: 1.5px; }
+  .sub { text-align: center; color: #5a6b73; font-size: 8.2pt; margin-bottom: 1.6mm; }
+  .meta { width: 100%; border-collapse: collapse; margin-bottom: 1.8mm; font-size: 8.5pt; }
+  .meta td { padding: 0.8mm 0; }
+  .meta .u { border-bottom: 0.5pt solid #8c9aa1; }
+  .lead {
+    background: #f2f6f8; border-left: 2.4pt solid #2f6f8f;
+    padding: 1.3mm 2.4mm; margin: 0 0 1.8mm; font-size: 8.5pt; color: #22333b;
+  }
+  .lead b { color: #1d4e63; }
+  table.t { width: 100%; border-collapse: collapse; }
+  table.t th, table.t td { border: 0.45pt solid #9aa7ad; padding: 0.88mm 1.5mm; vertical-align: top; }
+  table.t th { background: #e9eef1; font-size: 8.5pt; font-weight: 700; }
+  table.t td.k { text-align: center; width: 11mm; white-space: nowrap; font-weight: 700; }
+  table.t td.r { text-align: center; width: 13mm; color: #8a969b; font-size: 11pt; }
+  tr.grp td {
+    background: #f4f6f7; font-weight: 700; font-size: 8.5pt; color: #1d4e63;
+    padding: 0.85mm 1.5mm;
+  }
+  tr.grp .tag { font-weight: 400; color: #6b7a80; font-size: 8.4pt; }
+  .judge { margin-top: 1.4mm; border: 0.45pt solid #9aa7ad; padding: 1.3mm 2.2mm; font-size: 8.5pt; }
+  .judge b { color: #8a3b12; }
+  .judge p { margin: 0 0 1mm; }
+  .judge p:last-child { margin-bottom: 0; }
+  .line { border-bottom: 0.5pt solid #6b7a80; height: 3.6mm; margin-top: 0.8mm; }
+  .sign { margin-top: 3mm; display: flex; justify-content: space-between; font-size: 9pt; color: #333; }
+  .sign span { white-space: nowrap; }
+  .fill { display: inline-block; border-bottom: 0.5pt solid #6b7a80; min-width: 30mm; }
+  .tip { margin-top: 1.5mm; font-size: 7.8pt; color: #77868c; line-height: 1.35; }
+</style>
+</head>
+<body>
+
+<h1>无障碍语音提示 · 功能验收单</h1>
+<div class="sub">儿童安全桌面系统 V1.0 &nbsp;|&nbsp; 面向视障儿童的全程语音引导 &nbsp;|&nbsp; 一页制</div>
+
+<table class="meta">
+  <tr>
+    <td style="width:52%">产品版本／构建号：<span class="fill" style="min-width:34mm"></span></td>
+    <td style="width:24%">验收日期：<span class="fill" style="min-width:22mm"></span></td>
+    <td>验收设备：<span class="fill" style="min-width:26mm"></span></td>
+  </tr>
+</table>
+
+<div class="lead">
+  <b>这张单子只验一件事：孩子每一步都听得到。</b>
+  语音提示播的是随包内置与服务器下发的音频文件，运行期不调用系统语音引擎 ——
+  因此「换了手机就没声」「没装中文语音包就没声」才是本单的验收重点。
+  共 18 项，其中 <b>11 项为必过项</b>（A 组 4 项、B 组 5 项、D1／D2）；其余允许带缺陷通过，但须登记。
+</div>
+
+<table class="t">
+  <thead>
+    <tr>
+      <th style="width:10mm">编号</th>
+      <th style="width:46%">验收项（操作）</th>
+      <th>预期结果</th>
+      <th style="width:12mm">结论</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="grp"><td colspan="4">A 组　开关与语音包下发　<span class="tag">必过</span></td></tr>
+    <tr><td class="k">A1</td><td>家长后台打开「全程语音提示」</td><td>状态变为「正在下载 x / 225」，界面不卡顿，可继续操作</td><td class="r">☐</td></tr>
+    <tr><td class="k">A2</td><td>等待下载结束</td><td>状态变为「语音包已就绪 · 225 条」</td><td class="r">☐</td></tr>
+    <tr><td class="k">A3</td><td>点卡片上的「▶ 试听」</td><td>听到「语音提示已经打开，以后每一步都会有人告诉你。」</td><td class="r">☐</td></tr>
+    <tr><td class="k">A4</td><td>关闭总开关，再次打开</td><td>播报立即停止；重新开启不再下载（状态仍为已就绪）</td><td class="r">☐</td></tr>
+
+    <tr class="grp"><td colspan="4">B 组　页面报读　<span class="tag">必过</span></td></tr>
+    <tr><td class="k">B1</td><td>回到首页</td><td>播报「儿童桌面。下面是几排入口，点一下选中，再点一次进去。」</td><td class="r">☐</td></tr>
+    <tr><td class="k">B2</td><td>依次进入小游戏乐园、学习天地</td><td>各自播报对应页面名与操作方法，内容不串、不叠加</td><td class="r">☐</td></tr>
+    <tr><td class="k">B3</td><td>在二级页面点左上角返回</td><td>先有返回提示，回到上一页后播报当前页名称</td><td class="r">☐</td></tr>
+    <tr><td class="k">B4</td><td>2 秒内连续切换 3 个页面</td><td>只完整播报最后一个，前面的被抢断，不出现两个声音同时响</td><td class="r">☐</td></tr>
+    <tr><td class="k">B5</td><td>用尽当日可用时长</td><td>播报「时间到了，休息一下，明天再来。」并锁屏</td><td class="r">☐</td></tr>
+
+    <tr class="grp"><td colspan="4">C 组　两步确认　<span class="tag">可记录</span></td></tr>
+    <tr><td class="k">C1</td><td>开启「两步确认」后，点任一功能入口一次</td><td>只播报该项名称，页面不跳转</td><td class="r">☐</td></tr>
+    <tr><td class="k">C2</td><td>同一条目再点一次</td><td>进入该页面，并播报页面内容</td><td class="r">☐</td></tr>
+    <tr><td class="k">C3</td><td>打开家长验证页、触发超时锁定</td><td>两步确认不拦截，一次点击即进入（避免该休息时又多玩一步）</td><td class="r">☐</td></tr>
+
+    <tr class="grp"><td colspan="4">D 组　降级与不干扰　<span class="tag">D1／D2 必过，其余可记录</span></td></tr>
+    <tr><td class="k">D1</td><td>断网 → 冷启动 → 进入首页</td><td>仍有报读（内置 28 条），不出现全程静默</td><td class="r">☐</td></tr>
+    <tr><td class="k">D2</td><td>清除本地语音包并断网，进入未内置的页面</td><td>退回系统语音或提示音，且界面保留文字提示，不出现「点了没反应」</td><td class="r">☐</td></tr>
+    <tr><td class="k">D3</td><td>正在播放儿歌时切换页面</td><td>儿歌不被打断，语音提示正常响起</td><td class="r">☐</td></tr>
+    <tr><td class="k">D4</td><td>关闭「音效提示」，保留总开关</td><td>无提示音，页面报读仍正常</td><td class="r">☐</td></tr>
+
+    <tr class="grp"><td colspan="4">E 组　多端与云配置　<span class="tag">可记录</span></td></tr>
+    <tr><td class="k">E1</td><td>Android 与 Windows 各跑一遍 A、B 组</td><td>两端播报内容与先后顺序一致</td><td class="r">☐</td></tr>
+    <tr><td class="k">E2</td><td>网页后台把「语音提示」改为「关闭」→ 儿童端同步</td><td>儿童端开关变为关闭，不再播报；再改回「跟随」可恢复</td><td class="r">☐</td></tr>
+  </tbody>
+</table>
+
+<div class="judge">
+  <p><b>判定规则</b>　必过项（A1–A4、B1–B5、D1、D2）全部通过 → 本功能可发布；
+     任一项不通过 → 不发布，修复后整单重跑（不做单点复测，避免连锁影响）。</p>
+  <p>可记录项不阻断发布，但须在下栏登记编号与计划；同一项连续两轮未修复，升级为必过项处理。</p>
+</div>
+
+<div class="judge" style="border-style:dashed">
+  <p style="margin:0">未通过项登记（编号 + 现象 + 日志文件 + 复现步骤）：</p>
+  <div class="line"></div>
+  <div class="line"></div>
+</div>
+
+<div class="sign">
+  <span>验收人：<span class="fill" style="min-width:26mm"></span></span>
+  <span>复核人：<span class="fill" style="min-width:26mm"></span></span>
+  <span>归档位置：<span class="fill" style="min-width:32mm"></span></span>
+</div>
+<div class="tip">
+  提示：日志在「家长后台 → 诊断 → 导出日志」，语音记录以 <code>[语音]</code> 开头，会写明降级原因；反馈时连同日志提供。
+</div>
+
+</body>
+</html>
