@@ -43,6 +43,38 @@ public class SettingsService : ISettingsService
 
         if (_current.AllowedApps.Count == 0)
             SeedDefaults();
+
+        await RepairServerUrlAsync();
+    }
+
+    /// <summary>
+    /// 启动时纠正一次服务器地址。老版本（或本机调试）存下的 <c>http://127.0.0.1:5180</c>
+    /// 会让「增量更新」「日志上传」「实时下发」全部打向本机 —— 现场表现就是「一直连不上」，
+    /// 而代码里的默认值一直是官方域名，只是被存下来的旧值盖住了。
+    ///
+    /// 只针对回环地址，局域网自建服务器（192.168.x / 10.x）原样保留。
+    /// </summary>
+    private async Task RepairServerUrlAsync()
+    {
+        try
+        {
+            var before = _current.ServerUrl;
+            var after = KidsSafeDesktop.Helpers.AppEndpoints.PreferOfficialIfLoopback(before);
+
+            if (string.IsNullOrEmpty(after) || string.Equals(after, before, StringComparison.Ordinal))
+                return;
+
+            _current.ServerUrl = after!;
+            KidsSafeDesktop.Helpers.AppLog.I("设置",
+                $"服务器地址原为「{before}」，已回落官方服务器「{after}」");
+
+            await SaveAsync();
+        }
+        catch (Exception ex)
+        {
+            // 纠正失败不影响启动：这次先用旧值跑，下次启动再试
+            KidsSafeDesktop.Helpers.AppLog.W("设置", "纠正服务器地址失败，本次仍用原值", ex);
+        }
     }
 
     public async Task SaveAsync()

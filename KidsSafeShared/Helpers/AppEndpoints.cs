@@ -54,4 +54,52 @@ public static class AppEndpoints
         var s = ResolveServer(raw);
         return s.Equals(OfficialServer, StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>
+    /// 判断是不是「本机回环」地址。
+    ///
+    /// 注意和局域网严格区分：<c>192.168.x / 10.x / 172.16-31.x</c> 是家长真有可能自建的
+    /// 服务器，不能动；<c>127.x / localhost / ::1</c> 只可能是开发者在本机调试时留下的，
+    /// 对最终用户没有任何正当用途。
+    /// </summary>
+    public static bool IsLoopback(string? raw)
+    {
+        var s = Normalize(raw);
+        if (s is null) return false;
+        if (!Uri.TryCreate(s, UriKind.Absolute, out var uri)) return false;
+
+        var host = uri.Host.ToLowerInvariant();
+        return host is "localhost" or "127.0.0.1" or "::1" or "[::1]"
+               || host.StartsWith("127.", StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// 启动时给存下来的地址做一次纠正：回环地址一律当没填，回落官方服务器。
+    ///
+    /// 起因是 2026-12-02 的现场日志 —— Windows 客户端里残留了 <c>http://127.0.0.1:5180</c>，
+    /// 「增量更新」「日志上传」「实时下发」三条链路全部连本机被拒，用户侧表现就是
+    /// 「一直连不上」，但代码里的默认值其实一直是官方域名，只是被存下来的旧值盖住了。
+    ///
+    /// 空值不在这里处理：「没填 = 官方」这条规矩由 <see cref="ResolveServer"/> 兜，
+    /// 这里若写死域名，界面上的输入框会凭空多出一串地址。
+    /// </summary>
+    public static string? PreferOfficialIfLoopback(string? raw)
+    {
+        var s = raw?.Trim();
+        if (string.IsNullOrEmpty(s)) return s;   // 空值保持空：留给各处 ResolveServer 回落，
+                                                 // 不动「没填」这个语义，界面也不会凭空多出一串域名
+#if DEBUG
+        // 调试包要连本地服务端，原样放行
+        return s;
+#else
+        // 发布包里回环地址没有意义；万一确实要在本机调试，设这个环境变量放行
+        if (Environment.GetEnvironmentVariable("KIDSSAFE_ALLOW_LOCAL_SERVER") == "1")
+            return s;
+
+        // 注意：这里只做「回环 → 官方」的替换，绝不顺手规范化其它地址。
+        // 补协议得留给 ServerSyncService.Normalize —— 它会按局域网/公网分别补 http 与 https，
+        // 在这里补成 http:// 会让公网域名的 POST 在 301 处变成 GET，登录直接失败。
+        return IsLoopback(s) ? OfficialServer : s;
+#endif
+    }
 }
