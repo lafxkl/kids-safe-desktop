@@ -86,6 +86,7 @@ if (-not (Test-Path $WebDir)) { Fail "找不到 Website 目录：$WebDir" }
 # 站点根目录必备的文件。少一个就是线上 404，宁可在这里拦住
 $CoreFiles = @(
     'index.html', 'download.html', 'changelog.html', 'permissions.html', 'privacy.html',
+    'changelog-linux.html', 'changelog-harmony.html', 'changelog-ios.html',
     'about.html', 'care-sources.html', 'feedback.html', 'feedback-admin.html', 'comments.html',
     'linux.html', 'linux-help.html',
     '404.html', 'robots.txt', 'sitemap.xml', 'favicon.ico'
@@ -268,6 +269,9 @@ if (-not $SkipVerify) {
         @{ Path = '/comments.html'; Must = '家长怎么说' },
         @{ Path = '/data/comments.json'; Must = '"items"' },
         @{ Path = '/changelog.html'; Must = '更新日志' },
+        @{ Path = '/changelog-linux.html'; Must = 'Linux 更新' },
+        @{ Path = '/changelog-harmony.html'; Must = '鸿蒙更新' },
+        @{ Path = '/changelog-ios.html'; Must = 'iOS 更新' },
         @{ Path = '/linux.html';   Must = '先确认你的系统能不能编' },
         @{ Path = '/linux-help.html'; Must = '排障手册' },
         @{ Path = '/robots.txt';   Must = 'Sitemap:' },
