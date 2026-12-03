@@ -1,0 +1,101 @@
+/* 全站统一导航（折叠式列表）与平台切换条。
+   由 Scripts/apply_site_nav.py 注入到每一页，改样式只改这一个文件。
+   注意：各页自带的 .nav 样式在前，这里用 header.nav 前缀提高优先级覆盖，
+   不是笔误——统一导航压过页面里旧的横排导航样式。 */
+
+header.nav{
+  position:sticky;top:0;z-index:80;
+  background:rgba(255,255,255,.93);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-bottom:1px solid #F0DEC9;
+}
+header.nav .wrap{
+  position:relative;display:flex;align-items:center;gap:14px;
+  height:64px;max-width:1120px;
+}
+header.nav .brand{
+  display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;
+  color:#B4552F;text-decoration:none;white-space:nowrap;flex:0 0 auto;
+}
+header.nav .brand img{width:38px;height:38px;border-radius:10px;box-shadow:0 4px 12px rgba(214,110,74,.3)}
+
+/* 折叠开关 */
+header.nav .navmenu{margin-left:auto;flex:0 0 auto}
+header.nav .menu-toggle{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:8px 15px;border:1px solid #F2E2CE;border-radius:20px;background:#fff;
+  color:#3A2B22;font:inherit;font-size:14.5px;font-weight:700;line-height:1;
+  cursor:pointer;list-style:none;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+header.nav .menu-toggle::-webkit-details-marker{display:none}
+header.nav .menu-toggle:hover{border-color:#E2603D;color:#B4552F}
+header.nav .menu-toggle:focus-visible{outline:2px solid #E2603D;outline-offset:2px}
+header.nav .navmenu[open]>.menu-toggle{
+  background:linear-gradient(135deg,#F2A03D,#E2603D);border-color:transparent;color:#fff;
+  box-shadow:0 6px 16px rgba(214,110,74,.32);
+}
+header.nav .mt-bars{display:inline-flex;flex-direction:column;gap:3px;width:16px}
+header.nav .mt-bars i{display:block;height:2px;border-radius:2px;background:currentColor;transition:transform .2s,opacity .2s}
+header.nav .navmenu[open] .mt-bars i:nth-child(1){transform:translateY(5px) rotate(45deg)}
+header.nav .navmenu[open] .mt-bars i:nth-child(2){opacity:0}
+header.nav .navmenu[open] .mt-bars i:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+
+/* 收起时必须真的不显示：各浏览器对 details 的默认隐藏实现不一致，显式写一条 */
+header.nav .navmenu:not([open]) .menu-panel{display:none}
+
+/* 展开后的列表：四列分组 */
+header.nav .menu-panel{
+  position:absolute;top:calc(100% + 8px);right:22px;z-index:90;  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 14px;
+  width:min(800px,calc(100vw - 32px));padding:14px 14px 16px;
+  background:#fff;border:1px solid #F3E3D1;border-radius:18px;
+  box-shadow:0 22px 54px rgba(140,80,40,.20);
+}
+header.nav .menu-group{display:flex;flex-direction:column;gap:1px;min-width:0}
+header.nav .menu-title{
+  margin:4px 8px 7px;font-size:11.5px;font-weight:800;letter-spacing:.12em;color:#B08D74;
+}
+header.nav .menu-group a{
+  display:block;padding:7px 9px;border-radius:9px;
+  font-size:14.5px;font-weight:600;color:#3A2B22;text-decoration:none;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+header.nav .menu-group a:hover{background:#FBF0E3;color:#B4552F}
+header.nav .menu-group a[aria-current="page"]{background:#FBE7D6;color:#B4552F}
+header.nav .menu-group a.ext::after{content:" ↗";font-weight:400;color:#B09A88}
+
+header.nav .nav-cta{
+  flex:0 0 auto;padding:9px 18px;border-radius:20px;
+  background:linear-gradient(135deg,#F2A03D 0%,#E2603D 100%);color:#fff;font-weight:700;
+  text-decoration:none;white-space:nowrap;box-shadow:0 6px 16px rgba(214,110,74,.35);
+}
+
+/* 平台切换条：四份更新日志之间的横向导航 */
+.plats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.plats a{
+  display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;
+  border:1px solid #F2E2CE;background:#fff;color:#7A5B47;
+  font-size:13.5px;font-weight:700;text-decoration:none;
+}
+.plats a:hover{border-color:#E2603D;color:#B4552F}
+.plats a.on{background:linear-gradient(135deg,#F2A03D,#E2603D);color:#fff;border-color:transparent}
+
+@media(max-width:860px){
+  header.nav .menu-panel{
+    position:fixed;top:70px;left:12px;right:12px;width:auto;
+    grid-template-columns:1fr;gap:0;max-height:calc(100vh - 90px);overflow:auto;
+    padding:10px 10px 14px;border-radius:16px;
+  }
+  header.nav .menu-title{margin-top:12px}
+  header.nav .menu-group a{white-space:normal}
+}
+@media(max-width:560px){
+  header.nav .wrap{height:58px;gap:8px}
+  header.nav .brand{font-size:16px}
+  header.nav .brand img{width:30px;height:30px;border-radius:9px}
+  header.nav .menu-toggle{padding:8px 12px;font-size:13.5px}
+  header.nav .nav-cta{display:none}
+  header.nav .menu-panel{top:62px}
+}
+@media(max-width:380px){
+  header.nav .mt-text{display:none}
+}

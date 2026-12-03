@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>iOS 版更新日志 · 儿童安全桌面</title>
+<meta name="description" content="儿童安全桌面 iOS 版（内容版）的更新记录：保留了哪些内容、哪些系统能力做不到、隐私清单申报了什么，以及上架前还差哪些步骤。" />
+<style>
+  :root{
+    --purple:#E2603D; --purple-d:#B4552F; --teal:#2FB8CE;
+    --ink:#3A2B22; --soft:#7A8290; --bg:#FDF6EC; --card:#fff;
+    --grad:linear-gradient(135deg,#F2A03D 0%,#E2603D 100%);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:var(--ink);
+       background:var(--bg);line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--purple);text-decoration:none}
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px}
+
+  .hero{padding:52px 0 10px}
+  .hero h1{font-size:38px;font-weight:900;letter-spacing:1px}
+  .hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{margin-top:14px;font-size:17px;color:var(--soft);max-width:680px}
+  .hero p.lead b{color:var(--purple)}
+  .meta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .pill{background:#fff;border:1px solid #F6E0C9;border-radius:999px;padding:7px 15px;
+        font-size:13.5px;font-weight:700;color:var(--purple-d)}
+
+  .list{padding:14px 0 60px}
+  .rel{display:grid;grid-template-columns:104px 1fr;gap:22px;padding:26px 0;position:relative}
+  .rel + .rel{border-top:1px solid #EADFFB}
+  .rel .side{position:relative;padding-left:18px}
+  .rel .side::before{content:"";position:absolute;left:0;top:9px;width:10px;height:10px;border-radius:50%;
+                     background:var(--grad);box-shadow:0 0 0 4px #FBEEDF}
+  /* 时间线竖线：只在连续多个版本之间画 */
+  .rel .side::after{content:"";position:absolute;left:4px;top:24px;bottom:-46px;width:2px;
+                    background:linear-gradient(#F6DFC7,#FCF1E3)}
+  .rel:last-of-type .side::after{display:none}
+  .rel .vno{font-size:26px;font-weight:900;color:var(--purple);line-height:1.1}
+  .rel .date{font-size:12.5px;color:var(--soft);margin-top:4px}
+  .rel .code{font-size:12px;color:#A7A0B8;margin-top:2px}
+  .rel .body h2{font-size:20px;font-weight:800;line-height:1.4}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 12px}
+  .tag{font-size:12px;font-weight:800;border-radius:7px;padding:3px 9px}
+  .t-new{background:#E6F6EC;color:#1B7A3E}
+  .t-fix{background:#FFF0E3;color:#B45309}
+  .t-opt{background:#FBEEDF;color:#B4552F}
+  .t-law{background:#FBEEDF;color:#8C4A2A}
+  .t-key{background:#FDE7E7;color:#B3261E}
+  .t-first{background:#FFF6DA;color:#8A6100}
+  .rel ul{list-style:none;display:grid;gap:7px}
+  .rel li{position:relative;padding-left:17px;font-size:15px;color:#3E4A54}
+  .rel li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;
+                  border-radius:50%;background:#EFD3BB}
+  .rel .warn{margin-top:12px;background:#FFF8E1;border-left:3px solid #FB8C00;
+             border-radius:0 10px 10px 0;padding:10px 14px;font-size:14px;color:#6B4E00}
+
+  /* 滚动更新：没有跳版本号的那批改动 */
+  .roll{margin-top:34px}
+  .roll>h2{font-size:20px;font-weight:800}
+  .roll>.hint{margin:8px 0 6px;font-size:14px;color:var(--soft)}
+  .rit{display:grid;grid-template-columns:104px 1fr;gap:22px;padding:20px 0;
+       border-top:1px solid #EADFFB}
+  .rit:first-of-type{border-top:none}
+  .rit .rd{font-size:13px;font-weight:800;color:var(--purple-d);padding-top:3px}
+  .rit h3{font-size:17px;font-weight:800;margin-bottom:8px}
+  .rit ul{list-style:none;display:grid;gap:7px}
+  .rit li{position:relative;padding-left:17px;font-size:15px;color:#3E4A54}
+  .rit li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;
+                  border-radius:50%;background:#EFD3BB}
+
+  /* 说明块：已知限制 / 还没做 / 怎么装 */
+  .box{background:#fff;border-radius:18px;padding:22px 24px;margin:26px 0;
+       box-shadow:0 10px 28px rgba(176,96,54,.08)}
+  .box h2{font-size:18px;font-weight:800;margin-bottom:6px}
+  .box .say{font-size:14.5px;color:var(--soft);margin-bottom:12px}
+  .box ul{list-style:none;display:grid;gap:8px}
+  .box li{position:relative;padding-left:18px;font-size:14.8px;color:#3E4A54}
+  .box li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;
+                  border-radius:50%;background:#F0C9A8}
+  .box code{background:#FBF1E6;border-radius:5px;padding:1px 5px;font-size:13.5px}
+
+  .tail{background:#fff;border-radius:24px;padding:30px;text-align:center;
+        box-shadow:0 12px 34px rgba(176,96,54,.1);margin:34px 0 60px}
+  .tail h3{font-size:20px;margin-bottom:8px}
+  .tail p{color:var(--soft);font-size:14.5px;margin-bottom:18px}
+  .tail .links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .tail a{padding:11px 22px;border-radius:22px;font-weight:700;font-size:15px}
+  .tail .primary{background:var(--grad);color:#fff;box-shadow:0 8px 20px rgba(214,110,74,.3)}
+  .tail .ghost{background:#FCF1E3;color:var(--purple)}
+
+  footer{background:#3A2A20;color:#EFE1D0;padding:30px 0;font-size:13.5px;text-align:center}
+  footer a{color:#F0C8AC;margin:0 8px}
+
+  @media(max-width:720px){
+    .hero{padding:34px 0 6px}
+    .hero h1{font-size:28px}
+    .rel,.rit{grid-template-columns:1fr;gap:10px}
+    .rel .side{display:flex;align-items:baseline;gap:10px;padding-left:18px}
+    .rel .side::before{top:8px}
+    .rel .vno{font-size:22px}
+    .rel .date,.rel .code{margin:0}
+    .rel .body h2{font-size:18px}
+    .rel li,.rit li{font-size:14.6px}
+    .rit .rd{padding-top:0}
+    .box{padding:18px}
+    .tail{padding:22px}
+  }
+</style>
+<link rel="canonical" href="https://kids.siguangblog.cc/changelog-ios.html" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<meta name="theme-color" content="#E2603D" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="儿童安全桌面" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:url" content="https://kids.siguangblog.cc/changelog-ios.html" />
+<meta property="og:title" content="iOS 版更新日志 · 儿童安全桌面" />
+<meta property="og:description" content="儿童安全桌面 iOS 版（内容版）的更新记录：保留了哪些内容、哪些系统能力做不到、隐私清单申报了什么，以及上架前还差哪些步骤。" />
+<meta property="og:image" content="https://kids.siguangblog.cc/assets/header.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kids.siguangblog.cc/assets/header.png" />
+<link rel="stylesheet" href="assets/site-nav.css"/>
+</head>
+<body>
+
+<header class="nav" id="siteNav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/icon.png" alt="儿童安全桌面图标"/>儿童安全桌面</a>
+    <details class="navmenu">
+      <summary class="menu-toggle" aria-label="展开站点导航">
+        <span class="mt-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="mt-text">菜单</span>
+      </summary>
+      <nav class="menu-panel" aria-label="站点导航">
+      <div class="menu-group">
+        <p class="menu-title">了解产品</p>
+        <a href="index.html">首页</a>
+        <a href="index.html#features">功能</a>
+        <a href="index.html#screens">界面</a>
+        <a href="index.html#parent">家长守护</a>
+        <a href="index.html#safety">安全</a>
+      </div>
+      <div class="menu-group">
+        <p class="menu-title">更新日志</p>
+        <a href="changelog.html">Windows 与 Android</a>
+        <a href="changelog-linux.html">Linux</a>
+        <a href="changelog-harmony.html">鸿蒙 HarmonyOS</a>
+        <a href="changelog-ios.html" aria-current="page">iOS</a>
+      </div>
+      <div class="menu-group">
+        <p class="menu-title">安装与帮助</p>
+        <a href="download.html">下载部署</a>
+        <a href="linux.html">Linux 安装</a>
+        <a href="linux-help.html">Linux 排障手册</a>
+        <a href="comments.html">家长评价</a>
+        <a href="feedback.html">反馈与问卷</a>
+      </div>
+      <div class="menu-group">
+        <p class="menu-title">文档与合规</p>
+        <a href="permissions.html">权限说明</a>
+        <a href="privacy.html">隐私政策</a>
+        <a href="care-sources.html">内容来源</a>
+        <a href="about.html">关于</a>
+        <a href="https://gitee.com/lafxluc/kids-safe-desktop" class="ext" target="_blank" rel="noopener">Gitee 源码</a>
+        <a href="https://github.com/lafxkl/kids-safe-desktop" class="ext" target="_blank" rel="noopener">GitHub 源码</a>
+      </div>
+      </nav>
+    </details>
+    <a class="nav-cta" href="download.html">立即下载</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>iOS 更新<span>日志</span></h1>
+    <p class="lead">iOS 版是<b>内容版</b>：能玩、能学、能听，但不替换桌面、不锁机——这是系统限制，不是没做。当前 1.20 内测，未上架 App Store，官网不提供下载。</p>
+    <div class="meta-row">
+      <span class="pill">1.20 内测</span>
+      <span class="pill">首次提交 2026-11-26</span>
+      <span class="pill">最低 iOS 15.0</span>
+      <span class="pill">iPhone + iPad</span>
+    </div>
+    <div class="plats">
+      <a href="changelog.html">Windows 与 Android</a>
+      <a href="changelog-linux.html">Linux</a>
+      <a href="changelog-harmony.html">鸿蒙 HarmonyOS</a>
+      <a href="changelog-ios.html" class="on">iOS</a>
+    </div>
+  </div>
+</section>
+
+<section class="list">
+  <div class="wrap">
+
+    <article class="rel">
+      <div class="side">
+        <div class="vno">1.20</div>
+        <div class="date">2026-11-26</div>
+        <div class="code">内测 · 未上架</div>
+      </div>
+      <div class="body">
+        <h2>把内容侧完整搬过来，把做不到的做成桩</h2>
+        <div class="tags"><span class="tag t-new">新增</span><span class="tag t-first">内测</span></div>
+        <ul>
+          <li><b>先说定位</b>：Android 版的核心卖点是替换桌面 + 应用白名单 + 使用时长 + 防退出，这四件事在 iOS 上全部依赖系统不开放的权限。所以 iOS 版落地为内容版，而不是做一个「看起来能管、其实管不住」的版本。</li>
+          <li><b>完整保留</b>：首页 19 个内置入口、30 多款小游戏、听一听、阅读、学习天地、关爱中心、家长 PIN、意见反馈。离线可用，学习记录只存本机。</li>
+          <li><b>听一听能锁屏播</b>：音频走 AVPlayer，声明 <code>UIBackgroundModes=audio</code>，锁屏与切后台继续放，控制中心能暂停。用途写清楚是「睡前故事与白噪音」，不是保活。</li>
+          <li><b>做不到的做成桩</b>：桌面替换、应用白名单、使用时长、检查更新四项在 iOS 上注册为空实现——界面按「没有可管理的外部应用」呈现空状态，不崩、不卡、不假装成功。「检查更新」恒为「已是最新」，更新走 App Store（审核指南 2.5.2 不允许下发可执行代码）。</li>
+          <li><b>护眼</b>：在 key window 上叠一层暖色遮罩，不拦截触摸；它是叠加层不是系统滤镜，所以截图不会被染色，孩子也关不掉。</li>
+          <li><b>隐私</b>：<code>PrivacyInfo.xcprivacy</code> 申报「反馈内容 + 可选邮箱」两项，声明不做追踪；全应用无广告、无第三方统计 SDK。外链与提交入口都在家长门之后（审核指南 1.3 / 5.1.4 对儿童类应用的要求）。</li>
+          <li><b>工程</b>：<code>net10.0-ios</code>，Bundle ID <code>cc.siguangblog.kidsafe</code>，国内与海外共用一个包（iOS 版不带归因 SDK，不存在安卓那边拆两个包的分叉）。</li>
+          <li><b>构建</b>：macOS 上 <code>bash Scripts/build-ios.sh sim|device|ipa</code>；Windows 上只能做编译检查（<code>-p:EnableIosTarget=true</code>），产不出可运行的 .app，原生链接与资源编译需要 Xcode。</li>
+        </ul>
+        <div class="warn">未上架，所以没有下载入口。中国区上架还需要移动互联网应用程序备案；在此之前想试用，只能自己用 Mac + Xcode 构建到真机。</div>
+      </div>
+    </article>
+
+    <div class="box">
+      <h2>与 Android 版的差异（家长需要知道）</h2>
+      <p class="say">不是功能缩水，是 iOS 不给这些能力。逐条写清楚，免得家长以为是 bug。</p>
+      <ul>
+        <li>首页「外部应用」区域为空——iOS 无法枚举其他 App，内置入口不受影响。</li>
+        <li>「家长中心 → 设备守护」里的桌面替换、悬浮窗、电池白名单按钮会提示「仅安卓支持」。</li>
+        <li>「检查更新」永远是「已是最新」。</li>
+        <li>听一听支持锁屏播放；护眼是暖色叠加层，不是系统级滤镜。</li>
+        <li>防退出只能靠系统「引导式访问」由家长手动开启，App 自身无法强制。</li>
+      </ul>
+    </div>
+
+    <div class="box">
+      <h2>上架前还差什么</h2>
+      <p class="say">按顺序做，前一步不完成后面都推不动。</p>
+      <ul>
+        <li><b>App Store 提交</b>：隐私清单、儿童类审核要求、审核备注模板都已备好，见 <code>Docs/iOS上架说明.md</code> 第五节。</li>
+        <li><b>国内备案</b>：中国区需要移动互联网应用程序备案号；海外区不需要，功能一致。</li>
+        <li><b>家长端 iOS</b>：<code>KidsSafeParent</code> 加 <code>net10.0-ios</code> 即可复用共享库，但要单独 Bundle ID。</li>
+        <li><b>屏幕使用时间</b>：FamilyControls + DeviceActivity，需向 Apple 单独申请 entitlement，审批结果不确定，所以没有排进这一版。</li>
+        <li><b>语音输入</b>：<code>SFSpeechRecognizer</code>，麦克风与语音识别两条权限文案，需在家长门之后再申请。</li>
+        <li><b>iPad 分栏</b>：现有布局已按宽度自适应，主要差首页时钟与天气卡片。</li>
+        <li><b>归因 SDK</b>：目前一个都没接。以后接 Singular，必须同时改隐私清单、<code>Info.plist</code> 的 ATT 文案与官网隐私政策，否则会出现「清单与政策不一致」的拒审。</li>
+      </ul>
+    </div>
+
+    <div class="tail">
+      <h3>iOS 版现在能装吗？</h3>
+      <p>还不能。未上架 App Store，也没有 TestFlight 邀请。想提前看，只能在 macOS 上用 Xcode 构建到真机。</p>
+      <div class="links">
+        <a class="primary" href="changelog.html">看 Windows / Android 日志</a>
+        <a class="ghost" href="download.html">其他平台下载</a>
+        <a class="ghost" href="privacy.html">隐私政策</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    © 2026 儿童安全桌面 ·
+    <a href="index.html">首页</a>
+    <a href="download.html">下载部署</a>
+    <a href="about.html">关于我们</a>
+    <a href="changelog.html">更新日志</a>
+    <a href="care-sources.html">内容来源</a>
+    <a href="privacy.html">隐私政策</a>
+    <a href="https://pd.qq.com/s/doahjnw75" target="_blank" rel="noopener">QQ 频道</a>
+    <a href="https://gitee.com/lafxluc/kids-safe-desktop" target="_blank" rel="noopener">Gitee 源码</a>
+  </div>
+</footer>
+
+<script src="assets/site-nav.js" defer></script>
+</body>
+</html>

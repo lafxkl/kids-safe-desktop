@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>鸿蒙版更新日志 · 儿童安全桌面</title>
+<meta name="description" content="儿童安全桌面鸿蒙端（HarmonyOS 5 / NEXT）的更新记录：ArkTS 独立实现的 1.0.0 开发版包含什么、哪些系统能力拿不到、HAP 签名还缺什么材料。" />
+<style>
+  :root{
+    --purple:#E2603D; --purple-d:#B4552F; --teal:#2FB8CE;
+    --ink:#3A2B22; --soft:#7A8290; --bg:#FDF6EC; --card:#fff;
+    --grad:linear-gradient(135deg,#F2A03D 0%,#E2603D 100%);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:var(--ink);
+       background:var(--bg);line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--purple);text-decoration:none}
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px}
+
+  .hero{padding:52px 0 10px}
+  .hero h1{font-size:38px;font-weight:900;letter-spacing:1px}
+  .hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{margin-top:14px;font-size:17px;color:var(--soft);max-width:680px}
+  .hero p.lead b{color:var(--purple)}
+  .meta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .pill{background:#fff;border:1px solid #F6E0C9;border-radius:999px;padding:7px 15px;
+        font-size:13.5px;font-weight:700;color:var(--purple-d)}
+
+  .list{padding:14px 0 60px}
+  .rel{display:grid;grid-template-columns:104px 1fr;gap:22px;padding:26px 0;position:relative}
+  .rel + .rel{border-top:1px solid #EADFFB}
+  .rel .side{position:relative;padding-left:18px}
+  .rel .side::before{content:"";position:absolute;left:0;top:9px;width:10px;height:10px;border-radius:50%;
+                     background:var(--grad);box-shadow:0 0 0 4px #FBEEDF}
+  /* 时间线竖线：只在连续多个版本之间画 */
+  .rel .side::after{content:"";position:absolute;left:4px;top:24px;bottom:-46px;width:2px;
+                    background:linear-gradient(#F6DFC7,#FCF1E3)}
+  .rel:last-of-type .side::after{display:none}
+  .rel .vno{font-size:26px;font-weight:900;color:var(--purple);line-height:1.1}
+  .rel .date{font-size:12.5px;color:var(--soft);margin-top:4px}
+  .rel .code{font-size:12px;color:#A7A0B8;margin-top:2px}
+  .rel .body h2{font-size:20px;font-weight:800;line-height:1.4}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 12px}
+  .tag{font-size:12px;font-weight:800;border-radius:7px;padding:3px 9px}
+  .t-new{background:#E6F6EC;color:#1B7A3E}
+  .t-fix{background:#FFF0E3;color:#B45309}
+  .t-opt{background:#FBEEDF;color:#B4552F}
+  .t-law{background:#FBEEDF;color:#8C4A2A}
+  .t-key{background:#FDE7E7;color:#B3261E}
+  .t-first{background:#FFF6DA;color:#8A6100}
+  .rel ul{list-style:none;display:grid;gap:7px}
+  .rel li{position:relative;padding-left:17px;font-size:15px;color:#3E4A54}
+  .rel li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;
+                  border-radius:50%;background:#EFD3BB}
+  .rel .warn{margin-top:12px;background:#FFF8E1;border-left:3px solid #FB8C00;
+             border-radius:0 10px 10px 0;padding:10px 14px;font-size:14px;color:#6B4E00}
+
+  /* 滚动更新：没有跳版本号的那批改动 */
+  .roll{margin-top:34px}
+  .roll>h2{font-size:20px;font-weight:800}
+  .roll>.hint{margin:8px 0 6px;font-size:14px;color:var(--soft)}
+  .rit{display:grid;grid-template-columns:104px 1fr;gap:22px;padding:20px 0;
+       border-top:1px solid #EADFFB}
+  .rit:first-of-type{border-top:none}
+  .rit .rd{font-size:13px;font-weight:800;color:var(--purple-d);padding-top:3px}
+  .rit h3{font-size:17px;font-weight:800;margin-bottom:8px}
+  .rit ul{list-style:none;display:grid;gap:7px}
+  .rit li{position:relative;padding-left:17px;font-size:15px;color:#3E4A54}
+  .rit li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;
+                  border-radius:50%;background:#EFD3BB}
+
+  /* 说明块：已知限制 / 还没做 / 怎么装 */
+  .box{background:#fff;border-radius:18px;padding:22px 24px;margin:26px 0;
+       box-shadow:0 10px 28px rgba(176,96,54,.08)}
+  .box h2{font-size:18px;font-weight:800;margin-bottom:6px}
+  .box .say{font-size:14.5px;color:var(--soft);margin-bottom:12px}
+  .box ul{list-style:none;display:grid;gap:8px}
+  .box li{position:relative;padding-left:18px;font-size:14.8px;color:#3E4A54}
+  .box li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;
+                  border-radius:50%;background:#F0C9A8}
+  .box code{background:#FBF1E6;border-radius:5px;padding:1px 5px;font-size:13.5px}
+
+  .tail{background:#fff;border-radius:24px;padding:30px;text-align:center;
+        box-shadow:0 12px 34px rgba(176,96,54,.1);margin:34px 0 60px}
+  .tail h3{font-size:20px;margin-bottom:8px}
+  .tail p{color:var(--soft);font-size:14.5px;margin-bottom:18px}
+  .tail .links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .tail a{padding:11px 22px;border-radius:22px;font-weight:700;font-size:15px}
+  .tail .primary{background:var(--grad);color:#fff;box-shadow:0 8px 20px rgba(214,110,74,.3)}
+  .tail .ghost{background:#FCF1E3;color:var(--purple)}
+
+  footer{background:#3A2A20;color:#EFE1D0;padding:30px 0;font-size:13.5px;text-align:center}
+  footer a{color:#F0C8AC;margin:0 8px}
+
+  @media(max-width:720px){
+    .hero{padding:34px 0 6px}
+    .hero h1{font-size:28px}
+    .rel,.rit{grid-template-columns:1fr;gap:10px}
+    .rel .side{display:flex;align-items:baseline;gap:10px;padding-left:18px}
+    .rel .side::before{top:8px}
+    .rel .vno{font-size:22px}
+    .rel .date,.rel .code{margin:0}
+    .rel .body h2{font-size:18px}
+    .rel li,.rit li{font-size:14.6px}
+    .rit .rd{padding-top:0}
+    .box{padding:18px}
+    .tail{padding:22px}
+  }
+</style>
+<link rel="canonical" href="https://kids.siguangblog.cc/changelog-harmony.html" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<meta name="theme-color" content="#E2603D" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="儿童安全桌面" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:url" content="https://kids.siguangblog.cc/changelog-harmony.html" />
+<meta property="og:title" content="鸿蒙版更新日志 · 儿童安全桌面" />
+<meta property="og:description" content="儿童安全桌面鸿蒙端（HarmonyOS 5 / NEXT）的更新记录：ArkTS 独立实现的 1.0.0 开发版包含什么、哪些系统能力拿不到、HAP 签名还缺什么材料。" />
+<meta property="og:image" content="https://kids.siguangblog.cc/assets/header.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kids.siguangblog.cc/assets/header.png" />
+<link rel="stylesheet" href="assets/site-nav.css"/>
+</head>
+<body>
+
+<header class="nav" id="siteNav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/icon.png" alt="儿童安全桌面图标"/>儿童安全桌面</a>
+    <details class="navmenu">
+      <summary class="menu-toggle" aria-label="展开站点导航">
+        <span class="mt-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="mt-text">菜单</span>
+      </summary>
+      <nav class="menu-panel" aria-label="站点导航">
+      <div class="menu-group">
+        <p class="menu-title">了解产品</p>
+        <a href="index.html">首页</a>
+        <a href="index.html#features">功能</a>
+        <a href="index.html#screens">界面</a>
+        <a href="index.html#parent">家长守护</a>
+        <a href="index.html#safety">安全</a>
+      </div>
+      <div class="menu-group">
+        <p class="menu-title">更新日志</p>
+        <a href="changelog.html">Windows 与 Android</a>
+        <a href="changelog-linux.html">Linux</a>
+        <a href="changelog-harmony.html" aria-current="page">鸿蒙 HarmonyOS</a>
+        <a href="changelog-ios.html">iOS</a>
+      </div>
+      <div class="menu-group">
+        <p class="menu-title">安装与帮助</p>
+        <a href="download.html">下载部署</a>
+        <a href="linux.html">Linux 安装</a>
+        <a href="linux-help.html">Linux 排障手册</a>
+        <a href="comments.html">家长评价</a>
+        <a href="feedback.html">反馈与问卷</a>
+      </div>
+      <div class="menu-group">
+        <p class="menu-title">文档与合规</p>
+        <a href="permissions.html">权限说明</a>
+        <a href="privacy.html">隐私政策</a>
+        <a href="care-sources.html">内容来源</a>
+        <a href="about.html">关于</a>
+        <a href="https://gitee.com/lafxluc/kids-safe-desktop" class="ext" target="_blank" rel="noopener">Gitee 源码</a>
+        <a href="https://github.com/lafxkl/kids-safe-desktop" class="ext" target="_blank" rel="noopener">GitHub 源码</a>
+      </div>
+      </nav>
+    </details>
+    <a class="nav-cta" href="download.html">立即下载</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>鸿蒙更新<span>日志</span></h1>
+    <p class="lead">鸿蒙端是独立的 ArkTS + ArkUI 工程，不复用 MAUI 代码，所以版本单独记。当前 <b>1.0.0 开发版</b>：功能齐了，HAP 还没签名，也没上架。</p>
+    <div class="meta-row">
+      <span class="pill">当前 1.0.0</span>
+      <span class="pill">首次入库 2026-11-25</span>
+      <span class="pill">最近改动 2026-11-30</span>
+      <span class="pill">API 12（HarmonyOS 5.0）</span>
+    </div>
+    <div class="plats">
+      <a href="changelog.html">Windows 与 Android</a>
+      <a href="changelog-linux.html">Linux</a>
+      <a href="changelog-harmony.html" class="on">鸿蒙 HarmonyOS</a>
+      <a href="changelog-ios.html">iOS</a>
+    </div>
+  </div>
+</section>
+
+<section class="list">
+  <div class="wrap">
+
+    <article class="rel">
+      <div class="side">
+        <div class="vno">1.0.0</div>
+        <div class="date">2026-11-25</div>
+        <div class="code">开发版 · 未签名</div>
+      </div>
+      <div class="body">
+        <h2>从零写一遍：ArkTS 独立实现，不是把安卓版搬过来</h2>
+        <div class="tags"><span class="tag t-new">新增</span><span class="tag t-first">内测</span></div>
+        <ul>
+          <li><b>独立工程</b>：ArkTS + ArkUI（Stage 模型），按共享库里六个 <code>I*Service</code> 接口一一对应实现——设置、时长、应用目录、启动器、锁定、故事服务。接口对齐的好处是行为能和 Windows / Android 对照着测，不必重新定义一遍预期。</li>
+          <li><b>30 个页面</b>：启动、引导、家长门、首页、锁定、家长后台、故事屋与阅读器、古诗、口诀、安全学堂与问答、学习天地、口算、模拟考、关怀中心、心情日记、呼吸练习、游戏、排行榜、星星商店。</li>
+          <li><b>16 款离线小游戏</b>打进 <code>rawfile/playland</code>：中国象棋、五子棋、数独、24 点、2048、植物大战僵尸、蛇蛇方块、宝贝三十六计、病毒斗士、成语大挑战、猫国建设者、记住它、三三合成、词语组合、单词组合、老鼠吃奶酪。全部本地资源，断网可玩。</li>
+          <li><b>内容全离线</b>：古诗 26 首、安全知识 10 个主题 + 40 道问答、口算题库 368 道、模拟卷 21 套共 252 题、关怀中心课程。数据由 <code>tools/port-*.js</code> 从 C# / SQL 内容生成，不手抄，避免两端内容对不上。</li>
+          <li><b>语音</b>：走系统 CoreSpeechKit，不额外带音频包；朗读用系统音色，换设备音色会跟着变。</li>
+          <li><b>API 12 编译</b>（HarmonyOS 5.0），覆盖绝大多数在售设备。要上 HarmonyOS 6 的 SDK，把 <code>build-profile.json5</code> 里三处 <code>5.0.0(12)</code> 改成 <code>6.0.0(20)</code> 即可，业务代码不用动。</li>
+        </ul>
+        <div class="warn">这一版是开发版：HAP 没有签名，普通设备装不上。官网下载页那份 HAP 需要用 DevEco Studio 配好签名后重新打包，或者用 AGC 证书重签。</div>
+      </div>
+    </article>
+
+    <div class="roll">
+      <h2>滚动更新</h2>
+      <p class="hint">1.0.0 之后没有再跳版本号，这批改动按日期记。下次正式发版会把版本号补上。</p>
+      <div class="rit">
+        <div class="rd">2026-11-30</div>
+        <div>
+          <h3>接口统一到官方服务器</h3>
+          <ul>
+            <li>故事屋、反馈、更新检查原来各写一份地址，现在统一到 <code>https://api.siguangblog.cc</code>，与其余三端一致。</li>
+            <li>家长自建服务端仍可填局域网地址，<code>module.json5</code> 里已放行 cleartext（只申请了 INTERNET 一条权限，没有多余授权）。</li>
+            <li>官网补了鸿蒙下载入口与 GitHub 镜像，源码在 <code>Harmony/</code> 目录。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>为什么白名单是「预设 + 手填包名」</h2>
+      <p class="say">不是偷懒，是系统不给。这两条限制决定了鸿蒙版的产品定位。</p>
+      <ul>
+        <li><b>拿不到已装应用列表</b>：枚举全部应用要 <code>ohos.permission.GET_BUNDLE_INFO_PRIVILEGED</code>（system_basic 级），普通应用申请不到，调用直接返回 201。所以白名单改成「从常见应用里勾」或「自己填 <code>bundleName</code> / <code>abilityName</code>」，包名在「设置 → 应用和元服务 → 应用信息」里能看到。</li>
+        <li><b>消费级设备拦不住 Home 和多任务</b>：真正的锁机是 <code>kioskManager</code>（API 26 / HarmonyOS 7），要企业实名认证 + AGC 申请 <code>ENTERPRISE_SET_KIOSK</code> + 企业签名 Profile + 商用固件，个人开发者和普通手机平板用不了。</li>
+        <li>所以 <code>Kiosk.ets</code> 只做沉浸式：全屏、隐藏状态栏与导航栏、常亮、拦返回键。企业版接入模板留在 <code>KioskEnterprise.ets.sample</code>，改名即可启用。</li>
+        <li><b>因此定位是「内容与时长管理」，不是「锁机」。</b>要真锁，配华为系统自带的「健康使用设备」比任何第三方应用都彻底——这句话也写在鸿蒙工程的 README 第一屏。</li>
+      </ul>
+    </div>
+
+    <div class="box">
+      <h2>还没做的</h2>
+      <p class="say">下面这几项是明确知道缺的，不是「大概有」。</p>
+      <ul>
+        <li><b>日志上传</b>：服务端接口是现成的，端上没接，所以鸿蒙端的运行日志目前只在本机。</li>
+        <li><b>自建更新通道</b>：不适用增量补丁，跟着应用市场更新；「检查更新」在鸿蒙上恒为「已是最新」。</li>
+        <li><b>HAP 签名</b>：签名要四样东西——keystore <code>.p12</code>、<code>.csr</code>（只是一份申请）、AGC 签发的 <code>.cer</code>、绑定 bundleName 的 <code>.p7b</code>。前两样在仓库里，后两样只能走 AGC 流程。</li>
+        <li><b>上架</b>：签名齐了才能提交，平台还要登记证书指纹。</li>
+        <li><b>家长端独立应用</b>：现在家长后台在同一个应用里，没有单独的鸿蒙家长端。</li>
+      </ul>
+    </div>
+
+    <div class="tail">
+      <h3>想先装上看看？</h3>
+      <p>官网那份 HAP 未签名，普通设备装不进去。用 DevEco Studio 打开仓库里的
+         <code>Harmony/</code> 工程，配好签名再 Run，十分钟能跑起来。</p>
+      <div class="links">
+        <a class="primary" href="download.html">去下载页</a>
+        <a class="ghost" href="https://gitee.com/lafxluc/kids-safe-desktop" target="_blank" rel="noopener">看源码</a>
+        <a class="ghost" href="changelog.html">Windows / Android 日志</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    © 2026 儿童安全桌面 ·
+    <a href="index.html">首页</a>
+    <a href="download.html">下载部署</a>
+    <a href="about.html">关于我们</a>
+    <a href="changelog.html">更新日志</a>
+    <a href="care-sources.html">内容来源</a>
+    <a href="privacy.html">隐私政策</a>
+    <a href="https://pd.qq.com/s/doahjnw75" target="_blank" rel="noopener">QQ 频道</a>
+    <a href="https://gitee.com/lafxluc/kids-safe-desktop" target="_blank" rel="noopener">Gitee 源码</a>
+  </div>
+</footer>
+
+<script src="assets/site-nav.js" defer></script>
+</body>
+</html>

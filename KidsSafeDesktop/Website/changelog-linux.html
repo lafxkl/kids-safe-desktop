@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Linux 版更新日志 · 儿童安全桌面</title>
+<meta name="description" content="儿童安全桌面 Linux 端的更新记录：1.19.0 首发带来了什么，之后的口算移植、桌面环境、自带运行时打包等滚动更新分别解决了什么问题，以及各发行版的安装取舍。" />
+<style>
+  :root{
+    --purple:#E2603D; --purple-d:#B4552F; --teal:#2FB8CE;
+    --ink:#3A2B22; --soft:#7A8290; --bg:#FDF6EC; --card:#fff;
+    --grad:linear-gradient(135deg,#F2A03D 0%,#E2603D 100%);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:var(--ink);
+       background:var(--bg);line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--purple);text-decoration:none}
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px}
+
+  .hero{padding:52px 0 10px}
+  .hero h1{font-size:38px;font-weight:900;letter-spacing:1px}
+  .hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{margin-top:14px;font-size:17px;color:var(--soft);max-width:680px}
+  .hero p.lead b{color:var(--purple)}
+  .meta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .pill{background:#fff;border:1px solid #F6E0C9;border-radius:999px;padding:7px 15px;
+        font-size:13.5px;font-weight:700;color:var(--purple-d)}
+
+  .list{padding:14px 0 60px}
+  .rel{display:grid;grid-template-columns:104px 1fr;gap:22px;padding:26px 0;position:relative}
+  .rel + .rel{border-top:1px solid #EADFFB}
+  .rel .side{position:relative;padding-left:18px}
+  .rel .side::before{content:"";position:absolute;left:0;top:9px;width:10px;height:10px;border-radius:50%;
+                     background:var(--grad);box-shadow:0 0 0 4px #FBEEDF}
+  /* 时间线竖线：只在连续多个版本之间画 */
+  .rel .side::after{content:"";position:absolute;left:4px;top:24px;bottom:-46px;width:2px;
+                    background:linear-gradient(#F6DFC7,#FCF1E3)}
+  .rel:last-of-type .side::after{display:none}
+  .rel .vno{font-size:26px;font-weight:900;color:var(--purple);line-height:1.1}
+  .rel .date{font-size:12.5px;color:var(--soft);margin-top:4px}
+  .rel .code{font-size:12px;color:#A7A0B8;margin-top:2px}
+  .rel .body h2{font-size:20px;font-weight:800;line-height:1.4}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 12px}
+  .tag{font-size:12px;font-weight:800;border-radius:7px;padding:3px 9px}
+  .t-new{background:#E6F6EC;color:#1B7A3E}
+  .t-fix{background:#FFF0E3;color:#B45309}
+  .t-opt{background:#FBEEDF;color:#B4552F}
+  .t-law{background:#FBEEDF;color:#8C4A2A}
+  .t-key{background:#FDE7E7;color:#B3261E}
+  .t-first{background:#FFF6DA;color:#8A6100}
+  .rel ul{list-style:none;display:grid;gap:7px}
+  .rel li{position:relative;padding-left:17px;font-size:15px;color:#3E4A54}
+  .rel li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;
+                  border-radius:50%;background:#EFD3BB}
+  .rel .warn{margin-top:12px;background:#FFF8E1;border-left:3px solid #FB8C00;
+             border-radius:0 10px 10px 0;padding:10px 14px;font-size:14px;color:#6B4E00}
+
+  /* 滚动更新：没有跳版本号的那批改动 */
+  .roll{margin-top:34px}
+  .roll>h2{font-size:20px;font-weight:800}
+  .roll>.hint{margin:8px 0 6px;font-size:14px;color:var(--soft)}
+  .rit{display:grid;grid-template-columns:104px 1fr;gap:22px;padding:20px 0;
+       border-top:1px solid #EADFFB}
+  .rit:first-of-type{border-top:none}
+  .rit .rd{font-size:13px;font-weight:800;color:var(--purple-d);padding-top:3px}
+  .rit h3{font-size:17px;font-weight:800;margin-bottom:8px}
+  .rit ul{list-style:none;display:grid;gap:7px}
+  .rit li{position:relative;padding-left:17px;font-size:15px;color:#3E4A54}
+  .rit li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;
+                  border-radius:50%;background:#EFD3BB}
+
+  /* 说明块：已知限制 / 还没做 / 怎么装 */
+  .box{background:#fff;border-radius:18px;padding:22px 24px;margin:26px 0;
+       box-shadow:0 10px 28px rgba(176,96,54,.08)}
+  .box h2{font-size:18px;font-weight:800;margin-bottom:6px}
+  .box .say{font-size:14.5px;color:var(--soft);margin-bottom:12px}
+  .box ul{list-style:none;display:grid;gap:8px}
+  .box li{position:relative;padding-left:18px;font-size:14.8px;color:#3E4A54}
+  .box li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;
+                  border-radius:50%;background:#F0C9A8}
+  .box code{background:#FBF1E6;border-radius:5px;padding:1px 5px;font-size:13.5px}
+
+  .tail{background:#fff;border-radius:24px;padding:30px;text-align:center;
+        box-shadow:0 12px 34px rgba(176,96,54,.1);margin:34px 0 60px}
+  .tail h3{font-size:20px;margin-bottom:8px}
+  .tail p{color:var(--soft);font-size:14.5px;margin-bottom:18px}
+  .tail .links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .tail a{padding:11px 22px;border-radius:22px;font-weight:700;font-size:15px}
+  .tail .primary{background:var(--grad);color:#fff;box-shadow:0 8px 20px rgba(214,110,74,.3)}
+  .tail .ghost{background:#FCF1E3;color:var(--purple)}
+
+  footer{background:#3A2A20;color:#EFE1D0;padding:30px 0;font-size:13.5px;text-align:center}
+  footer a{color:#F0C8AC;margin:0 8px}
+
+  @media(max-width:720px){
+    .hero{padding:34px 0 6px}
+    .hero h1{font-size:28px}
+    .rel,.rit{grid-template-columns:1fr;gap:10px}
+    .rel .side{display:flex;align-items:baseline;gap:10px;padding-left:18px}
+    .rel .side::before{top:8px}
+    .rel .vno{font-size:22px}
+    .rel .date,.rel .code{margin:0}
+    .rel .body h2{font-size:18px}
+    .rel li,.rit li{font-size:14.6px}
+    .rit .rd{padding-top:0}
+    .box{padding:18px}
+    .tail{padding:22px}
+  }
+</style>
+<link rel="canonical" href="https://kids.siguangblog.cc/changelog-linux.html" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<meta name="theme-color" content="#E2603D" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="儿童安全桌面" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:url" content="https://kids.siguangblog.cc/changelog-linux.html" />
+<meta property="og:title" content="Linux 版更新日志 · 儿童安全桌面" />
+<meta property="og:description" content="儿童安全桌面 Linux 端的更新记录：1.19.0 首发带来了什么，之后的口算移植、桌面环境、自带运行时打包等滚动更新分别解决了什么问题，以及各发行版的安装取舍。" />
+<meta property="og:image" content="https://kids.siguangblog.cc/assets/header.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kids.siguangblog.cc/assets/header.png" />
+<link rel="stylesheet" href="assets/site-nav.css"/>
+</head>
+<body>
+
+<header class="nav" id="siteNav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/icon.png" alt="儿童安全桌面图标"/>儿童安全桌面</a>
+    <details class="navmenu">
+      <summary class="menu-toggle" aria-label="展开站点导航">
+        <span class="mt-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="mt-text">菜单</span>
+      </summary>
+      <nav class="menu-panel" aria-label="站点导航">
+      <div class="menu-group">
+        <p class="menu-title">了解产品</p>
+        <a href="index.html">首页</a>
+        <a href="index.html#features">功能</a>
+        <a href="index.html#screens">界面</a>
+        <a href="index.html#parent">家长守护</a>
+        <a href="index.html#safety">安全</a>
+      </div>
+      <div class="menu-group">
+        <p class="menu-title">更新日志</p>
+        <a href="changelog.html">Windows 与 Android</a>
+        <a href="changelog-linux.html" aria-current="page">Linux</a>
+        <a href="changelog-harmony.html">鸿蒙 HarmonyOS</a>
+        <a href="changelog-ios.html">iOS</a>
+      </div>
+      <div class="menu-group">
+        <p class="menu-title">安装与帮助</p>
+        <a href="download.html">下载部署</a>
+        <a href="linux.html">Linux 安装</a>
+        <a href="linux-help.html">Linux 排障手册</a>
+        <a href="comments.html">家长评价</a>
+        <a href="feedback.html">反馈与问卷</a>
+      </div>
+      <div class="menu-group">
+        <p class="menu-title">文档与合规</p>
+        <a href="permissions.html">权限说明</a>
+        <a href="privacy.html">隐私政策</a>
+        <a href="care-sources.html">内容来源</a>
+        <a href="about.html">关于</a>
+        <a href="https://gitee.com/lafxluc/kids-safe-desktop" class="ext" target="_blank" rel="noopener">Gitee 源码</a>
+        <a href="https://github.com/lafxkl/kids-safe-desktop" class="ext" target="_blank" rel="noopener">GitHub 源码</a>
+      </div>
+      </nav>
+    </details>
+    <a class="nav-cta" href="download.html">立即下载</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Linux 更新<span>日志</span></h1>
+    <p class="lead">Linux 端是单独维护的：会话层、桌面环境、内容包都按发行版实际情况重写，版本号不跟 Windows / Android 同步。下面分两段记——<b>跳了版本号的</b>，和<b>没跳但已发出去的</b>。</p>
+    <div class="meta-row">
+      <span class="pill">当前 1.19.0</span>
+      <span class="pill">首发 2026-11-21</span>
+      <span class="pill">最近改动 2026-12-01</span>
+      <span class="pill">X11 / Wayland 双会话</span>
+    </div>
+    <div class="plats">
+      <a href="changelog.html">Windows 与 Android</a>
+      <a href="changelog-linux.html" class="on">Linux</a>
+      <a href="changelog-harmony.html">鸿蒙 HarmonyOS</a>
+      <a href="changelog-ios.html">iOS</a>
+    </div>
+  </div>
+</section>
+
+<section class="list">
+  <div class="wrap">
+
+    <article class="rel">
+      <div class="side">
+        <div class="vno">1.19.0</div>
+        <div class="date">2026-11-21</div>
+        <div class="code">首个发行版</div>
+      </div>
+      <div class="body">
+        <h2>第一个 Linux 版：登录进去就是一个受控桌面</h2>
+        <div class="tags"><span class="tag t-new">新增</span><span class="tag t-key">重点</span></div>
+        <ul>
+          <li><b>两套会话入口都注册到登录界面</b>：X11 与 Wayland 各一份 <code>.desktop</code>，在显示管理器里选中「儿童安全桌面」就进儿童环境。Wayland 下 QtWebEngine 走 XWayland，网页小游戏照常开。</li>
+          <li><b>会话崩了会自己回来</b>：桌面进程被守护进程盯着，异常退出后自动重新拉起并回到桌面；只有家长在后台点「退出会话」才算真正结束，孩子关不掉。</li>
+          <li><b>桌面本身</b>：应用白名单、每日时长、护眼柔光、头像与昵称。应用全部收进抽屉，桌面只留系统图标，减少「随手点开」的机会。</li>
+          <li><b>家长后台</b>：4 位 PIN 验证、临时延长时长、按应用勾选白名单、重置 PIN、退出会话。设置存在本机，不上传。</li>
+          <li><b>内容</b>：安全学堂 10 个主题、故事屋（可接自建服务端）、15 款网页小游戏、红白机（SimpleNes）。故事屋与网页游戏都跑在 QtWebEngine 里，不依赖系统浏览器。</li>
+          <li><b>打包</b>：<code>scripts/build-deb.sh</code> 在本机产出 <code>kidssafe_1.19.0_amd64.deb</code>，依赖写进 <code>Depends</code>，缺 Qt6 / KF6 的机器 apt 会直接报缺哪个包，不会装完才黑屏。官网不发预编译包——发行版太多，一个包覆盖不了几种机器。</li>
+        </ul>
+        <div class="warn">Linux 版没有「替换系统桌面」这一步：它是显示管理器里的一个独立会话，家长账户照常可以登录自己的桌面，孩子账户只会进儿童环境。想彻底隔离，给两个账户分设不同的会话即可。</div>
+      </div>
+    </article>
+
+    <div class="roll">
+      <h2>滚动更新</h2>
+      <p class="hint">Linux 端在这些改动之后没有跳版本号，所以「装的是哪一版」不能只看 <code>1.19.0</code>，要看构建日期（<code>kidssafe --version</code> 会打印构建时间）。下一次正式发版会把版本号补上，并把这段时间的改动写进版本条目。</p>
+      <div class="rit">
+        <div class="rd">2026-12-01</div>
+        <div>
+          <h3>故事屋默认连官方服务器，学习世界·口算练习移植过来</h3>
+          <ul>
+            <li>故事屋不再要求家长先填服务端地址，默认 <code>https://api.siguangblog.cc</code>；想用自己的服务器，在家长后台改基址即可。</li>
+            <li>口算练习按年级出题：1–4 年级现场生成、5 年级以上读题库；答完当场判对错，判分规则与 Windows / Android 共用同一套归一化逻辑（全角、空格、多写法都算对）。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="rit">
+        <div class="rd">2026-11-30</div>
+        <div>
+          <h3>所有接口统一到一个基址</h3>
+          <ul>
+            <li>更新检查、日志上传、意见反馈、故事屋原来各写一份地址，现在统一走 <code>https://api.siguangblog.cc</code>；局域网自建服务端仍支持 <code>http://192.168.x.x</code>，按地址类型自动选协议。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="rit">
+        <div class="rd">2026-11-27</div>
+        <div>
+          <h3>桌面环境补齐：文件管理器、终端、任务管理器</h3>
+          <ul>
+            <li>文件管理器：新建文件 / 文件夹改成先起名再创建（原来建完再改名，中途取消会留下空文件）；图标右键可打开、重命名、删除。</li>
+            <li>终端：中文不再显示成方块（按首字节判断 UTF-8 长度再解码，而不是固定按 2 字节切）；修好「打字变空行」；补上光标，并把 PTY 窗口尺寸同步给子进程。</li>
+            <li>任务管理器：能看当前会话里的进程并结束，卡死时不用切 tty 敲命令。</li>
+            <li>顺便修了桌面白屏：某个右键菜单组件里 <code>font.pixelSize</code> 赋了小数，整个 QML 编译失败，表现是整页白。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="rit">
+        <div class="rd">2026-11-27</div>
+        <div>
+          <h3>自带运行时打包：用户不用先装一屏 qt6-* 包</h3>
+          <ul>
+            <li><code>bundle-runtime.sh</code> 把 Qt、KF6、QtWebEngine 一起打进 deb / tgz，装完直接能用，代价是包体变大。</li>
+            <li>薄包（<code>build-deb.sh</code>）保留：系统里已经有 Qt 6.5+ 的机器，装薄包更省空间，也避免和发行版自带的 Qt 打架。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="rit">
+        <div class="rd">2026-11-26</div>
+        <div>
+          <h3>儿童编程 32 关、作业判题、学习情况上报，华容道与象棋联机</h3>
+          <ul>
+            <li>儿童编程 32 关：拼指令块 → 运行看结果，关卡从顺序执行一路到循环与条件。</li>
+            <li>作业判题复用共享库的判分规则，家长拍不了照也没关系，题目在本地。</li>
+            <li>学习情况按天汇总，家长后台能看到练了什么、错了哪几类。</li>
+            <li>华容道与国际象棋支持局域网联机：一台开房，另一台填地址进。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>怎么装、装哪个包</h2>
+      <p class="say">两条路，按机器情况选，都要在自己机器上构建——官网不发预编译包，发行版太多，一个包覆盖不了几种机器。</p>
+      <ul>
+        <li><b>自带运行时</b>：<code>scripts/bundle-runtime.sh --deb</code> 把 Qt、KF6、QtWebEngine 一起打进包里，不依赖系统 Qt，适合大多数桌面发行版。</li>
+        <li><b>薄包</b>：<code>scripts/build-deb.sh</code>，系统已有 Qt 6.5+ 与 KF6 时用，装完体积小，但缺包会启动失败——先跑 <code>scripts/check-host.sh</code> 自检。</li>
+        <li>从源码编译见 <a href="linux.html">Linux 安装页</a>；起不来、没声音、内容不出现这类问题按现象查 <a href="linux-help.html">Linux 排障手册</a>。</li>
+      </ul>
+    </div>
+
+    <div class="tail">
+      <h3>Linux 版怎么装？</h3>
+      <p>两条路：自带运行时的 deb，或者按发行版编译。装之前先跑一次环境自检，能省掉大半黑屏问题。</p>
+      <div class="links">
+        <a class="primary" href="linux.html">看安装步骤</a>
+        <a class="ghost" href="linux-help.html">排障手册</a>
+        <a class="ghost" href="changelog.html">Windows / Android 日志</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    © 2026 儿童安全桌面 ·
+    <a href="index.html">首页</a>
+    <a href="download.html">下载部署</a>
+    <a href="about.html">关于我们</a>
+    <a href="changelog.html">更新日志</a>
+    <a href="care-sources.html">内容来源</a>
+    <a href="privacy.html">隐私政策</a>
+    <a href="https://pd.qq.com/s/doahjnw75" target="_blank" rel="noopener">QQ 频道</a>
+    <a href="https://gitee.com/lafxluc/kids-safe-desktop" target="_blank" rel="noopener">Gitee 源码</a>
+  </div>
+</footer>
+
+<script src="assets/site-nav.js" defer></script>
+</body>
+</html>
