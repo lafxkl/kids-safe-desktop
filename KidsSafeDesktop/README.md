@@ -22,6 +22,20 @@
 | `Scripts/` | 发布、安装包、部署、隐私政策导出、PDF 转页图等 PowerShell / Python 工具 |
 | `Docs/` | 设计文档、技术文档、更新记录、账号体系、实时下发通道、上架材料、**开机自启与快捷键拦截**、**用户反馈与问卷** |
 
+## 插件
+
+外部能力（比如接入大模型问答）走**声明式插件**：一个目录 + `plugin.json`，运行时按清单发一次
+HTTP / WebSocket 请求并取回一段文本。**不加载第三方 DLL** —— iOS 审核 2.5.2 不允许运行期下发
+可执行代码，而且让陌生程序集跑在装着孩子日记的进程里，与本项目的底线冲突。
+
+| 位置 | 作用 |
+|---|---|
+| `../KidsSafePlugins/` | 运行时，不依赖 MAUI，因此能在命令行里验 |
+| `../KidsSafePlugins.Cli/` | `ksplugin validate` / `ksplugin run`，改清单不用重新打包 |
+| `KidsSafeShared/Pages/PluginPage.xaml` | 插件中心（家长中心进入），默认关闭，界面对着清单生成 |
+| `Resources/Raw/plugins/` | 随包示例（讯飞星火），首次进入自动铺到 `AppData/plugins` |
+| `Docs/插件开发指南.md` | 字段表、四种鉴权、模板变量、JSONPath 子集、报错对照、红线 |
+
 ## 儿童模式怎么锁住的（三端对照）
 
 | 手段 | Windows | Linux | Android |

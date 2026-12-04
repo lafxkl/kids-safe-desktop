@@ -104,3 +104,5 @@ desktop.ini
 !/KidsSafeShared/
 !/KidsSafeParent/
 !/KidsSafeServer/
+!/KidsSafePlugins/
+!/KidsSafePlugins.Cli/

@@ -1,0 +1,4 @@
+{
+  "_说明": "随包内置的示例插件。首次打开插件中心时，这里列出的目录会被铺到 AppData/plugins/ 下（已存在则不覆盖）。新增示例只需加一个目录名，并把目录放进 Resources/Raw/plugins/。",
+  "samples": ["xfyun-spark"]
+}

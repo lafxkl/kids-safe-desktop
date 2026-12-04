@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="KidsSafeDesktop.Pages.PluginPage"
+             Title="插件中心"
+             BackgroundColor="#F5F7FA">
+
+    <!-- 页面主体在代码里生成：每个插件的密钥字段数量与名称都来自它的清单，
+         用 XAML 绑定要绕一大圈 CollectionView + DataTemplate，反而更难读。 -->
+    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="12">
+
+        <Border Grid.Row="0" BackgroundColor="White" StrokeThickness="0"
+                StrokeShape="RoundRectangle 16" Padding="14">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="🧩 插件" FontSize="15" FontAttributes="Bold" TextColor="#263238" />
+                <Label FontSize="12" TextColor="#546E7A" LineBreakMode="WordWrap"
+                       Text="插件给应用加新能力（比如接入大模型问答）。装在这里的插件默认关闭，打开前请先读它的数据说明。" />
+                <Label x:Name="RootLabel" FontSize="11" TextColor="#90A4AE"
+                       LineBreakMode="CharacterWrap" />
+                <Label FontSize="11" TextColor="#EF6C00" LineBreakMode="WordWrap"
+                       Text="⚠️ 启用联网插件后，你在插件里输入的内容会发到插件指定的服务器。孩子的日记、成绩、相册不会被插件读取。" />
+            </VerticalStackLayout>
+        </Border>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout x:Name="Host" Spacing="12" Padding="0,0,0,28" />
+        </ScrollView>
+    </Grid>
+</ContentPage>

@@ -65,6 +65,11 @@ public static class MauiProgram
 		// 语音包仓库：本地缓存 + 服务端增量下载（视障辅助的全程语音提示）
 		builder.Services.AddSingleton<IVoicePackStore, VoicePackStore>();
 
+		// 插件中心：外部能力（如大模型问答）用「清单 + 声明式请求」接入。
+		// 不加载第三方 DLL —— iOS 审核指南 2.5.2 不允许运行期下发可执行代码，
+		// 而且让陌生代码跑在装着孩子日记的进程里，本身就违背这个项目的底线。
+		builder.Services.AddSingleton<IPluginService, PluginService>();
+
 		// 平台服务
 #if ANDROID
 		builder.Services.AddSingleton<IAppCatalogService, Platforms.Android.AndroidAppCatalogService>();

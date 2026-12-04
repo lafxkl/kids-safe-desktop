@@ -57,6 +57,18 @@ public partial class ParentDashboardPage : ContentPage
         }
     }
 
+    private async void OnOpenPlugins(object sender, EventArgs e)
+    {
+        try
+        {
+            await Navigation.PushGuardedAsync(new PluginPage());
+        }
+        catch (Exception ex)
+        {
+            Helpers.NavFx.Log(ex);
+        }
+    }
+
     /// <summary>申请忽略电池优化，避免荣耀/华为等机型在切后台后直接清理进程。</summary>
     private void OnIgnoreBattery(object sender, EventArgs e)
     {

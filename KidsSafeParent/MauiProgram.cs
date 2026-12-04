@@ -32,6 +32,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<ITextbookService, TextbookService>();
         builder.Services.AddSingleton<IAccountService, AccountService>();
         builder.Services.AddSingleton<IEyeCareService, EyeCareService>();
+        // 插件中心：家长端目前没有入口，但页面在共享库里，先把服务备好，
+        // 免得哪天把入口接过来时因为解析不到依赖而在运行时炸掉
+        builder.Services.AddSingleton<IPluginService, PluginService>();
 
         // ── 家长端用不到的设备能力，注册空实现 ────────────────────────────
         // 家长端不枚举孩子设备上装了哪些应用、不启动外部应用、不锁定屏幕、

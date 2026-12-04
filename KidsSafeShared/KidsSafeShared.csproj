@@ -30,6 +30,12 @@
 		<PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.3" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<!-- 插件运行时。刻意做成不依赖 MAUI 的独立工程：
+		     一套逻辑既能在 App 里跑，也能用命令行工具验，不用为改一行清单重新打包。 -->
+		<ProjectReference Include="..\KidsSafePlugins\KidsSafePlugins.csproj" />
+	</ItemGroup>
+
 	<!-- 安卓签名（keystore 口令）属于 App 工程，共享库不参与签名，故此处不引用 Signing.props。 -->
 
 </Project>

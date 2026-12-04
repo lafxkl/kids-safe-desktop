@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- 插件运行时。
+	     刻意不引用 MAUI：插件引擎只做「读清单 → 拼请求 → 发出去 → 取回文本」，
+	     平台相关的东西（密钥存哪、开关记哪）由 App 层用接口注入。
+	     好处是这套逻辑能在命令行里直接跑，验插件不用把整个 App 编一遍。
+	     目标框架是 net10.0 而不是 net10.0-android：net10.0-android / -windows /
+	     -ios 都能引用它，反过来不行。 -->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<RootNamespace>KidsSafeDesktop.Plugins</RootNamespace>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<LangVersion>latest</LangVersion>
+		<InvariantGlobalization>true</InvariantGlobalization>
+	</PropertyGroup>
+
+</Project>

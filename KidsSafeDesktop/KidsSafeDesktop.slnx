@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="../KidsSafePlugins/KidsSafePlugins.csproj" />
+  <Project Path="../KidsSafePlugins.Cli/KidsSafePlugins.Cli.csproj" />
   <Project Path="../KidsSafeServer/KidsSafeServer.csproj" />
   <Project Path="../KidsSafeShared/KidsSafeShared.csproj" />
   <Project Path="../KidsSafeParent/KidsSafeParent.csproj" />

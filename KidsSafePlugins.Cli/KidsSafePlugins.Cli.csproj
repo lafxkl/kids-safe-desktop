@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- 插件开发用命令行：不启动 App 也能验清单、跑一次真实调用。
+	     开发者改完 plugin.json，用 dotnet run 加 run 子命令就能看到结果，
+	     不用每次重新打包装到手机上试，那是十几分钟一轮的反馈周期。 -->
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<RootNamespace>KidsSafeDesktop.Plugins.Cli</RootNamespace>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<LangVersion>latest</LangVersion>
+		<InvariantGlobalization>true</InvariantGlobalization>
+		<AssemblyName>ksplugin</AssemblyName>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\KidsSafePlugins\KidsSafePlugins.csproj" />
+	</ItemGroup>
+
+</Project>

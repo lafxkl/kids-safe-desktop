@@ -444,6 +444,18 @@
                     </VerticalStackLayout>
                 </Frame>
 
+                <!-- 插件中心：外部能力接入。默认关闭，启用前必须先给家长看数据说明 -->
+                <Frame BackgroundColor="#F3E5F5" CornerRadius="16" Padding="16" HasShadow="False"
+                      BorderColor="#CE93D8">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="🧩 插件" FontSize="18" FontAttributes="Bold" TextColor="#4A148C" />
+                        <Label Text="给应用加新能力，比如接入大模型问答。插件默认关闭，启用时会先告诉你输入的内容会发到哪台服务器。"
+                               FontSize="13" TextColor="#6A1B9A" LineBreakMode="WordWrap" />
+                        <Button Text="打开插件中心" FontSize="15" BackgroundColor="#6A1B9A" TextColor="White"
+                                CornerRadius="12" HeightRequest="48" Clicked="OnOpenPlugins" />
+                    </VerticalStackLayout>
+                </Frame>
+
                 <!-- 反馈与问卷：数据直接进官网，不经过家长自建服务器 -->
                 <Frame BackgroundColor="#FFFFFF" CornerRadius="16" Padding="16" HasShadow="False"
                       BorderColor="#FFE0B2">
