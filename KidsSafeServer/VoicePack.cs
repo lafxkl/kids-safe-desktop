@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Text.Json;
 
 namespace KidsSafeServer;
@@ -83,6 +84,72 @@ public static class VoicePack
         catch (Exception)
         {
             return 0;
+        }
+    }
+
+    /// <summary>
+    /// 把整个语音包打成一个 zip，返回文件路径（没有语音包时返回 null）。
+    ///
+    /// 为什么需要它：语音包是 200 多个 20 KB 的小文件，逐条下载时每条都要付一次
+    /// TCP + TLS 的往返。实测这台服务器单条请求 TTFB 约 1 秒、整条 3.5 秒，
+    /// 197 条在 8 并发下也要 86 秒 —— 界面上就是「正在检查更新…」卡两分钟。
+    /// 换成一次 4.7 MB 的请求，RTT 只付一次，通常 5 秒内完成。
+    ///
+    /// mp3 本身已压缩，这里用 NoCompression 存储（几乎不耗 CPU、几秒出包），
+    /// 只为了「合并成一次传输」。产物按版本缓存，版本没变不重打。
+    /// </summary>
+    public static string? GetBundlePath(string webRoot)
+    {
+        var dir = Dir(webRoot);
+        var manifest = Path.Combine(dir, "manifest.json");
+        if (!File.Exists(manifest)) return null;
+
+        var version = Version(webRoot);
+        if (version <= 0) return null;
+
+        var cacheDir = Path.Combine(Path.GetTempPath(), "kidssafe-voicepack");
+        var zipPath = Path.Combine(cacheDir, $"voicepack-v{version}.zip");
+
+        lock (Sync)
+        {
+            try
+            {
+                Directory.CreateDirectory(cacheDir);
+                var stamp = File.GetLastWriteTimeUtc(manifest);
+
+                if (File.Exists(zipPath) && File.GetLastWriteTimeUtc(zipPath) >= stamp)
+                    return zipPath;
+
+                var tmp = zipPath + ".tmp";
+                if (File.Exists(tmp)) File.Delete(tmp);
+
+                using (var fs = File.Create(tmp))
+                using (var zip = new ZipArchive(fs, ZipArchiveMode.Create))
+                {
+                    foreach (var file in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories))
+                    {
+                        var rel = Path.GetRelativePath(dir, file).Replace('\\', '/');
+                        var entry = zip.CreateEntry(rel, CompressionLevel.NoCompression);
+                        entry.LastWriteTime = File.GetLastWriteTime(file);
+                        using var es = entry.Open();
+                        using var src = File.OpenRead(file);
+                        src.CopyTo(es);
+                    }
+                }
+
+                File.Move(tmp, zipPath, overwrite: true);
+
+                // 清掉旧版本的包：磁盘不大，但也没必要攒着
+                foreach (var old in Directory.EnumerateFiles(cacheDir, "voicepack-v*.zip"))
+                    if (!string.Equals(old, zipPath, StringComparison.Ordinal))
+                        try { File.Delete(old); } catch { }
+
+                return zipPath;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
     }
 

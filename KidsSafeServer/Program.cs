@@ -743,6 +743,25 @@ app.MapGet("/api/voicepack/manifest", (int? version, HttpContext ctx, IWebHostEn
     return Results.Bytes(bytes, "application/json; charset=utf-8");
 });
 
+// 整包下载：客户端一次拿全量，避免 200 次小请求的往返开销。
+// 老客户端不认这个地址，仍走逐条下载，所以不删任何旧接口。
+app.MapGet("/api/voicepack/bundle", (HttpContext ctx, IWebHostEnvironment env) =>
+{
+    var root = env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot");
+    var path = VoicePack.GetBundlePath(root);
+    if (path is null)
+        return Results.NotFound(new { ok = false, available = false, error = "服务端还没有语音包" });
+
+    var version = VoicePack.Version(root);
+    var etag = $"\"vpb{version}\"";
+    ctx.Response.Headers.ETag = etag;
+    if (string.Equals(ctx.Request.Headers.IfNoneMatch.ToString(), etag, StringComparison.Ordinal))
+        return Results.StatusCode(StatusCodes.Status304NotModified);
+
+    // enableRangeProcessing：弱网断了可以续传，不用从 0 重来
+    return Results.File(path, "application/zip", "voicepack.zip", enableRangeProcessing: true);
+});
+
 // 短地址，方便口头告诉家长 / 打印在二维码里
 app.MapGet("/download", () => Results.Redirect("/download.html"));
 app.MapGet("/docs", () => Results.Redirect("/docs.html"));

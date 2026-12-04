@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.IO.Compression;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -56,7 +58,14 @@ public interface IVoicePackStore
     /// 点按钮本身就是明确意图，此时连一次服务器既合理，也是家长验证网络通不通的唯一手段。
     /// </param>
     /// <param name="ct">取消令牌。</param>
-    Task<bool> SyncAsync(bool force = false, CancellationToken ct = default);
+    /// <param name="progress">
+    /// 整包下载进度（已下载字节 / 总字节）。总字节未知时为 -1。
+    /// 逐条补下载时不报进度：那种情况一次只差几条，没必要惊动界面。
+    /// </param>
+    Task<bool> SyncAsync(
+        bool force = false,
+        IProgress<(long done, long total)>? progress = null,
+        CancellationToken ct = default);
 
     /// <summary>取某条音频的本地绝对路径；没有返回 null。</summary>
     string? PathOf(string key);
@@ -77,6 +86,19 @@ public sealed class VoicePackStore : IVoicePackStore
     {
         Timeout = TimeSpan.FromSeconds(25),
     };
+
+    /// <summary>
+    /// 整包下载专用的客户端：4.7 MB 在弱网下 25 秒不一定下完，
+    /// 用 25 秒的默认值会让「正在下载」直接变成失败。5 分钟只是兜底，
+    /// 真正的超时由操作系统的 TCP 栈与下面的取消令牌控制。
+    /// </summary>
+    private static readonly HttpClient HttpBundle = new()
+    {
+        Timeout = TimeSpan.FromMinutes(5),
+    };
+
+    /// <summary>整包缓冲：太大浪费内存，太小下载慢。</summary>
+    private const int BundleBufferSize = 81920;
 
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -252,7 +274,10 @@ public sealed class VoicePackStore : IVoicePackStore
     // 服务端同步
     // ------------------------------------------------------------------
 
-    public async Task<bool> SyncAsync(bool force = false, CancellationToken ct = default)
+    public async Task<bool> SyncAsync(
+        bool force = false,
+        IProgress<(long done, long total)>? progress = null,
+        CancellationToken ct = default)
     {
         // 家长没开语音提示就不该产生任何网络请求：
         // 语音包是可选资源，不做「反正用不上也先下载 5 MB」这种事，
@@ -303,7 +328,31 @@ public sealed class VoicePackStore : IVoicePackStore
                 return true;
             }
 
-            // 拉清单
+            // 整包优先。语音包是 200 多个 20 KB 的小文件，逐条下载每条都要付一次
+            // TCP+TLS 往返：实测单条 3.5 秒，197 条即便 8 并发也要 86 秒，
+            // 界面上就是「正在检查更新…」卡到家长以为死了。整包只付一次往返。
+            var bundle = await FetchBundleAsync(baseUrl, serverVersion, progress, ct).ConfigureAwait(false);
+            if (bundle == BundleResult.Done)
+            {
+                LoadLocal();
+                if (_clips.Count > 0)
+                {
+                    LastSyncError = null;
+                    AppLog.I("语音", $"语音包整包更新完成：本地 {_clips.Count} 条 v{_version}");
+                    return true;
+                }
+                // 解压完一条都没读到：继续走逐条，至少能救回一部分
+                AppLog.W("语音", "整包已下载但清单读不出，转为逐条补齐");
+            }
+            else if (bundle == BundleResult.Failed)
+            {
+                // 网络是真断了：这时候再去逐条下载，只会让家长多等两分钟才看到同样的错误
+                LastSyncError ??= "语音包下载失败，请检查网络";
+                AppLog.W("语音", $"语音包整包下载失败：{LastSyncError}");
+                return false;
+            }
+
+            // 拉清单（老服务端没有整包接口时走这里）
             using var resp = await Http
                 .GetAsync($"{baseUrl}/api/voicepack/manifest?version={_version}", ct)
                 .ConfigureAwait(false);
@@ -391,6 +440,149 @@ public sealed class VoicePackStore : IVoicePackStore
         {
             _syncGate.Release();
         }
+    }
+
+    /// <summary>整包下载的结果。三者要分开：只有 Unsupported 才值得退回逐条。</summary>
+    private enum BundleResult
+    {
+        /// <summary>下完并解压成功。</summary>
+        Done,
+        /// <summary>服务端没有这个接口（老版本），可以退回逐条下载。</summary>
+        Unsupported,
+        /// <summary>网络/服务端出错，逐条也一样会失败，别让家长再等两分钟。</summary>
+        Failed,
+    }
+
+    /// <summary>
+    /// 整包下载：一次拿全量 zip，解压覆盖同名文件。
+    ///
+    /// 不做「先清空目录」：解压到一半断网时，清空等于把孩子现有的语音全删了。
+    /// 覆盖写则最差也只是部分文件是新的，旧的仍在，界面不至于突然变哑。
+    /// </summary>
+    private async Task<BundleResult> FetchBundleAsync(
+        string baseUrl,
+        int serverVersion,
+        IProgress<(long done, long total)>? progress,
+        CancellationToken ct)
+    {
+        // 文件名带版本号：服务端出了新版，旧版本的下了一半的半成品自动作废，
+        // 不会出现「拿 v2 的头拼 v3 的身子」这种永远解压不了的残file。
+        var part = Path.Combine(Dir, $"voicepack-v{serverVersion}.zip.part");
+        var manifest = Path.Combine(Dir, ManifestName);
+        var backup = manifest + ".old";
+
+        try
+        {
+            // 断点续传：弱网下 4.8 MB 一次下不完是常态，断了下次接着下。
+            // 不带这个，一个连接质量差的家庭会永远停在 30% —— 每次重来都从头开始。
+            var have = File.Exists(part) ? new FileInfo(part).Length : 0;
+
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}/api/voicepack/bundle");
+            if (have > 0) req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(have, null);
+
+            using var resp = await HttpBundle
+                .SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct)
+                .ConfigureAwait(false);
+
+            if (resp.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed)
+                return BundleResult.Unsupported;
+
+            // 206 = 接着上次下；200 = 服务端不支持续传，只能从头来
+            var resumed = resp.StatusCode == HttpStatusCode.PartialContent && have > 0;
+            if (!resp.IsSuccessStatusCode && !resumed)
+            {
+                LastSyncError = $"服务端返回 {(int)resp.StatusCode}";
+                return BundleResult.Failed;
+            }
+
+            var bodyTotal = resp.Content.Headers.ContentLength ?? -1;
+            var total = resumed && bodyTotal > 0 ? have + bodyTotal : bodyTotal;
+            var got = resumed ? have : 0;
+            progress?.Report((got, total));
+
+            var lastReport = got;
+            await using (var src = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false))
+            await using (var dst = new FileStream(part, resumed ? FileMode.Append : FileMode.Create,
+                             FileAccess.Write, FileShare.None, BundleBufferSize, useAsync: true))
+            {
+                var buf = new byte[BundleBufferSize];
+                int n;
+                while ((n = await src.ReadAsync(buf.AsMemory(0, buf.Length), ct).ConfigureAwait(false)) > 0)
+                {
+                    await dst.WriteAsync(buf.AsMemory(0, n), ct).ConfigureAwait(false);
+                    got += n;
+                    // 每 256 KB 报一次：UI 刷新太密反而卡，太稀又看不出在动
+                    if (got - lastReport >= 262144 || (total > 0 && got >= total))
+                    {
+                        lastReport = got;
+                        progress?.Report((got, total));
+                    }
+                }
+            }
+
+            // 长度对不上就当作没下完，把半成品留着下次续
+            if (total > 0 && got < total)
+            {
+                LastSyncError = "语音包没下完，下次会接着下";
+                return BundleResult.Failed;
+            }
+
+            if (got < 1024)
+            {
+                LastSyncError = "语音包文件不完整";
+                SafeDelete(part);
+                return BundleResult.Failed;
+            }
+
+            // 备份清单：解压中途失败还能退回旧版本，而不是「文件是半截、清单却是新的」
+            try { if (File.Exists(manifest)) File.Copy(manifest, backup, overwrite: true); } catch { }
+
+            try
+            {
+                using var zip = ZipFile.OpenRead(part);
+                foreach (var entry in zip.Entries)
+                {
+                    if (string.IsNullOrEmpty(entry.Name)) continue;      // 目录项
+                    var rel = entry.FullName.Replace('\\', '/');
+                    if (rel.Contains("..", StringComparison.Ordinal)) continue;   // 防目录穿越
+
+                    var dest = Path.GetFullPath(Path.Combine(Dir, rel.Replace('/', Path.DirectorySeparatorChar)));
+                    if (!dest.StartsWith(Path.GetFullPath(Dir), StringComparison.OrdinalIgnoreCase)) continue;
+
+                    var folder = Path.GetDirectoryName(dest);
+                    if (!string.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
+                    entry.ExtractToFile(dest, overwrite: true);
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLog.W("语音", "整包解压失败，回退旧清单", ex);
+                try { if (File.Exists(backup)) File.Copy(backup, manifest, overwrite: true); } catch { }
+                SafeDelete(part);
+                LastSyncError = "语音包解压失败";
+                return BundleResult.Failed;
+            }
+
+            SafeDelete(part);
+            SafeDelete(backup);
+            return BundleResult.Done;
+        }
+        catch (OperationCanceledException)
+        {
+            SafeDelete(part);
+            throw;
+        }
+        catch (Exception ex)
+        {
+            SafeDelete(part);
+            LastSyncError = ex.Message;
+            return BundleResult.Failed;
+        }
+    }
+
+    private static void SafeDelete(string path)
+    {
+        try { if (File.Exists(path)) File.Delete(path); } catch { /* 下次启动会覆盖 */ }
     }
 
     private async Task<bool> FetchClipAsync(string baseUrl, Clip clip, CancellationToken ct)

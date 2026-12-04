@@ -570,11 +570,28 @@ public class ParentDashboardViewModel : BaseViewModel
     public async Task UpdateVoicePackAsync()
     {
         VoicePackStatus = "正在检查更新…";
+
+        // Progress<T> 在构造时捕获当前同步上下文，回调会自动回到 UI 线程。
+        // 之前这里没有进度，4.7 MB 的包在弱网下要下几十秒，界面一直是同一句话，
+        // 家长只能判断「卡死了」。
+        var progress = new Progress<(long done, long total)>(p =>
+        {
+            if (p.total > 0)
+            {
+                var pct = (int)Math.Clamp(p.done * 100 / p.total, 0, 100);
+                VoicePackStatus = $"正在下载语音包 {pct}%（{p.done / 1048576.0:0.0} / {p.total / 1048576.0:0.0} MB）…";
+            }
+            else
+            {
+                VoicePackStatus = $"正在下载语音包 {p.done / 1048576.0:0.0} MB…";
+            }
+        });
+
         try
         {
             // force：家长点了按钮，就不受「总开关关着」的拦截。
             // 否则关着开关时点这个按钮什么都不会发生，界面还一直停在旧结论上。
-            await ServiceProvider.Get<IVoicePackStore>().SyncAsync(force: true);
+            await ServiceProvider.Get<IVoicePackStore>().SyncAsync(force: true, progress: progress);
         }
         catch (Exception ex)
         {
