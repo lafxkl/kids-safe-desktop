@@ -28,6 +28,11 @@ OUT = ROOT / "Website" / "plugin-guide.html"
 SITE = "https://kids.siguangblog.cc"
 FILE = "plugin-guide.html"
 
+# 页面底部那个「下载示例清单」不指去 Gitee：外部仓库的深链接会撞登录/风控页，
+# 而且改一次文件链接就可能失效。这里把随包示例同步一份到 assets/，由本站直接给。
+SAMPLE_SRC = ROOT / "Resources" / "Raw" / "plugins" / "xfyun-spark" / "plugin.json"
+SAMPLE_OUT = ROOT / "Website" / "assets" / "xfyun-spark.plugin.json"
+
 CSS = """
   :root{
     --purple:#E2603D; --purple-d:#B4552F; --teal:#2FB8CE;
@@ -450,11 +455,11 @@ def build() -> str:
 
   <div class="tail">
     <h3>照着一个能跑的改，比从空白开始快</h3>
-    <p>仓库里的讯飞星火示例就是一份完整清单；改 <code>url</code> 和 <code>response</code> 就能接自己的接口。</p>
+    <p>下面这份就是随包示例，改 <code>url</code> 和 <code>response</code> 就能接自己的接口。</p>
     <div class="links">
-      <a class="primary" href="https://gitee.com/lafxluc/kids-safe-desktop/blob/main/KidsSafeDesktop/Resources/Raw/plugins/xfyun-spark/plugin.json" target="_blank" rel="noopener">看示例清单</a>
+      <a class="primary" href="assets/xfyun-spark.plugin.json" download="xfyun-spark.plugin.json">下载示例清单</a>
+      <a class="ghost" href="https://gitee.com/lafxluc/kids-safe-desktop" target="_blank" rel="noopener">源码仓库</a>
       <a class="ghost" href="download.html">下载部署</a>
-      <a class="ghost" href="changelog.html">更新日志</a>
     </div>
   </div>
 </section>
@@ -491,16 +496,31 @@ def main() -> int:
     out = build()
     old = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
 
-    if out == old:
-        print(f"  {OUT.name}: 已是最新")
+    # 示例清单也一起同步：页面上的「下载示例清单」就是这份文件。
+    # 走字节读写，别经过文本模式的换行转换——否则 Windows 上会把 LF 改成 CRLF，
+    # 副本和原件永远「不一致」。
+    sample = SAMPLE_SRC.read_bytes() if SAMPLE_SRC.exists() else None
+    old_sample = SAMPLE_OUT.read_bytes() if SAMPLE_OUT.exists() else b""
+    sample_stale = sample is not None and sample != old_sample
+
+    page_stale = out != old
+    if not page_stale and not sample_stale:
+        print("  页面与示例清单都是最新")
         return 0
 
     if a.check:
-        print(f"  {OUT.name}: 与 {SRC.name} 不同步，请跑一次生成")
+        if page_stale:
+            print(f"  {OUT.name}: 与 {SRC.name} 不同步，请跑一次生成")
+        if sample_stale:
+            print(f"  {SAMPLE_OUT.name}: 与随包示例不同步，请跑一次生成")
         return 1
 
-    OUT.write_text(out, encoding="utf-8")
-    print(f"  {OUT.name}: 已生成（{len(out.encode('utf-8')):,} B）")
+    if page_stale:
+        OUT.write_text(out, encoding="utf-8")
+        print(f"  {OUT.name}: 已生成（{len(out.encode('utf-8')):,} B）")
+    if sample_stale:
+        SAMPLE_OUT.write_bytes(sample)
+        print(f"  {SAMPLE_OUT.name}: 已同步（{len(sample):,} B）")
     return 0
 
 

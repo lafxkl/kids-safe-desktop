@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "xfyun-spark",
+  "name": "讯飞星火（可定制）",
+  "version": "1.0.0",
+  "author": "示例插件",
+  "description": "把问题发给讯飞星火大模型取回答。演示 WebSocket 传输与讯飞 HMAC 老鉴权——星火的语音听写、语音合成、图像理解都是这一套。",
+  "minAppVersion": "1.21.0",
+  "capabilities": ["network"],
+  "privacy": "启用后，你在插件里输入的问题会发送到讯飞开放平台（sparkcube-api.xf-yun.com）并取回回答。孩子的日记、成绩、位置、相册不会被读取或上传。",
+  "secrets": [
+    {
+      "key": "appId",
+      "label": "APPID",
+      "hint": "讯飞控制台 → 我的应用 → 应用详情",
+      "secret": false
+    },
+    {
+      "key": "apiKey",
+      "label": "APIKey",
+      "hint": "同上，应用详情页里的一串十六进制",
+      "secret": true
+    },
+    {
+      "key": "apiSecret",
+      "label": "APISecret",
+      "hint": "只在创建应用时完整显示一次，丢了要重置",
+      "secret": true
+    }
+  ],
+  "input": {
+    "label": "问点什么",
+    "placeholder": "例如：用一句话解释彩虹是怎么来的",
+    "multiline": true,
+    "maxLength": 500
+  },
+  "transport": {
+    "type": "ws",
+    "url": "wss://sparkcube-api.xf-yun.com/v1/customize",
+    "timeoutMs": 60000,
+    "auth": {
+      "type": "xfyun-hmac",
+      "apiKey": "{{secret.apiKey}}",
+      "apiSecret": "{{secret.apiSecret}}"
+    }
+  },
+  "request": {
+    "body": {
+      "header": {
+        "app_id": "{{secret.appId}}",
+        "uid": "kidsafe"
+      },
+      "parameter": {
+        "chat": {
+          "domain": "max",
+          "temperature": 0.5,
+          "top_k": 4,
+          "max_tokens": 2048
+        }
+      },
+      "payload": {
+        "message": {
+          "text": [
+            {
+              "role": "user",
+              "content": [
+                { "type": "text", "text": "{{input}}" }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "response": {
+    "textPath": "$.payload.choices.text[0].content",
+    "stream": {
+      "textPath": "$.payload.choices.text[0].content",
+      "donePath": "$.header.status",
+      "doneValue": 2,
+      "errorCodePath": "$.header.code",
+      "errorMessagePath": "$.header.message"
+    }
+  }
+}
