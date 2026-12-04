@@ -1,5 +1,6 @@
 using KidsSafeServer;
 using KidsSafeServer.Auth;
+using Microsoft.AspNetCore.StaticFiles;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,7 +17,11 @@ app.UseCors();
 
 // 静态文件：家长后台仪表盘（wwwroot/index.html）、登录页（wwwroot/login.html）
 app.UseDefaultFiles();
-app.UseStaticFiles();
+// .apk 不在 ASP.NET Core 默认的 MIME 表里，不补就会出现「/api/download/list 列出了安卓包、
+// 点下载却 404」——家长自建服务端时最容易踩这个坑（zip / exe 是默认认识的，只有 apk 不行）。
+var contentTypes = new FileExtensionContentTypeProvider();
+contentTypes.Mappings[".apk"] = "application/vnd.android.package-archive";
+app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = contentTypes });
 
 // ── 数据目录：配置、账号、令牌密钥全部落在 data/ 下，整个目录拷走即可迁移 ──
 var dataDir = Path.Combine(app.Environment.ContentRootPath, "data");
