@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>插件开发指南 · 儿童安全桌面</title>
+<meta name="description" content="给儿童安全桌面写插件：plugin.json 全字段、四种鉴权、模板变量、JSONPath 取值、流式响应、命令行联调与报错对照，附讯飞星火完整示例。" />
+<style>
+  :root{
+    --purple:#E2603D; --purple-d:#B4552F; --teal:#2FB8CE;
+    --ink:#3A2B22; --soft:#7A8290; --bg:#FDF6EC; --card:#fff;
+    --grad:linear-gradient(135deg,#F2A03D 0%,#E2603D 100%);
+    --line:#EFE1D2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:var(--ink);
+       background:var(--bg);line-height:1.75;-webkit-font-smoothing:antialiased}
+  a{color:var(--purple);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:900px;margin:0 auto;padding:0 22px}
+
+  .hero{padding:52px 0 8px}
+  .hero h1{font-size:38px;font-weight:900;letter-spacing:1px}
+  .hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{margin-top:14px;font-size:17px;color:var(--soft);max-width:700px}
+  .hero p.lead b{color:var(--purple)}
+  .meta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .pill{background:#fff;border:1px solid #F6E0C9;border-radius:999px;padding:7px 15px;
+        font-size:13.5px;font-weight:700;color:var(--purple-d)}
+
+  /* 目录：12 节铺成两列，长标题自己换行，不做吸顶——文档不长，吸顶反而占地方 */
+  .toc{background:#fff;border-radius:20px;padding:24px 26px;margin:26px 0 22px;
+       box-shadow:0 10px 28px rgba(176,96,54,.08)}
+  .toc h2{font-size:15px;font-weight:800;color:var(--soft);letter-spacing:1px;margin-bottom:14px}
+  .toc ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 22px}
+  .toc a{display:flex;gap:10px;padding:6px 0;font-size:14.5px;color:var(--ink);line-height:1.5}
+  .toc a:hover{color:var(--purple);text-decoration:none}
+  .toc a i{font-style:normal;font-weight:800;font-size:12px;color:#C9B39F;
+           min-width:20px;padding-top:2px;font-variant-numeric:tabular-nums}
+
+  .doc{background:#fff;border-radius:22px;padding:14px 40px 40px;
+       box-shadow:0 12px 34px rgba(176,96,54,.09);margin-bottom:34px}
+  .doc > h2{font-size:23px;font-weight:900;line-height:1.4;padding-top:32px;margin-top:26px;
+            border-top:1px solid var(--line);scroll-margin-top:78px}
+  .doc > h2:first-child{border-top:none;margin-top:0;padding-top:22px}
+  .doc > h2 .num{display:inline-block;font-size:13px;font-weight:800;color:#fff;
+                 background:var(--grad);border-radius:7px;padding:2px 7px;
+                 margin-right:10px;vertical-align:3px;letter-spacing:.5px}
+  .doc h3{font-size:17px;font-weight:800;margin:26px 0 8px;color:var(--purple-d)}
+  .doc p{margin:12px 0;font-size:15.5px;color:#3E4A54}
+  .doc strong{color:var(--ink)}
+  .doc ul,.doc ol{margin:12px 0 12px 4px;padding-left:20px;display:grid;gap:7px}
+  .doc li{font-size:15.5px;color:#3E4A54}
+  .doc ul li::marker{color:#D9A276}
+  .doc ol li::marker{color:var(--purple);font-weight:800}
+  .doc code{background:#FBF1E6;border-radius:5px;padding:1px 5px;font-size:13.8px;
+            font-family:ui-monospace,"SFMono-Regular",Consolas,"Courier New",monospace;
+            color:#A9472A;word-break:break-word}
+
+  /* 表格：窄屏不撑破布局，横向滚 */
+  .tw{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+  .doc table{border-collapse:collapse;width:100%;min-width:480px;font-size:14.5px}
+  .doc th,.doc td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);
+                  vertical-align:top}
+  .doc thead th{background:#FDF4E9;font-weight:800;color:var(--purple-d);white-space:nowrap}
+  .doc tbody tr:last-child td{border-bottom:none}
+  .doc tbody tr:nth-child(even){background:#FFFBF5}
+  .doc td code{white-space:nowrap}
+
+  /* 代码块：深色，和图里那一堆 JSON 拉开层次 */
+  .code{position:relative;margin:16px 0;border-radius:12px;overflow:hidden;
+        background:#2E2620;box-shadow:0 8px 20px rgba(58,43,34,.16)}
+  .code .lang{position:absolute;top:0;right:0;font-size:11px;font-weight:800;letter-spacing:.5px;
+              color:#C9AE94;background:rgba(255,255,255,.07);padding:4px 10px;border-radius:0 0 0 8px}
+  .code pre{padding:16px 18px;overflow-x:auto}
+  .code code{background:none;padding:0;color:#F3E6D8;font-size:13.4px;line-height:1.65;
+             font-family:ui-monospace,"SFMono-Regular",Consolas,"Courier New",monospace;
+             display:block;white-space:pre}
+  .code .k{color:#F0B27A}      /* 键名 */
+  .code .s{color:#A8D8A0}      /* 字符串 */
+  .code .c{color:#8C8078;font-style:italic}  /* 注释 */
+  .code .n{color:#E8C07D}      /* 数字 */
+  .code .w{color:#7FBFD8}      /* 关键字 */
+
+  .note{background:#FFF8E1;border-left:3px solid #FB8C00;border-radius:0 10px 10px 0;
+        padding:12px 16px;margin:16px 0;font-size:15px;color:#6B4E00}
+
+  .path{background:#FBF1E6;border-radius:10px;padding:9px 14px;margin:14px 0;
+        font-size:13.5px;color:#8A5A38;font-family:ui-monospace,Consolas,monospace}
+
+  .tail{background:linear-gradient(135deg,#FFF7EC,#FDEBDD);border-radius:24px;padding:30px;
+        text-align:center;margin:0 0 60px;box-shadow:0 12px 30px rgba(176,96,54,.1)}
+  .tail h3{font-size:20px;margin-bottom:8px}
+  .tail p{color:var(--soft);font-size:14.5px;margin-bottom:18px}
+  .tail .links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .tail a{padding:11px 22px;border-radius:22px;font-weight:700;font-size:15px}
+  .tail .primary{background:var(--grad);color:#fff;box-shadow:0 8px 20px rgba(214,110,74,.3)}
+  .tail .primary:hover{text-decoration:none;filter:brightness(1.03)}
+  .tail .ghost{background:#fff;color:var(--purple);border:1px solid #F3D8BF}
+
+  footer{background:#3A2A20;color:#EFE1D0;padding:30px 0;font-size:13.5px;text-align:center}
+  footer a{color:#F0C8AC;margin:0 8px}
+
+  @media(max-width:760px){
+    .hero{padding:34px 0 4px}
+    .hero h1{font-size:27px}
+    .hero p.lead{font-size:15.5px}
+    .toc{padding:18px;margin:20px 0 16px}
+    .toc ol{grid-template-columns:1fr}
+    .doc{padding:8px 20px 26px;border-radius:18px}
+    .doc > h2{font-size:19px;padding-top:26px}
+    .doc h3{font-size:16px}
+    .doc p,.doc li{font-size:15px}
+    .code code{font-size:12.6px}
+    .tail{padding:22px}
+  }
+</style>
+<link rel="canonical" href="https://kids.siguangblog.cc/plugin-guide.html" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<meta name="theme-color" content="#E2603D" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="儿童安全桌面" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:url" content="https://kids.siguangblog.cc/plugin-guide.html" />
+<meta property="og:title" content="插件开发指南 · 儿童安全桌面" />
+<meta property="og:description" content="给儿童安全桌面写插件：plugin.json 全字段、四种鉴权、模板变量、JSONPath 取值、流式响应、命令行联调与报错对照，附讯飞星火完整示例。" />
+<meta property="og:image" content="https://kids.siguangblog.cc/assets/header.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kids.siguangblog.cc/assets/header.png" />
+<link rel="stylesheet" href="assets/site-nav.css"/>
+</head>
+<body>
+
+<header class="nav" id="siteNav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/icon.png" alt="儿童安全桌面图标"/>儿童安全桌面</a>
+    <details class="navmenu">
+      <summary class="menu-toggle" aria-label="展开站点导航">
+        <span class="mt-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="mt-text">菜单</span>
+      </summary>
+      <nav class="menu-panel" aria-label="站点导航">
+      <div class="menu-group">
+        <p class="menu-title">了解产品</p>
+        <a href="index.html">首页</a>
+        <a href="index.html#features">功能</a>
+        <a href="index.html#screens">界面</a>
+        <a href="index.html#parent">家长守护</a>
+        <a href="index.html#safety">安全</a>
+      </div>
+      <div class="menu-group">
+        <p class="menu-title">更新日志</p>
+        <a href="changelog.html">Windows 与 Android</a>
+        <a href="changelog-linux.html">Linux</a>
+        <a href="changelog-harmony.html">鸿蒙 HarmonyOS</a>
+        <a href="changelog-ios.html">iOS</a>
+      </div>
+      <div class="menu-group">
+        <p class="menu-title">安装与帮助</p>
+        <a href="download.html">下载部署</a>
+        <a href="linux.html">Linux 安装</a>
+        <a href="linux-help.html">Linux 排障手册</a>
+        <a href="comments.html">家长评价</a>
+        <a href="feedback.html">反馈与问卷</a>
+      </div>
+      <div class="menu-group">
+        <p class="menu-title">文档与合规</p>
+        <a href="permissions.html">权限说明</a>
+        <a href="privacy.html">隐私政策</a>
+        <a href="care-sources.html">内容来源</a>
+        <a href="plugin-guide.html" aria-current="page">插件开发指南</a>
+        <a href="about.html">关于</a>
+        <a href="https://gitee.com/lafxluc/kids-safe-desktop" class="ext" target="_blank" rel="noopener">Gitee 源码</a>
+        <a href="https://github.com/lafxkl/kids-safe-desktop" class="ext" target="_blank" rel="noopener">GitHub 源码</a>
+      </div>
+      </nav>
+    </details>
+    <a class="nav-cta" href="download.html">立即下载</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>插件开发<span>指南</span></h1>
+    <p class="lead">给「儿童安全桌面」加能力的方式：<b>一个目录、一份 plugin.json</b>，
+      不用编译、不用重新发版，拷到 <code>plugins/</code> 里就能用。</p>
+    <div class="meta-row">
+      <span class="pill">声明式插件</span>
+      <span class="pill">四端通用（含 iOS）</span>
+      <span class="pill">命令行即可验证</span>
+      <span class="pill">不加载第三方 DLL</span>
+      <span class="pill">更新于 2026-12-04</span>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="toc">
+    <h2>本页目录</h2>
+    <ol>
+          <li><a href="#s1"><i>01</i>先搞清楚「插件」在这里指什么</a></li>
+          <li><a href="#s2"><i>02</i>目录结构</a></li>
+          <li><a href="#s3"><i>03</i>plugin.json 完整字段</a></li>
+          <li><a href="#s4"><i>04</i>鉴权：四种写法 + 一个特例</a></li>
+          <li><a href="#s5"><i>05</i>模板变量</a></li>
+          <li><a href="#s6"><i>06</i>响应取值（JSONPath 的一个子集）</a></li>
+          <li><a href="#s7"><i>07</i>开发流程：不用每次打包</a></li>
+          <li><a href="#s8"><i>08</i>完整示例：讯飞星火（可定制 API）</a></li>
+          <li><a href="#s9"><i>09</i>报错对照表</a></li>
+          <li><a href="#s10"><i>10</i>内置插件（C# 接口）</a></li>
+          <li><a href="#s11"><i>11</i>红线</a></li>
+          <li><a href="#s12"><i>12</i>常见问题</a></li>
+    </ol>
+  </div>
+
+  <article class="doc">
+
+<p>面向想给「儿童安全桌面」加能力的人。读完这篇你应该能：写一个插件目录、用命令行验通、放进 App 里让家长打开。</p>
+
+<h2 id="s1"><span class="num">01</span>先搞清楚「插件」在这里指什么</h2>
+
+<p>有两种，选一种就行：</p>
+
+<div class="tw"><table><thead><tr><th></th><th>声明式插件（推荐）</th><th>内置插件</th></tr></thead><tbody><tr><td>形态</td><td>一个目录 + <code>plugin.json</code></td><td>C# 类，实现 <code>IKidsSafePlugin</code></td></tr><tr><td>要不要编译</td><td>不用</td><td>要，随 App 一起发版</td></tr><tr><td>能不能装到别人手机上</td><td>能，拷目录即可</td><td>不能，只有自己发的版本里有</td></tr><tr><td>能力范围</td><td>发一次 HTTP / WebSocket 请求，从返回里取一段文本</td><td>任意代码，能读本地数据、算分数</td></tr><tr><td>安全边界</td><td>由运行时管着：限时、限长、只允许 https、密钥单独存</td><td>与 App 同权限，等于自己人写的代码</td></tr></tbody></table></div>
+
+<p><strong>不支持加载第三方 DLL。</strong> 两个原因，都不是保守：</p>
+
+<ol><li>iOS 审核指南 2.5.2 不允许运行期下发可执行代码，这条路在 iPhone 上根本走不通；</li><li>这个 App 的进程里装着孩子的日记、成绩、相册路径。让一份从网上下载的程序集跑在里面，和项目一直坚持的「儿童数据不出本机」是直接冲突的。</li></ol>
+
+<p>所以「插件」= <strong>用数据描述的一次远程调用</strong>。复杂逻辑放在对方服务器上，App 这边只负责发和收。</p>
+
+<h2 id="s2"><span class="num">02</span>目录结构</h2>
+
+<div class="code"><pre><code>plugins/                      ← 插件安装根目录（App 内会显示完整路径）
+└── xfyun-spark/              ← 一个插件一个目录，目录名随意，但建议与 id 一致
+    └── plugin.json           ← 必须有，文件名固定</code></pre></div>
+
+<p>装 = 把目录拷进 <code>plugins/</code>；卸 = 删掉目录。<strong>密钥不写在目录里</strong>，写在系统的加密存储里，所以复制插件目录给别人不会把密钥一起带走。</p>
+
+<p>App 内路径：<code>{AppDataDirectory}/plugins</code>（插件中心页面顶部会显示实际路径）。随包还带了示例（讯飞星火），首次打开插件中心会自动铺进去，已存在则不覆盖。</p>
+
+<h2 id="s3"><span class="num">03</span>plugin.json 完整字段</h2>
+
+<p>带 ✱ 的是必填。</p>
+
+<div class="code"><span class="lang">JSONC · 仅文档</span><pre><code>{
+  <span class="k">"schema"</span>: <span class="n">1</span>,                       <span class="c">// ✱ 固定为 1</span>
+  <span class="k">"id"</span>: <span class="s">"xfyun-spark"</span>,               <span class="c">// ✱ 小写字母/数字/短横线，2–48 位，字母或数字开头</span>
+  <span class="k">"name"</span>: <span class="s">"讯飞星火（可定制）"</span>,        <span class="c">// ✱ 插件中心显示的名字</span>
+  <span class="k">"version"</span>: <span class="s">"1.0.0"</span>,                <span class="c">// ✱ 语义化版本</span>
+  <span class="k">"author"</span>: <span class="s">"示例插件"</span>,
+  <span class="k">"description"</span>: <span class="s">"一句话说清这个插件干什么"</span>,
+  <span class="k">"minAppVersion"</span>: <span class="s">"1.21.0"</span>,         <span class="c">// 低于这个版本不装载</span>
+  <span class="k">"capabilities"</span>: [<span class="s">"network"</span>],       <span class="c">// ✱ 用了 http/ws 就必须声明 network</span>
+  <span class="k">"privacy"</span>: <span class="s">"会把什么数据发到哪台服务器"</span>,  <span class="c">// ✱ 启用前原样展示给家长，不允许为空</span>
+
+  <span class="k">"secrets"</span>: [                       <span class="c">// 密钥/配置项，App 界面上按顺序生成输入框</span>
+    { <span class="k">"key"</span>: <span class="s">"appId"</span>,     <span class="k">"label"</span>: <span class="s">"APPID"</span>,     <span class="k">"hint"</span>: <span class="s">"控制台应用详情"</span>, <span class="k">"secret"</span>: <span class="w">false</span> },
+    { <span class="k">"key"</span>: <span class="s">"apiKey"</span>,    <span class="k">"label"</span>: <span class="s">"APIKey"</span> },
+    { <span class="k">"key"</span>: <span class="s">"apiSecret"</span>, <span class="k">"label"</span>: <span class="s">"APISecret"</span> }
+  ],
+
+  <span class="k">"input"</span>: {                         <span class="c">// 试运行时那个输入框</span>
+    <span class="k">"label"</span>: <span class="s">"问点什么"</span>,
+    <span class="k">"placeholder"</span>: <span class="s">"例如：用一句话解释彩虹"</span>,
+    <span class="k">"multiline"</span>: <span class="w">true</span>,
+    <span class="k">"maxLength"</span>: <span class="n">500</span>,
+    <span class="k">"required"</span>: <span class="w">true</span>
+  },
+
+  <span class="k">"transport"</span>: {                     <span class="c">// ✱ 怎么发</span>
+    <span class="k">"type"</span>: <span class="s">"ws"</span>,                    <span class="c">// ✱ http | ws</span>
+    <span class="k">"url"</span>: <span class="s">"wss://example.com/v1/chat"</span>,
+    <span class="k">"method"</span>: <span class="s">"POST"</span>,                <span class="c">// 仅 http</span>
+    <span class="k">"headers"</span>: { <span class="k">"X-Client"</span>: <span class="s">"kidsafe"</span> },
+    <span class="k">"timeoutMs"</span>: <span class="n">60000</span>,              <span class="c">// 1000–120000，默认 30000</span>
+    <span class="k">"auth"</span>: { <span class="k">"type"</span>: <span class="s">"none"</span> }       <span class="c">// 见第四节</span>
+  },
+
+  <span class="k">"request"</span>: {
+    <span class="k">"body"</span>:  { },                    <span class="c">// 请求体模板，http 与 ws 都可用</span>
+    <span class="k">"query"</span>: { }                     <span class="c">// 仅 http：追加到 URL 的查询参数</span>
+  },
+
+  <span class="k">"response"</span>: {                      <span class="c">// ✱ 从返回里取什么</span>
+    <span class="k">"textPath"</span>: <span class="s">"$.data.answer"</span>,     <span class="c">// ✱ 答案字段</span>
+    <span class="k">"errorPath"</span>: <span class="s">"$.code"</span>,           <span class="c">// 取错误码的字段</span>
+    <span class="k">"errorMessagePath"</span>: <span class="s">"$.message"</span>, <span class="c">// 取错误说明的字段</span>
+    <span class="k">"stream"</span>: {                      <span class="c">// 仅 ws：流式分帧怎么拼</span>
+      <span class="k">"textPath"</span>: <span class="s">"$.payload.choices.text[0].content"</span>,
+      <span class="k">"donePath"</span>: <span class="s">"$.header.status"</span>,
+      <span class="k">"doneValue"</span>: <span class="n">2</span>,
+      <span class="k">"errorCodePath"</span>: <span class="s">"$.header.code"</span>,
+      <span class="k">"errorMessagePath"</span>: <span class="s">"$.header.message"</span>
+    }
+  }
+}</code></pre></div>
+
+<h3>加载期会拦住的写法</h3>
+
+<p>不是建议，是装载时直接报错、插件显示成红卡：</p>
+
+<ul><li><code>id</code> 不合规、<code>version</code> 不是 <code>x.y.z</code>、<code>name</code> 为空</li><li><code>privacy</code> 为空（可以写得朴实，但不能不写）</li><li>用了 <code>http</code>/<code>ws</code> 却没在 <code>capabilities</code> 里声明 <code>network</code></li><li><code>transport.url</code> 不是 <code>https</code>/<code>wss</code>。<strong>明文 <code>http</code>/<code>ws</code> 只放行本机</strong>（<code>127.0.0.1</code>、<code>localhost</code>、<code>::1</code>），方便你拿本地假服务器联调；公网明文等于把密钥和孩子的话摊在路上</li><li>声明了鉴权却一个 <code>secrets</code> 都没定义</li><li><code>response.textPath</code> 为空；<code>ws</code> 传输缺 <code>stream.donePath</code></li></ul>
+
+<h2 id="s4"><span class="num">04</span>鉴权：四种写法 + 一个特例</h2>
+
+<p><code>transport.auth.type</code> 取值：</p>
+
+<h3>1. <code>none</code></h3>
+
+<p>不需要鉴权，比如你自己的内网服务。</p>
+
+<h3>2. <code>bearer</code></h3>
+
+<div class="code"><span class="lang">JSON</span><pre><code><span class="k">"auth"</span>: { <span class="k">"type"</span>: <span class="s">"bearer"</span>, <span class="k">"secret"</span>: <span class="s">"apiKey"</span> }</code></pre></div>
+
+<p>→ <code>Authorization: Bearer {secrets.apiKey}</code>。OpenAI 兼容接口都这么用。</p>
+
+<h3>3. <code>header</code></h3>
+
+<div class="code"><span class="lang">JSON</span><pre><code><span class="k">"auth"</span>: { <span class="k">"type"</span>: <span class="s">"header"</span>, <span class="k">"name"</span>: <span class="s">"X-Api-Key"</span>, <span class="k">"secret"</span>: <span class="s">"apiKey"</span> }</code></pre></div>
+
+<p>也支持固定值模板：<code>"value": "{{secret.appId}}:{{secret.apiKey}}"</code>（<code>secret</code> 与 <code>value</code> 二选一）。</p>
+
+<h3>4. <code>query</code></h3>
+
+<div class="code"><span class="lang">JSON</span><pre><code><span class="k">"auth"</span>: { <span class="k">"type"</span>: <span class="s">"query"</span>, <span class="k">"name"</span>: <span class="s">"key"</span>, <span class="k">"secret"</span>: <span class="s">"apiKey"</span> }</code></pre></div>
+
+<p>把密钥拼到 URL 上。能用 header 就别用这个——URL 会进日志。</p>
+
+<h3>5. <code>xfyun-hmac</code>（讯飞系特例，只用于 ws）</h3>
+
+<p>讯飞不认 <code>Authorization</code> 头，要在<strong>握手 URL 的查询串</strong>里带签名，签名素材里含 <code>host</code>、<code>date</code>（RFC1123，服务端只容忍 300 秒偏差）和 <code>GET {path} HTTP/1.1</code>。这几步已经在运行时里实现好了，你只要写：</p>
+
+<div class="code"><span class="lang">JSON</span><pre><code><span class="k">"auth"</span>: {
+  <span class="k">"type"</span>: <span class="s">"xfyun-hmac"</span>,
+  <span class="k">"apiKey"</span>: <span class="s">"{{secret.apiKey}}"</span>,
+  <span class="k">"apiSecret"</span>: <span class="s">"{{secret.apiSecret}}"</span>
+}</code></pre></div>
+
+<p>星火的对话、语音听写、语音合成、图像理解都用这一套，换接口只改 <code>url</code>。</p>
+
+<div class="note">注意：只能用 <code>ws</code>。它的签名里绑了 <code>GET</code> 和路径，套到 HTTP 上必然对不上，装载时会被拦下。</div>
+
+<h2 id="s5"><span class="num">05</span>模板变量</h2>
+
+<p>请求体、header、query 里的字符串都可以写变量，发送前替换：</p>
+
+<div class="tw"><table><thead><tr><th>写法</th><th>含义</th></tr></thead><tbody><tr><td><code>{{input}}</code></td><td>用户在试运行框里输入的内容</td></tr><tr><td><code>{{secret.键名}}</code></td><td><code>secrets</code> 里对应的密钥</td></tr><tr><td><code>{{now}}</code></td><td>当天日期，<code>2026-12-04</code></td></tr><tr><td><code>{{appVersion}}</code></td><td>当前 App 版本</td></tr></tbody></table></div>
+
+<p>替换发生在<strong>序列化之前</strong>，只动 JSON 里的字符串值。所以你不用自己转义引号和换行——用户输入里有 <code>"</code> 也不会把请求体搞坏。写错变量名会在发请求前就报错，例如「清单里用了 <code>{{secret.ak}}</code>，但没有对应的值」。</p>
+
+<h2 id="s6"><span class="num">06</span>响应取值（JSONPath 的一个子集）</h2>
+
+<p>只支持这几种，够用了：</p>
+
+<div class="code"><pre><code>$                          整个文档
+$.data.answer              逐级取属性
+$.choices[0].message       取数组第 0 个
+$["odd.name"]              属性名里带点号时</code></pre></div>
+
+<p>没有过滤器、没有递归 <code>..</code>、没有通配符。取不到就是取不到，会明确告诉你「响应里找不到 response.textPath 指定的字段」，并把原始返回附在下面——照着对方文档对字段名即可。</p>
+
+<h3>流式（ws）</h3>
+
+<p>服务端一帧一帧往回推时：</p>
+
+<ul><li>每帧用 <code>stream.textPath</code> 取一小段，按顺序拼起来；</li><li><code>stream.donePath</code> 的值等于 <code>doneValue</code> 就停（星火是 <code>header.status == 2</code>）；</li><li><code>stream.errorCodePath</code> 非 0 视为失败。星火把「APPID 无效」这类问题放在正常帧里返回，不看这个字段就会「一直等到超时」；</li><li><code>textPath</code> 在某一帧取不到（比如最后一帧只有 usage）不算错误，跳过继续。</li></ul>
+
+<h2 id="s7"><span class="num">07</span>开发流程：不用每次打包</h2>
+
+<div class="code"><span class="lang">终端</span><pre><code><span class="c"># 校验清单（改完 json 先跑这个，比装到手机上快得多）</span>
+dotnet run --project KidsSafePlugins.Cli -- validate path/to/my-plugin
+
+<span class="c"># 真跑一次（需要密钥文件）</span>
+dotnet run --project KidsSafePlugins.Cli -- run path/to/my-plugin \
+    --input <span class="s">"用一句话解释彩虹"</span> \
+    --secrets KidsSafeDesktop/Keys/xfyun.local.json \
+    --app-version 1.21.0
+
+<span class="c"># 想确认发出去的请求体长什么样（密钥会打码）</span>
+... run path/to/my-plugin --input <span class="s">"hi"</span> --show-request</code></pre></div>
+
+<p>密钥文件两种写法都认：</p>
+
+<div class="code"><span class="lang">JSON</span><pre><code>{ <span class="k">"appId"</span>: <span class="s">"…"</span>, <span class="k">"apiKey"</span>: <span class="s">"…"</span>, <span class="k">"apiSecret"</span>: <span class="s">"…"</span> }</code></pre></div>
+
+<div class="code"><span class="lang">JSON</span><pre><code>{ <span class="k">"my-plugin"</span>: { <span class="k">"appId"</span>: <span class="s">"…"</span>, <span class="k">"apiKey"</span>: <span class="s">"…"</span> } }</code></pre></div>
+
+<p>退出码：<code>0</code> 全通过 / <code>1</code> 有失败 / <code>2</code> 用法错误。适合放进 CI。</p>
+
+<p><strong>密钥永远不要写进 <code>plugin.json</code>。</strong> 它会被复制、截图、贴群里、提交进仓库。本机联调的密钥请放 <code>KidsSafeDesktop/Keys/</code>（整个目录已在 <code>.gitignore</code> 里），或者只在命令行参数里给。</p>
+
+<h2 id="s8"><span class="num">08</span>完整示例：讯飞星火（可定制 API）</h2>
+
+<p>仓库里这份可以直接跑：<code>KidsSafeDesktop/Resources/Raw/plugins/xfyun-spark/plugin.json</code>。关键几段解释：</p>
+
+<div class="code"><span class="lang">JSON</span><pre><code><span class="k">"transport"</span>: {
+  <span class="k">"type"</span>: <span class="s">"ws"</span>,
+  <span class="k">"url"</span>: <span class="s">"wss://sparkcube-api.xf-yun.com/v1/customize"</span>,
+  <span class="k">"timeoutMs"</span>: <span class="n">60000</span>,
+  <span class="k">"auth"</span>: { <span class="k">"type"</span>: <span class="s">"xfyun-hmac"</span>,
+            <span class="k">"apiKey"</span>: <span class="s">"{{secret.apiKey}}"</span>,
+            <span class="k">"apiSecret"</span>: <span class="s">"{{secret.apiSecret}}"</span> }
+}</code></pre></div>
+
+<div class="code"><span class="lang">JSON</span><pre><code><span class="k">"request"</span>: { <span class="k">"body"</span>: {
+  <span class="k">"header"</span>:    { <span class="k">"app_id"</span>: <span class="s">"{{secret.appId}}"</span>, <span class="k">"uid"</span>: <span class="s">"kidsafe"</span> },
+  <span class="k">"parameter"</span>: { <span class="k">"chat"</span>: { <span class="k">"domain"</span>: <span class="s">"max"</span>, <span class="k">"temperature"</span>: <span class="n">0.5</span>,
+                           <span class="k">"top_k"</span>: <span class="n">4</span>, <span class="k">"max_tokens"</span>: <span class="n">2048</span> } },
+  <span class="k">"payload"</span>:   { <span class="k">"message"</span>: { <span class="k">"text"</span>: [
+      { <span class="k">"role"</span>: <span class="s">"user"</span>,
+        <span class="k">"content"</span>: [ { <span class="k">"type"</span>: <span class="s">"text"</span>, <span class="k">"text"</span>: <span class="s">"{{input}}"</span> } ] }
+  ] } }
+} }</code></pre></div>
+
+<div class="code"><span class="lang">JSON</span><pre><code><span class="k">"response"</span>: {
+  <span class="k">"textPath"</span>: <span class="s">"$.payload.choices.text[0].content"</span>,
+  <span class="k">"stream"</span>: {
+    <span class="k">"textPath"</span>: <span class="s">"$.payload.choices.text[0].content"</span>,
+    <span class="k">"donePath"</span>: <span class="s">"$.header.status"</span>, <span class="k">"doneValue"</span>: <span class="n">2</span>,
+    <span class="k">"errorCodePath"</span>: <span class="s">"$.header.code"</span>,
+    <span class="k">"errorMessagePath"</span>: <span class="s">"$.header.message"</span>
+  }
+}</code></pre></div>
+
+<p>三处容易踩：</p>
+
+<ol><li><code>domain</code> 必须写 <code>max</code>（可定制 API 的固定值），不是 <code>generalv3.5</code> 那一套；</li><li><code>content</code> 在可定制 API 里是<strong>数组</strong>（<code>[{type:"text",text:"…"}]</code>），标准对话接口 <code>wss://spark-api.xf-yun.com/v3.5/chat</code> 才是纯字符串，两种别混；</li><li><code>app_id</code> 要和 APIKey/APISecret 属于同一个应用，拼错会得到<code>10006 app_id is not same to kong app_id</code>。</li></ol>
+
+<h3>想换成标准对话接口</h3>
+
+<p>改两处：<code>url</code> 换成 <code>wss://spark-api.xf-yun.com/v3.5/chat</code>，<code>domain</code> 换成 <code>generalv3.5</code>，<code>content</code> 改成字符串。其余不动。</p>
+
+<h2 id="s9"><span class="num">09</span>报错对照表</h2>
+
+<p>接入期大部分时间会耗在这几个码上。运行时已经把它们翻成人话了：</p>
+
+<div class="tw"><table><thead><tr><th>现象</th><th>真实原因</th></tr></thead><tbody><tr><td>握手 401</td><td>APIKey / APISecret 不对，或<strong>本机时间偏差超过 300 秒</strong>（签名里带 date）</td></tr><tr><td><code>10006 app_id is not same to kong app_id</code></td><td>APPID 与密钥不是同一个应用（签名已通过，是应用对不上）</td></tr><tr><td><code>10013</code></td><td>APPID 无效</td></tr><tr><td><code>11200 AppIdNoAuthError</code></td><td>这个应用没开通该服务，去控制台开通</td></tr><tr><td><code>10010 DeadlineExceeded</code></td><td>引擎等太久没产出：可定制 API 的「页面化策略」没配好，或 domain 写错</td></tr><tr><td><code>10041 internal server error</code></td><td>同上，先确认控制台里场景已配置并<strong>发布</strong></td></tr><tr><td>「不是合法 JSON」</td><td>清单里多打了逗号/注释。<code>jsonc</code> 只是文档写法，文件必须是纯 JSON</td></tr><tr><td>「找不到 textPath 指定的字段」</td><td>字段名猜错了，看附带的原始返回</td></tr></tbody></table></div>
+
+<h2 id="s10"><span class="num">10</span>内置插件（C# 接口）</h2>
+
+<p>逻辑复杂到 json 描述不清时用这个。三步：</p>
+
+<div class="code"><span class="lang">C#</span><pre><code><span class="w">public</span> <span class="w">sealed</span> <span class="w">class</span> MyPlugin : <span class="w">IKidsSafePlugin</span>
+{
+    <span class="w">public</span> <span class="w">string</span> Id =&gt; <span class="s">"my-plugin"</span>;
+    <span class="w">public</span> <span class="w">string</span> Name =&gt; <span class="s">"我的插件"</span>;
+    <span class="w">public</span> <span class="w">string</span> Description =&gt; <span class="s">"……"</span>;
+    <span class="w">public</span> <span class="w">bool</span> UsesNetwork =&gt; <span class="w">false</span>;
+    <span class="w">public</span> <span class="w">string</span> Privacy =&gt; <span class="s">""</span>;
+
+    <span class="w">public</span> <span class="w">async</span> <span class="w">Task</span>&lt;<span class="w">PluginResult</span>&gt; InvokeAsync(<span class="w">string</span> input, <span class="w">CancellationToken</span> ct = default)
+    {
+        <span class="c">// 干点什么</span>
+        <span class="w">return</span> <span class="w">PluginResult</span>.Success(<span class="s">"结果"</span>, elapsedMs: 1);
+    }
+}</code></pre></div>
+
+<p>注册（在 <code>MauiProgram</code> 里）：</p>
+
+<div class="code"><span class="lang">C#</span><pre><code><span class="w">var</span> registry = <span class="w">new</span> <span class="w">BuiltinPluginRegistry</span>();
+registry.Add(<span class="w">new</span> MyPlugin());
+builder.Services.AddSingleton(registry);</code></pre></div>
+
+<p>这类插件<strong>跑在 App 进程里，能力不受清单约束</strong>——只放自己人写的代码，不要接外部输入来决定它的行为。</p>
+
+<h2 id="s11"><span class="num">11</span>红线</h2>
+
+<p>写插件前请先接受这四条，它们是这个项目的前提，不是可选项：</p>
+
+<ol><li><strong>不发孩子的东西。</strong> 插件能拿到的只有用户在试运行框里打的字。日记、成绩、相册、位置、设备标识都不在插件的输入里，也不要试图从别处取。</li><li><strong>默认关闭。</strong> 插件装进来是关着的，家长打开前会看到 <code>privacy</code> 那段话并需要确认。</li><li><strong>失败不许抛到界面。</strong> 所有异常都要变成一句人话，界面照常能用——孩子看到一个英文堆栈然后卡住，是最糟的体验。</li><li><strong>不承诺「永远在线」。</strong> 默认内置能力必须能离线用，插件只是加分项，不是必经路径。</li></ol>
+
+<h2 id="s12"><span class="num">12</span>常见问题</h2>
+
+<p><strong>Q：插件能读本地文件吗？</strong>声明式插件不能。它的输入只有试运行框里的文本，输出只有一段字符串。</p>
+
+<p><strong>Q：能不能做成多轮对话？</strong>可以。<code>request.body</code> 是完整模板，把历史消息一起拼进去即可；但 <code>input</code> 只传当前这一句，历史要由调用方（App 页面）维护——目前插件中心只做单轮试运行。</p>
+
+<p><strong>Q：响应很大怎么办？</strong>单次响应超过 1 MB 会被截断。分页/流式请走 <code>ws</code>。</p>
+
+<p><strong>Q：能不能带附件/图片？</strong>要对方接口支持「先传文件拿 file_id，再用 file_id 提问」。本运行时不代管上传，需要时用 <code>request.query</code>/<code>body</code> 自己拼，或写成内置插件。</p>
+
+<p><strong>Q：iOS 上能用吗？</strong>能。声明式插件不涉及下发代码，不受 2.5.2 限制。</p>
+
+  </article>
+
+  <div class="tail">
+    <h3>照着一个能跑的改，比从空白开始快</h3>
+    <p>仓库里的讯飞星火示例就是一份完整清单；改 <code>url</code> 和 <code>response</code> 就能接自己的接口。</p>
+    <div class="links">
+      <a class="primary" href="https://gitee.com/lafxluc/kids-safe-desktop/blob/main/KidsSafeDesktop/Resources/Raw/plugins/xfyun-spark/plugin.json" target="_blank" rel="noopener">看示例清单</a>
+      <a class="ghost" href="download.html">下载部署</a>
+      <a class="ghost" href="changelog.html">更新日志</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    © 2026 儿童安全桌面 ·
+    <a href="index.html">首页</a>
+    <a href="download.html">下载部署</a>
+    <a href="about.html">关于我们</a>
+    <a href="changelog.html">更新日志</a>
+    <a href="care-sources.html">内容来源</a>
+    <a href="privacy.html">隐私政策</a>
+    <a href="https://pd.qq.com/s/doahjnw75" target="_blank" rel="noopener">QQ 频道</a>
+    <a href="https://gitee.com/lafxluc/kids-safe-desktop" target="_blank" rel="noopener">Gitee 源码</a>
+  </div>
+</footer>
+
+<script src="assets/site-nav.js" defer></script>
+</body>
+</html>

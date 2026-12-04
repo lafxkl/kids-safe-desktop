@@ -88,7 +88,7 @@ $CoreFiles = @(
     'index.html', 'download.html', 'changelog.html', 'permissions.html', 'privacy.html',
     'changelog-linux.html', 'changelog-harmony.html', 'changelog-ios.html',
     'about.html', 'care-sources.html', 'feedback.html', 'feedback-admin.html', 'comments.html',
-    'linux.html', 'linux-help.html',
+    'linux.html', 'linux-help.html', 'plugin-guide.html',
     '404.html', 'robots.txt', 'sitemap.xml', 'favicon.ico'
 )
 foreach ($f in $CoreFiles) {
@@ -274,6 +274,7 @@ if (-not $SkipVerify) {
         @{ Path = '/changelog-ios.html'; Must = 'iOS 更新' },
         @{ Path = '/linux.html';   Must = '先确认你的系统能不能编' },
         @{ Path = '/linux-help.html'; Must = '排障手册' },
+        @{ Path = '/plugin-guide.html'; Must = '插件开发指南' },
         @{ Path = '/robots.txt';   Must = 'Sitemap:' },
         @{ Path = '/sitemap.xml';  Must = '<urlset' },
         @{ Path = '/404.html';     Must = '这个页面走丢了' },

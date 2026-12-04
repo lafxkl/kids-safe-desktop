@@ -33,6 +33,7 @@ ACTIVE = {
     "comments.html": "comments.html",
     "feedback.html": "feedback.html",
     "care-sources.html": "care-sources.html",
+    "plugin-guide.html": "plugin-guide.html",
     "about.html": "about.html",
 }
 
@@ -61,6 +62,7 @@ GROUPS = [
         ("权限说明", "permissions.html"),
         ("隐私政策", "privacy.html"),
         ("内容来源", "care-sources.html"),
+        ("插件开发指南", "plugin-guide.html"),
         ("关于", "about.html"),
         ("Gitee 源码", "https://gitee.com/lafxluc/kids-safe-desktop", True),
         ("GitHub 源码", "https://github.com/lafxkl/kids-safe-desktop", True),
@@ -117,7 +119,12 @@ def patch_text(name: str, src: str) -> tuple[str, list[str]]:
     notes: list[str] = []
 
     if HEADER_RE.search(out):
+        before = out
         out = HEADER_RE.sub(nav_html(ACTIVE.get(name)), out, count=1)
+        # 替换本身不产生 note，会让「加了一个菜单项」这类真改动被报成「已是统一导航」。
+        # 这里显式记一笔，部署前看输出就知道这次到底动没动。
+        if out != before:
+            notes.append("导航已更新")
     elif name in ACTIVE:
         notes.append("没有 <header class=\"nav\">，跳过导航替换")
         return out, notes
