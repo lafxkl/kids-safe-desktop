@@ -291,7 +291,7 @@
       只有当你想在另一台设备上远程改设置、看使用情况时才需要。
     </p>
     <div class="pills">
-      <span class="pill live">🆕 最新 v1.20</span>
+      <span class="pill live">🆕 最新 v1.21</span>
       <span class="pill">Android 8.0+</span>
       <span class="pill">Windows 10 / 11</span>
       <span class="pill">服务端 · 源码部署</span>
@@ -334,7 +334,7 @@
     <p class="sec-sub" style="--i:1">手机、平板、Windows 电脑、鸿蒙设备都能装，同一套内容</p>
 
     <div class="verline" style="--i:2">
-      <b>v1.20</b>（versionCode 21）　·　约 93 MB　·　2026-11-13 更新<br/>
+      <b>v1.21</b>（versionCode 22）　·　约 46 MB　·　2026-12-04 更新<br/>
       安卓与 Windows 同版本，签名未变更，可直接覆盖安装；鸿蒙端是独立工程（1.0.0 开发版，见下方 HAP）。
       各端改了什么分别记在 <a href="changelog.html">Windows / Android</a>、<a href="changelog-linux.html">Linux</a>、<a href="changelog-harmony.html">鸿蒙</a>、<a href="changelog-ios.html">iOS</a> 四份日志里。
     </div>
@@ -343,22 +343,22 @@
       <div class="dl" style="--i:3">
         <div class="top"><span class="ico">📱</span><h3>Android</h3></div>
         <div class="sub">手机 / 折叠屏 / 平板 · Android 8.0 及以上</div>
-        <div class="meta"><b>约 93 MB</b> · APK</div>
-        <a class="btn" href="downloads/KidsSafeDesktop-1.20.apk">下载 APK</a>
+        <div class="meta"><b>约 46 MB</b> · APK</div>
+        <a class="btn" href="downloads/KidsSafeDesktop-1.21.apk">下载 APK</a>
         <div class="note">首次安装需在系统设置里允许「安装未知来源应用」。若之前装过旧签名版本，先卸载再装。</div>
       </div>
       <div class="dl" style="--i:4">
         <div class="top"><span class="ico">💻</span><h3>Windows 安装版</h3></div>
         <div class="sub">Windows 10 / 11 · 64 位 · 可正常卸载</div>
-        <div class="meta"><b>约 111 MB</b> · setup.exe</div>
-        <a class="btn" href="downloads/KidsSafeDesktop-1.20-setup.exe">下载安装包</a>
+        <div class="meta"><b>约 74 MB</b> · setup.exe</div>
+        <a class="btn" href="downloads/KidsSafeDesktop-1.21-setup.exe">下载安装包</a>
         <div class="note">装进「开始菜单」，并在<b>桌面空白处右键</b>加一个启动项，可从系统设置正常卸载。</div>
       </div>
       <div class="dl" style="--i:5">
         <div class="top"><span class="ico">🗂️</span><h3>Windows 免安装版</h3></div>
         <div class="sub">解压即用 · 不写注册表</div>
-        <div class="meta"><b>约 140 MB</b> · zip</div>
-        <a class="btn alt" href="downloads/KidsSafeDesktop-1.20-win.zip">下载压缩包</a>
+        <div class="meta"><b>约 99 MB</b> · zip</div>
+        <a class="btn alt" href="downloads/KidsSafeDesktop-1.21-win.zip">下载压缩包</a>
         <div class="note">解压到任意目录后双击主程序；因为不写注册表，所以没有右键启动项。</div>
       </div>
       <div class="dl" style="--i:6">
@@ -432,25 +432,26 @@
     </div>
 
     <details class="size-box" id="size">
-      <summary>📦 安装包比 v1.19 小了 23 MB，为什么？</summary>
+      <summary>📦 安装包比 v1.20 小了一半，为什么？</summary>
       <div class="sb-body">
         <table class="size-table">
           <thead>
-            <tr><th>安装包</th><th class="num">v1.19</th><th class="num">v1.20</th><th class="num">变化</th></tr>
+            <tr><th>安装包</th><th class="num">v1.20</th><th class="num">v1.21</th><th class="num">变化</th></tr>
           </thead>
           <tbody>
-            <tr><td>Android APK</td><td class="num">116 MB</td><td class="num">93 MB</td><td class="num down">−23 MB</td></tr>
-            <tr><td>Windows 安装版（setup.exe）</td><td class="num">138 MB</td><td class="num">111 MB</td><td class="num down">−27 MB</td></tr>
-            <tr><td>Windows 免安装版（zip）</td><td class="num">166 MB</td><td class="num">140 MB</td><td class="num down">−26 MB</td></tr>
+            <tr><td>Android APK</td><td class="num">93 MB</td><td class="num">46 MB</td><td class="num down">−47 MB</td></tr>
+            <tr><td>Windows 安装版（setup.exe）</td><td class="num">111 MB</td><td class="num">74 MB</td><td class="num down">−37 MB</td></tr>
+            <tr><td>Windows 免安装版（zip）</td><td class="num">140 MB</td><td class="num">99 MB</td><td class="num down">−41 MB</td></tr>
           </tbody>
         </table>
         <ol>
-          <li><b>插画按手机屏幕的尺寸重存。</b>内置插画原来一律按 1024×1024 存，可在手机上显示宽度不到 300 像素，多出来的像素是白占地方。这一版按 512×512 重新导出，安卓安装包里的图片从 21.8 MB 降到 7.5 MB，Windows 包里从 42.7 MB 降到 13.7 MB，肉眼看不出差别。</li>
-          <li><b>网页游戏里重复的角色图只留一份。</b>雷霆战机那几个页面，每个角色同时放了 jpg 和 png 两份，代码实际只引用 png。删掉 7 个没被任何页面引用的 jpg，省下 4.1 MB。</li>
-          <li><b>程序本体编译得更紧凑。</b>界面代码抽成共享库之后，重复的部分只编译一份。安卓包里编译后的机器码从 33.6 MB 降到 21.5 MB。</li>
+          <li><b>语音训练从 wav 换成 64 kbps 单声道 mp3（45.8 MB → 4.1 MB，180 条）。</b>这些不是音乐，是指导语和单字刺激：立体声录的两个声道内容完全一样，先混成单声道，体积当场减半；64 kbps 是普通电话语音的水平。每一条都和原始 wav 核对过时长，误差在 0.1% 以内（不到一帧），没有截断。</li>
+          <li><b>儿歌与白噪音 11 首换成 48 kbps mp3（9.8 MB → 1.8 MB）。</b>这一组是循环播放的背景音，采样率降到 32 kHz 听不出区别；故事朗读是真人语速的语音，保持了更高一些的码率。</li>
+          <li><b>插图换成 webp、背景换成 JPEG（4.9 + 1.9 MB → 0.8 + 0.2 MB）。</b>6 张 1024×1024 的 32 位 PNG 存的是插画，不需要透明通道，转 webp 质量 80 肉眼无差；主题页那几张是纯渐变色块，转 JPEG 更省。WebView 4.0+、WebView2 都直接支持 webp。</li>
+          <li><b>网页游戏移出安装包（1.8 MB）。</b>15 款 HTML 小游戏（23 个文件）不再随包发布，第一次进游戏乐园时下载整包（约 1 MB）并缓存，之后完全离线；版本变了才重新下载，下不动就继续用缓存。</li>
         </ol>
         <div class="keep">
-          <b>功能没有删减。</b>21 款原生小游戏、15 款网页游戏、儿歌故事音频（9.8 MB，与上一版分毫不差）全都在，家长课还从 4 节加到了 10 节。
+          <b>功能没有删减。</b><b>语音训练和儿歌仍然完全离线</b>，不联网也能打；19 款原生小游戏照旧；网页游戏改成按需下载（只有第一次进游戏乐园要联网一次）。转码是构建期的一次性工作，装好之后没有任何额外消耗。
         </div>
       </div>
     </details>
@@ -584,7 +585,7 @@ dotnet out/KidsSafeServer.dll</pre>
 
 <footer>
   <div class="wrap">
-    © 2026 儿童安全桌面 · v1.20 ·
+    © 2026 儿童安全桌面 · v1.21 ·
     <a href="/">首页</a>
     <a href="download.html">下载部署</a>
     <a href="linux.html">Linux 安装</a>

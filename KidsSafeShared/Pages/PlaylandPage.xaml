@@ -23,17 +23,28 @@
         <!-- 网页游戏容器 -->
         <WebView x:Name="GameView" Grid.Row="1" />
 
-        <!-- 底部提示 -->
-        <Label Grid.Row="2" Text="💡 网页小游戏共 15 款，已内置，无需联网"
-               FontSize="12" TextColor="#C5CAE9" HorizontalOptions="Center" Margin="0,6,0,8" />
+        <!-- 底部提示：从「已内置」改成「按需加载」，免得家长以为没网也能第一次打开 -->
+        <Label x:Name="FooterLabel" Grid.Row="2"
+               Text="💡 15 款网页小游戏按需加载，首次进入需联网（约 1 MB），之后可离线玩"
+               FontSize="12" TextColor="#C5CAE9" HorizontalOptions="Center" Margin="12,6,12,8"
+               HorizontalTextAlignment="Center" />
 
-        <!-- 释放资源时的加载提示 -->
+        <!-- 首次进入时的下载 / 失败提示：盖住整页，避免露出半张白屏 -->
         <Grid x:Name="LoadingMask" Grid.Row="0" Grid.RowSpan="3"
-              BackgroundColor="#CC1A237E" IsVisible="False">
-            <VerticalStackLayout Spacing="14" VerticalOptions="Center" HorizontalOptions="Center">
-                <ActivityIndicator IsRunning="True" Color="#FFFFFF" WidthRequest="48" HeightRequest="48" />
-                <Label Text="🎮 正在准备游戏…" FontSize="18" TextColor="White"
-                       HorizontalOptions="Center" />
+              BackgroundColor="#EE1A237E" IsVisible="False">
+            <VerticalStackLayout Spacing="14" VerticalOptions="Center" HorizontalOptions="Center"
+                                 Padding="32,0">
+                <ActivityIndicator x:Name="LoadingSpinner" IsRunning="True" Color="#FFFFFF"
+                                   WidthRequest="48" HeightRequest="48" HorizontalOptions="Center" />
+                <Label x:Name="LoadingText" Text="🎮 正在准备游戏…" FontSize="18" TextColor="White"
+                       HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                <ProgressBar x:Name="LoadBar" Progress="0" WidthRequest="220" IsVisible="False"
+                             ProgressColor="#B388FF" />
+                <Label x:Name="LoadingHint" FontSize="12" TextColor="#C5CAE9" IsVisible="False"
+                       HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                <Button x:Name="RetryButton" Text="重试" IsVisible="False" Clicked="OnRetry"
+                        BackgroundColor="#FFFFFF" TextColor="#311B92" CornerRadius="20"
+                        Padding="28,8" FontSize="15" HorizontalOptions="Center" />
             </VerticalStackLayout>
         </Grid>
 

@@ -66,6 +66,17 @@ $buildDir = Join-Path $repoRoot '_release\server'
 $tarball = Join-Path $repoRoot '_release\server.tar.gz'
 
 if (-not $SkipPublish) {
+    # 网页游戏不在安装包里，客户端只从服务端下整包（/api/playland/bundle）。
+    # 这一步必须在 publish 之前：publish 会把 KidsSafeServer/wwwroot 整个复制到
+    # _release 目录，先同步再发布，打进去的才是最新版。
+    Step '同步游戏资源到服务端'
+    $syncPy = Join-Path $PSScriptRoot 'sync_playland.py'
+    if (Test-Path $syncPy) {
+        & python $syncPy
+        if ($LASTEXITCODE -ne 0) { Fail '同步游戏资源失败（python Scripts\sync_playland.py）' }
+        Ok 'wwwroot/playland 已是最新'
+    }
+
     Step '发布服务端（框架依赖，跑在 aspnet:10.0 镜像里）'
     # 服务端工程是仓库里的兄弟目录（KidsSafeDesktop/..\KidsSafeServer），不是本工程的子目录
     $project = Join-Path $repoRoot '..\KidsSafeServer\KidsSafeServer.csproj'

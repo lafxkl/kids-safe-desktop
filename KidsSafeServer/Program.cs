@@ -762,6 +762,39 @@ app.MapGet("/api/voicepack/bundle", (HttpContext ctx, IWebHostEnvironment env) =
     return Results.File(path, "application/zip", "voicepack.zip", enableRangeProcessing: true);
 });
 
+// ── 游戏乐园：15 款网页小游戏，安装包不再内置，首次进入时整包下载并缓存 ──
+// 不鉴权：只有 HTML/CSS/图片，不含任何个人信息。version 是内容哈希，客户端只做字符串比较。
+app.MapGet("/api/playland/info", (IWebHostEnvironment env) =>
+{
+    var root = env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot");
+    return Results.Ok(Playland.Info(root));
+});
+
+app.MapGet("/api/playland/bundle", (string? version, HttpContext ctx, IWebHostEnvironment env) =>
+{
+    var root = env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot");
+    var current = Playland.Version(root);
+    if (current.Length == 0)
+        return Results.NotFound(new { ok = false, available = false, error = "服务端还没有游戏资源" });
+
+    var etag = $"\"pl{current}\"";
+    ctx.Response.Headers.ETag = etag;
+
+    // 客户端已经是这个版本 → 304，省掉一次 500 KB 传输
+    if ((!string.IsNullOrEmpty(version) && version == current) ||
+        string.Equals(ctx.Request.Headers.IfNoneMatch.ToString(), etag, StringComparison.Ordinal))
+    {
+        return Results.StatusCode(StatusCodes.Status304NotModified);
+    }
+
+    var path = Playland.GetBundlePath(root);
+    if (path is null)
+        return Results.NotFound(new { ok = false, available = false, error = "游戏资源打包失败" });
+
+    // enableRangeProcessing：弱网断了可以续传，不用从 0 重来
+    return Results.File(path, "application/zip", "playland.zip", enableRangeProcessing: true);
+});
+
 // 短地址，方便口头告诉家长 / 打印在二维码里
 app.MapGet("/download", () => Results.Redirect("/download.html"));
 app.MapGet("/docs", () => Results.Redirect("/docs.html"));

@@ -72,8 +72,8 @@
 		<CodesignProvision Condition="'$(CodesignProvision)' == ''">$(IosCodesignProvision)</CodesignProvision>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>1.20</ApplicationDisplayVersion>
-		<ApplicationVersion>21</ApplicationVersion>
+		<ApplicationDisplayVersion>1.21</ApplicationDisplayVersion>
+		<ApplicationVersion>22</ApplicationVersion>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>
@@ -106,6 +106,12 @@
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+
+		<!-- 网页小游戏不再内置：1.7 MB 的 HTML/CSS/webp 改为进入「游戏乐园」时从
+		     /api/playland/bundle 整包下载并缓存（见 KidsSafeShared/Helpers/PlaylandAssets.cs）。
+		     源文件保留在仓库里，作为 Scripts/sync_playland.py 同步到服务端的唯一数据源，
+		     只是不随安装包发布。Linux 版有自己的 Linux/assets/playland，不受这行影响。 -->
+		<MauiAsset Remove="Resources\Raw\Playland\**" />
 	</ItemGroup>
 
 	<ItemGroup>
