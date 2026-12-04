@@ -522,6 +522,11 @@ public class ParentDashboardViewModel : BaseViewModel
             var count = store.Count;
             var version = store.Version;
             var err = store.LastSyncError;
+            var switchOn = _settings.Current.VoiceGuideEnabled;
+
+            // v0 是内置冷启动包（28 条）的版本号，直接显示「v0」家长会以为出错了
+            var vtag = version > 0 ? $"v{version}" : "内置包";
+            var offHint = switchOn ? "" : "（全程语音提示未开启）";
 
             if (count <= 0)
             {
@@ -529,15 +534,23 @@ public class ParentDashboardViewModel : BaseViewModel
             }
             else if (!string.IsNullOrEmpty(err))
             {
-                VoicePackStatus = $"已下载 {count} 条（v{version}）· 上次更新未完成：{err}";
+                VoicePackStatus = $"已下载 {count} 条（{vtag}）· 上次更新未完成：{err}";
+            }
+            else if (!store.Probed)
+            {
+                // 一次请求都没发过。原来的写法在这里会显示「当前连不上服务器」，
+                // 而实际原因多半是总开关关着 —— 把没联网说成连不上，家长只能白折腾路由器。
+                VoicePackStatus = switchOn
+                    ? $"已下载 {count} 条（{vtag}）· 尚未检查更新，联网后会自动补齐。"
+                    : $"已下载 {count} 条（{vtag}）· 全程语音提示未开启，打开后会自动补齐全部语音。";
             }
             else if (!store.RemoteAvailable)
             {
-                VoicePackStatus = $"已下载 {count} 条（v{version}）· 当前连不上服务器，可正常离线使用。";
+                VoicePackStatus = $"已下载 {count} 条（{vtag}）· 服务端暂无语音包，可正常离线使用{offHint}。";
             }
             else
             {
-                VoicePackStatus = $"已下载 {count} 条（v{version}）· 已是最新，可完全离线使用。";
+                VoicePackStatus = $"已下载 {count} 条（{vtag}）· 已是最新，可完全离线使用{offHint}。";
             }
         }
         catch (Exception ex)
@@ -559,7 +572,9 @@ public class ParentDashboardViewModel : BaseViewModel
         VoicePackStatus = "正在检查更新…";
         try
         {
-            await ServiceProvider.Get<IVoicePackStore>().SyncAsync();
+            // force：家长点了按钮，就不受「总开关关着」的拦截。
+            // 否则关着开关时点这个按钮什么都不会发生，界面还一直停在旧结论上。
+            await ServiceProvider.Get<IVoicePackStore>().SyncAsync(force: true);
         }
         catch (Exception ex)
         {

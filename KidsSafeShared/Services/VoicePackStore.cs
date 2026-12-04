@@ -34,14 +34,29 @@ public interface IVoicePackStore
     /// <summary>服务端是否有语音包（拉过一次清单后才有意义）。</summary>
     bool RemoteAvailable { get; }
 
+    /// <summary>
+    /// 是否真的向服务端发过请求。
+    ///
+    /// 用来区分「没查过」和「查了但连不上」：<c>RemoteAvailable == false</c> 在两种情况下都成立，
+    /// 而界面上这两件事该说的话完全不同 —— 开关没开时说「连不上服务器」是在冤枉网络。
+    /// </summary>
+    bool Probed { get; }
+
     /// <summary>最近一次同步失败原因，成功时为 null。</summary>
     string? LastSyncError { get; }
 
     /// <summary>加载清单（含首次解包）。可重复调用，内部只做一次。</summary>
     Task<bool> EnsureAsync();
 
-    /// <summary>与服务端比对版本并补齐差异文件。任何失败都只记日志，不抛异常。</summary>
-    Task<bool> SyncAsync(CancellationToken ct = default);
+    /// <summary>
+    /// 与服务端比对版本并补齐差异文件。任何失败都只记日志，不抛异常。
+    /// </summary>
+    /// <param name="force">
+    /// 家长手动点「检查语音包更新」时传 true：跳过「总开关关着就不联网」这条前置判断。
+    /// 点按钮本身就是明确意图，此时连一次服务器既合理，也是家长验证网络通不通的唯一手段。
+    /// </param>
+    /// <param name="ct">取消令牌。</param>
+    Task<bool> SyncAsync(bool force = false, CancellationToken ct = default);
 
     /// <summary>取某条音频的本地绝对路径；没有返回 null。</summary>
     string? PathOf(string key);
@@ -84,6 +99,7 @@ public sealed class VoicePackStore : IVoicePackStore
     public int Version => _version;
     public int Count => _clips.Count;
     public bool RemoteAvailable { get; private set; }
+    public bool Probed { get; private set; }
     public string? LastSyncError { get; private set; }
 
     private string Dir => _dir.Length > 0
@@ -236,12 +252,16 @@ public sealed class VoicePackStore : IVoicePackStore
     // 服务端同步
     // ------------------------------------------------------------------
 
-    public async Task<bool> SyncAsync(CancellationToken ct = default)
+    public async Task<bool> SyncAsync(bool force = false, CancellationToken ct = default)
     {
         // 家长没开语音提示就不该产生任何网络请求：
         // 语音包是可选资源，不做「反正用不上也先下载 5 MB」这种事，
         // 关着开关的家庭也就不会因为我们多一次对外连接。
-        if (!_settings.Current.VoiceGuideEnabled)
+        //
+        // 唯一的例外是 force：家长亲手点了「检查语音包更新」。那是明确的意图，
+        // 也是家长判断「到底是不是网络问题」的唯一手段 —— 这里再静默跳过，
+        // 界面就只能报一个含糊的结论。
+        if (!force && !_settings.Current.VoiceGuideEnabled)
         {
             LastSyncError = null;
             return false;
@@ -257,6 +277,7 @@ public sealed class VoicePackStore : IVoicePackStore
             var baseUrl = AppEndpoints.ResolveServer(_settings.Current.ServerUrl);
 
             // 版本相同就直接退出：正常使用每天只会走到这一步（一个 304，几十字节）
+            Probed = true;                 // 从这一行起，失败原因都可以归到「网络/服务端」了
             using var probe = await Http.GetAsync($"{baseUrl}/api/voicepack/info", ct).ConfigureAwait(false);
             if (!probe.IsSuccessStatusCode)
             {
