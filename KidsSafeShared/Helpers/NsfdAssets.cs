@@ -16,8 +16,11 @@ public static class NsfdAssets
     /// <summary>释放到应用数据目录后的文件夹名。</summary>
     private const string Folder = "nsfd";
 
-    /// <summary>资源清单版本号：改动打包内容后请 +1，用于触发重新释放。</summary>
-    private const string Version = "1";
+    /// <summary>
+    /// 资源清单版本号：改动打包内容后请 +1，用于触发重新释放。
+    /// v2：语音从 wav 换成 mp3（45.8 MB → 4.1 MB），页面里的引用同步改成 .mp3。
+    /// </summary>
+    private const string Version = "2";
 
     /// <summary>zip 内部顶层目录名（build_nsfd.py 生成时固定为 Nsfd/）。</summary>
     private const string ZipTop = "Nsfd/";

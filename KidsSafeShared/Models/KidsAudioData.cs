@@ -28,7 +28,7 @@ public class KidsAudioItem
     /// <summary>播放方式。</summary>
     public KidsAudioKind Kind { get; set; } = KidsAudioKind.Music;
 
-    /// <summary>Music / Ambient 使用的打包文件名（如 song_twinkle.wav）。</summary>
+    /// <summary>Music / Ambient 使用的打包文件名（如 song_twinkle.mp3）。</summary>
     public string? FileName { get; set; }
 
     /// <summary>在线音频地址（同家长服务器，受控）。优先于 FileName 使用。</summary>
@@ -106,14 +106,14 @@ public static class KidsAudioData
             Desc = "经典童谣，音乐盒音色",
             Items =
             {
-                Music("twinkle",       "song_twinkle.wav",       "小星星",       "⭐", "一闪一闪亮晶晶"),
-                Music("two_tigers",    "song_two_tigers.wav",    "两只老虎",     "🐯", "跑得快，真奇怪"),
-                Music("birthday",      "song_happy_birthday.wav","生日快乐",     "🎂", "祝你生日快乐"),
-                Music("jingle_bells",  "song_jingle_bells.wav",  "铃儿响叮当",   "🔔", "欢乐的雪橇歌"),
-                Music("new_year",      "song_new_year.wav",      "新年好",       "🎉", "祝贺大家新年好"),
-                Music("mary_lamb",     "song_mary_lamb.wav",     "玛丽有只小羊", "🐑", "羊毛雪白真柔软"),
-                Music("london_bridge", "song_london_bridge.wav", "伦敦大桥",     "🌉", "古老的英国童谣"),
-                Music("little_bee",    "song_little_bee.wav",    "小蜜蜂",       "🐝", "嗡嗡嗡，去做工"),
+                Music("twinkle",       "song_twinkle.mp3",       "小星星",       "⭐", "一闪一闪亮晶晶"),
+                Music("two_tigers",    "song_two_tigers.mp3",    "两只老虎",     "🐯", "跑得快，真奇怪"),
+                Music("birthday",      "song_happy_birthday.mp3","生日快乐",     "🎂", "祝你生日快乐"),
+                Music("jingle_bells",  "song_jingle_bells.mp3",  "铃儿响叮当",   "🔔", "欢乐的雪橇歌"),
+                Music("new_year",      "song_new_year.mp3",      "新年好",       "🎉", "祝贺大家新年好"),
+                Music("mary_lamb",     "song_mary_lamb.mp3",     "玛丽有只小羊", "🐑", "羊毛雪白真柔软"),
+                Music("london_bridge", "song_london_bridge.mp3", "伦敦大桥",     "🌉", "古老的英国童谣"),
+                Music("little_bee",    "song_little_bee.mp3",    "小蜜蜂",       "🐝", "嗡嗡嗡，去做工"),
             }
         });
 
@@ -127,9 +127,9 @@ public static class KidsAudioData
             Desc = "循环播放，助宝宝入睡",
             Items =
             {
-                Ambient("rain",        "amb_rain.wav",       "轻柔雨声", "🌧️", "沙沙的雨，安心又放松"),
-                Ambient("waves",       "amb_waves.wav",      "海浪轻拍", "🌊", "一起一伏，像在海边"),
-                Ambient("whitenoise",  "amb_whitenoise.wav", "暖白噪音", "☁️", "遮蔽杂音，睡得更香"),
+                Ambient("rain",        "amb_rain.mp3",       "轻柔雨声", "🌧️", "沙沙的雨，安心又放松"),
+                Ambient("waves",       "amb_waves.mp3",      "海浪轻拍", "🌊", "一起一伏，像在海边"),
+                Ambient("whitenoise",  "amb_whitenoise.mp3", "暖白噪音", "☁️", "遮蔽杂音，睡得更香"),
             }
         });
 

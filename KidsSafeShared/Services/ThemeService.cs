@@ -36,21 +36,21 @@ public class ThemeService : INotifyPropertyChanged
         {
             new()
             {
-                Id = "sunshine", Name = "暖阳", Emoji = "☀️", BackgroundFile = "theme_sunshine.png",
+                Id = "sunshine", Name = "暖阳", Emoji = "☀️", BackgroundFile = "theme_sunshine.jpg",
                 HeaderGradient = MakeGradient("#FFB74D", "#FF8A65"),
                 TileGradient = MakeGradient("#FFD54F", "#FFB300"),
                 Accent = Color.FromArgb("#FB8C00"), Ink = Color.FromArgb("#5D4037")
             },
             new()
             {
-                Id = "sky", Name = "蓝天", Emoji = "🌤️", BackgroundFile = "theme_sky.png",
+                Id = "sky", Name = "蓝天", Emoji = "🌤️", BackgroundFile = "theme_sky.jpg",
                 HeaderGradient = MakeGradient("#4FC3F7", "#29B6F6"),
                 TileGradient = MakeGradient("#4DD0E1", "#26C6DA"),
                 Accent = Color.FromArgb("#0288D1"), Ink = Color.FromArgb("#01579B")
             },
             new()
             {
-                Id = "rainbow", Name = "彩虹", Emoji = "🌈", BackgroundFile = "theme_rainbow.png",
+                Id = "rainbow", Name = "彩虹", Emoji = "🌈", BackgroundFile = "theme_rainbow.jpg",
                 HeaderGradient = MakeGradient("#FF8AB0", "#9575CD"),
                 TileGradient = MakeGradient("#FFAB91", "#F06292"),
                 Accent = Color.FromArgb("#8E24AA"), Ink = Color.FromArgb("#4A148C")

@@ -11,8 +11,11 @@ public static class KidsAudioAssets
     private const string AssetPrefix = "Audio/";
     private const string Folder = "audio";
 
-    /// <summary>资源清单版本号：改动打包音频后请 +1，用于触发重新释放。</summary>
-    private const string Version = "1";
+    /// <summary>
+    /// 资源清单版本号：改动打包音频后请 +1，用于触发重新释放。
+    /// v2：wav（16 kHz 单声道，9.8 MB）换成 48 kbps mp3（1.8 MB），文件名同步改成 .mp3。
+    /// </summary>
+    private const string Version = "2";
 
     /// <summary>释放后的根目录。</summary>
     public static string RootPath => Path.Combine(FileSystem.AppDataDirectory, Folder);

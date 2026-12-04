@@ -31,7 +31,7 @@
                     </Border.GestureRecognizers>
                     <Grid ColumnDefinitions="*,Auto">
                         <Grid Grid.Column="0" RowDefinitions="*,Auto" Padding="14">
-                            <Image Source="theme_sunshine.png" Aspect="AspectFill" />
+                            <Image Source="theme_sunshine.jpg" Aspect="AspectFill" />
                             <Label Grid.Row="1" Text="☀️ 暖阳" FontSize="22" FontAttributes="Bold"
                                    TextColor="#5D4037" HorizontalOptions="Center" Margin="0,6,0,0" />
                         </Grid>
@@ -49,7 +49,7 @@
                     </Border.GestureRecognizers>
                     <Grid ColumnDefinitions="*,Auto">
                         <Grid Grid.Column="0" RowDefinitions="*,Auto" Padding="14">
-                            <Image Source="theme_sky.png" Aspect="AspectFill" />
+                            <Image Source="theme_sky.jpg" Aspect="AspectFill" />
                             <Label Grid.Row="1" Text="🌤️ 蓝天" FontSize="22" FontAttributes="Bold"
                                    TextColor="#01579B" HorizontalOptions="Center" Margin="0,6,0,0" />
                         </Grid>
@@ -67,7 +67,7 @@
                     </Border.GestureRecognizers>
                     <Grid ColumnDefinitions="*,Auto">
                         <Grid Grid.Column="0" RowDefinitions="*,Auto" Padding="14">
-                            <Image Source="theme_rainbow.png" Aspect="AspectFill" />
+                            <Image Source="theme_rainbow.jpg" Aspect="AspectFill" />
                             <Label Grid.Row="1" Text="🌈 彩虹" FontSize="22" FontAttributes="Bold"
                                    TextColor="#4A148C" HorizontalOptions="Center" Margin="0,6,0,0" />
                         </Grid>

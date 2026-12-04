@@ -14,8 +14,11 @@ public static class PlaylandAssets
     /// <summary>释放到应用数据目录后的文件夹名。</summary>
     private const string Folder = "playland";
 
-    /// <summary>资源清单版本号：改动打包的游戏文件后请 +1，用于触发重新释放。</summary>
-    private const string Version = "3";
+    /// <summary>
+    /// 资源清单版本号：改动打包的游戏文件后请 +1，用于触发重新释放。
+    /// v4：雷霆战机的 6 张图从 png/jpg 换成 webp（4.9 MB → 0.8 MB），HTML 引用同步改。
+    /// </summary>
+    private const string Version = "4";
 
     /// <summary>打包资源清单（相对 Playland/ 的路径）。</summary>
     private static readonly string[] Files =
@@ -45,12 +48,12 @@ public static class PlaylandAssets
         "pages/assets/mobile.css",
 
         // 雷霆战机用到的素材图（只列页面实际引用的切图；原始 jpg 底图不进包）
-        "pages/assets/images/boss.png",
-        "pages/assets/images/enemy.png",
-        "pages/assets/images/hero_aurora.png",
-        "pages/assets/images/hero_phantom.png",
-        "pages/assets/images/hero_titan.png",
-        "pages/assets/images/space_bg.jpg"
+        "pages/assets/images/boss.webp",
+        "pages/assets/images/enemy.webp",
+        "pages/assets/images/hero_aurora.webp",
+        "pages/assets/images/hero_phantom.webp",
+        "pages/assets/images/hero_titan.webp",
+        "pages/assets/images/space_bg.webp"
     };
 
     /// <summary>释放后的根目录。</summary>

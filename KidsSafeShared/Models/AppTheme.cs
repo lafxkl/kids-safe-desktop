@@ -13,7 +13,7 @@ public class AppTheme
     public string Emoji { get; init; } = "☀️";
 
     /// <summary>背景大图文件名（位于 Resources/Images）。</summary>
-    public string BackgroundFile { get; init; } = "theme_sunshine.png";
+    public string BackgroundFile { get; init; } = "theme_sunshine.jpg";
 
     /// <summary>顶栏/标题卡片渐变。</summary>
     public LinearGradientBrush HeaderGradient { get; init; } = new();
