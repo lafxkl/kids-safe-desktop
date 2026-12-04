@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>思光儿童守护 · 更新日志</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 16mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Songti SC", SimSun, "Microsoft YaHei", serif;
+         font-size: 10.5pt; line-height: 1.62; color: #222; margin: 0; }
+  h1 { font-family: "SimHei", "Microsoft YaHei", sans-serif; font-size: 20pt;
+       text-align: center; margin: 0 0 4pt 0; letter-spacing: 1pt; }
+  .sub { text-align: center; font-size: 10pt; color: #555; margin: 0 0 6pt 0; }
+  .meta { font-size: 8.8pt; color: #777; text-align: center; margin: 0 0 16pt 0;
+          padding-bottom: 10pt; border-bottom: 1pt solid #D8D2C8; }
+  h2 { font-family: "SimHei", "Microsoft YaHei", sans-serif; font-size: 13pt;
+       color: #8C3A1E; margin: 16pt 0 6pt 0; padding-left: 6pt;
+       border-left: 3pt solid #E2603D; }
+  h3 { font-family: "SimHei", "Microsoft YaHei", sans-serif; font-size: 11pt;
+       margin: 13pt 0 3pt 0; page-break-after: avoid; }
+  h3 .d { font-family: inherit; font-size: 9pt; color: #777; font-weight: normal; margin-left: 6pt; }
+  h3 .c { font-size: 8.5pt; color: #999; font-weight: normal; margin-left: 6pt; }
+  .tl { font-size: 10pt; color: #8C3A1E; margin: 0 0 3pt 0; }
+  .tl .tag { font-size: 8pt; color: #6B5748; background: #F3ECE1; border-radius: 3pt;
+             padding: 0.6pt 4pt; margin-left: 4pt; }
+  ul { margin: 3pt 0 0 0; padding-left: 15pt; }
+  li { margin: 2pt 0; text-align: justify; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 4pt 0 8pt 0; }
+  th, td { border: 0.5pt solid #CFC7BA; padding: 3.5pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #F5EFE4; font-family: "SimHei", "Microsoft YaHei", sans-serif; font-weight: 700; }
+  td.n { text-align: right; white-space: nowrap; }
+  .note { font-size: 9.2pt; color: #555; background: #FBF7F0; border: 0.5pt solid #E8DECB;
+          padding: 6pt 8pt; margin: 0 0 10pt 0; }
+  .foot { font-size: 8.5pt; color: #888; text-align: right; margin-top: 14pt; }
+</style>
+</head>
+<body>
+<h1>思光儿童守护 · 更新日志</h1>
+<p class="sub">v1.0 – v1.21　|　22 个版本　|　2026 年 10 月 31 日 → 2026 年 12 月 4 日</p>
+<p class="meta">数据源 KidsSafeServer/Releases.cs（与 App 内更新日志、官网更新页面同源）　·　由 Scripts/build_changelog_doc.py 生成</p>
+<h2>一、版本总览</h2>
+<table><thead><tr><th style="width:14%">版本</th><th style="width:17%">日期</th><th style="width:15%">versionCode</th><th>主题</th><th style="width:18%">类型</th></tr></thead><tbody>
+<tr><td>v1.21</td><td>2026-12-04</td><td class="n">22</td><td>安装包少了一半（93 → 46 MB），加账号、语音提示与插件</td><td>新增、优化、修复</td></tr>
+<tr><td>v1.20</td><td>2026-11-13</td><td class="n">21</td><td>给家长看的心理课堂 4 → 10 节</td><td>内容、优化</td></tr>
+<tr><td>v1.19</td><td>2026-11-11</td><td class="n">20</td><td>教育 36 计 + 两个公益专区 + Windows 安装包</td><td>新增、优化、合规</td></tr>
+<tr><td>v1.18</td><td>2026-11-06</td><td class="n">19</td><td>我的日记：孩子自己设密码的本子</td><td>新增、修复</td></tr>
+<tr><td>v1.17</td><td>2026-11-05</td><td class="n">18</td><td>无限想象 + 心灵感应魔法 + 声音风格</td><td>新增、优化</td></tr>
+<tr><td>v1.16</td><td>2026-11-05</td><td class="n">17</td><td>星星奖励 + 睡前故事 + 家务英雄 + 关爱中心</td><td>新增、内容</td></tr>
+<tr><td>v1.15</td><td>2026-11-04</td><td class="n">16</td><td>围棋小课堂 + 古诗学习 + 服务端下载页</td><td>新增、内容</td></tr>
+<tr><td>v1.14</td><td>2026-11-04</td><td class="n">15</td><td>修复手机端小游戏布局</td><td>修复、布局</td></tr>
+<tr><td>v1.13</td><td>2026-11-04</td><td class="n">14</td><td>首屏隐私同意页 + 隐私政策 + 第三方 SDK 清单</td><td>合规、新增</td></tr>
+<tr><td>v1.12</td><td>2026-11-04</td><td class="n">13</td><td>实时下发通道：家长改配置，孩子设备 1 秒内生效</td><td>新增、家长端</td></tr>
+<tr><td>v1.11</td><td>2026-11-04</td><td class="n">12</td><td>修诊断页 App ID 显示「未配置」的误报</td><td>修复</td></tr>
+<tr><td>v1.10</td><td>2026-11-04</td><td class="n">11</td><td>推送错误码翻译成中文</td><td>优化</td></tr>
+<tr><td>v1.9</td><td>2026-11-04</td><td class="n">10</td><td>诊断页可一键重新申请推送 token</td><td>新增</td></tr>
+<tr><td>v1.8</td><td>2026-11-04</td><td class="n">9</td><td>启用正式签名证书</td><td>修复、重要</td></tr>
+<tr><td>v1.7</td><td>2026-11-04</td><td class="n">8</td><td>日志改为外部可见目录 + 应用内诊断页</td><td>新增</td></tr>
+<tr><td>v1.6</td><td>2026-11-03</td><td class="n">7</td><td>接入荣耀推送（Push Kit）</td><td>新增</td></tr>
+<tr><td>v1.5</td><td>2026-11-03</td><td class="n">6</td><td>新版应用图标</td><td>优化</td></tr>
+<tr><td>v1.4</td><td>2026-11-03</td><td class="n">5</td><td>Windows 端图标尺寸统一</td><td>修复</td></tr>
+<tr><td>v1.3</td><td>2026-11-03</td><td class="n">4</td><td>新增「特需关爱」板块与家长心理守护</td><td>新增</td></tr>
+<tr><td>v1.2</td><td>2026-11-02</td><td class="n">3</td><td>修 Android 15/16 顶部白色空白带</td><td>修复</td></tr>
+<tr><td>v1.1</td><td>2026-11-02</td><td class="n">2</td><td>首页紧凑化与全局圆角扁平化</td><td>优化</td></tr>
+<tr><td>v1.0</td><td>2026-10-31</td><td class="n">1</td><td>首个可用版本</td><td>首发</td></tr>
+</tbody></table>
+<p class="note">按类型统计：新增 12 次　优化 7 次　修复 7 次　内容 3 次　合规 2 次　布局 1 次　家长端 1 次　重要 1 次　首发 1 次。一个版本常同时包含多类改动，故合计大于版本数。</p>
+<h2>二、各版本详情</h2>
+<h3>v1.21<span class="d">2026-12-04</span><span class="c">versionCode 22</span></h3>
+<p class="tl">安装包少了一半（93 → 46 MB），加账号、语音提示与插件<span class="tag">新增</span><span class="tag">优化</span><span class="tag">修复</span></p>
+<ul>
+<li>安装包少了一半：APK 93 MB → 46 MB（-50%）：语音训练 180 条 wav 转成 64 kbps 单声道 mp3（45.8 → 4.1 MB）、儿歌 11 首转 48 kbps mp3、游戏插图 PNG 转 webp、主题背景转 JPEG，合计 57 → 8.1 MB</li>
+<li>转码可逆、功能没删：每条音频都核对过时长，误差在 0.1% 以内（不到一帧），没有截断；语音训练照常离线可用，不需要联网</li>
+<li>15 款网页小游戏移出安装包，改成首次进入游戏乐园时下载（整包约 1 MB，压缩后），之后完全离线；19 款内置原生小游戏不受影响</li>
+<li>新增家长账号：首次打开可以注册/登录，也可以直接跳过离线使用；登录后设置跟着账号走，换手机输一次配对码就恢复，孩子的数据仍只存在本机</li>
+<li>新增「语音提示（视障辅助）」：家长后台打开后，孩子每进一个页面都有语音告诉他这是什么、怎么操作。语音是录好的音频而不是现场合成，换手机不会变成没声，音色语速在所有设备上一致</li>
+<li>语音包改成整包下载：4.85 MB 一次下完，界面显示百分比，弱网断了下次接着下；原来是 197 条逐个下载，服务器在新加坡，一口气要 86 秒还看不出进度</li>
+<li>新增插件中心（家长中心里，要 PIN）：插件只是一份描述「请求哪个接口、字段从哪取」的说明文件，不加载第三方代码，所以拿不走本机数据；附带开发者指南和讯飞星火示例</li>
+<li>新增运行日志上传（默认关闭，家长自己开）：开着时每 30 分钟把本机日志增量传一次，出问题时在后台能看趋势和错误排行；上传前会先把用户名、路径、令牌、邮箱、IP 换成占位符</li>
+<li>修：升级服务端后客户端一直连本机（存下来的回环地址没换掉），导致检查更新、日志上传、实时下发全部失效</li>
+<li>修：语音提示卡片误报「当前连不上服务器」——语音包总开关关着时，程序把「还没查过」写成了「查不到」，手动点检查又被总开关拦掉</li>
+<li>本版新增的网络行为只有两处，都在家长开关后面：语音包下载、网页游戏首次下载。无新增系统权限，签名未变更，可直接覆盖安装</li>
+</ul>
+<h3>v1.20<span class="d">2026-11-13</span><span class="c">versionCode 21</span></h3>
+<p class="tl">给家长看的心理课堂 4 → 10 节<span class="tag">内容</span><span class="tag">优化</span></p>
+<ul>
+<li>「关爱中心 → 心理小课堂 → 给家长看」从 4 节扩到 10 节：原来 4 节解决「父母在外」，新增 6 节讲日常养育</li>
+<li>新增「少做一点，孩子反而长得更好」：先管住灾难性思维、共情不等于同理（不要陪他一起哭，要帮他不哭）、一个错往往要犯 3–7 次才真正学会</li>
+<li>新增「孩子不听话时，先接情绪再讲道理」：先说出他的情绪、规则用短句说、语气比内容更响、带他自己说出结论</li>
+<li>新增「如果孩子只是个普通孩子」：不贴标签也不提前判「没戏」，从「他喜欢什么」里找天赋</li>
+<li>新增「把你要努力换成今天能做完的一件小事」：一次只定一个目标、时间表一起定一起做、没做到先听原因</li>
+<li>新增「他现在这个年纪，真正在意什么」：1-3 / 4-6 / 7-9 / 10-12 / 13-18 五段，每段写「他为什么变了 + 家长该退到哪一步」</li>
+<li>新增「先懂孩子，再谈教育」：陈鹤琴的儿童心理——好游戏、好奇、好模仿、喜欢成功、喜欢被称赞但不能滥</li>
+<li>每节最后一段都是一个「这周就能做的动作」，不讲大道理；不照搬原文标题，不收「用嫉妒心刺激孩子」「长期不理他」这类做法</li>
+<li>家长课与孩子课各 10 节；「给家长看」入口副标题改为「怎么说话、怎么放手」</li>
+</ul>
+<h3>v1.19<span class="d">2026-11-11</span><span class="c">versionCode 20</span></h3>
+<p class="tl">教育 36 计 + 两个公益专区 + Windows 安装包<span class="tag">新增</span><span class="tag">优化</span><span class="tag">合规</span></p>
+<ul>
+<li>关爱中心新增「教育孩子 36 计」整页：36 条按六类场景分组、可按类筛选，遇到具体问题来查一条，不必从头读到尾</li>
+<li>关爱中心新增「儿童心理学」与「抑郁症专区」两个公益专区：纯离线内置，无广告、无课程推销、不推荐机构、不收集信息</li>
+<li>抑郁症专区给出一整屏可点拨的热线（12356 / 12355 / 12338 / 北京心理危机干预中心 / 希望 24），并写明「孩子抑郁最常见的表情不是哭，而是烦」</li>
+<li>涉及数字的部分刻意克制：不采信「每年 10 万青少年死于自杀」这类与官方数据差一个数量级的说法，估算值明确标注为估算</li>
+<li>游戏乐园合并为一个入口，顶部按「全部 / 内置 / 网页」分类，内置游戏仍受家长开关控制</li>
+<li>新增 Windows 安装程序：装到当前用户目录，不需要管理员权限、不弹 UAC，可从系统设置正常卸载；免安装版同时保留</li>
+<li>安装界面显示的是应用内隐私政策的全文（同一处内容生成），按钮改为「我接受这份隐私政策」</li>
+<li>新增模拟考试：三～初三语数英 21 套 252 题，交卷前不透露对错，交卷后按百分制打分并逐题给解析</li>
+<li>电子课本扩到 130 册（语文 24 册 3149 页 + 数学 9 个版本 106 册 12566 页）；口算与英语扩到初三，题库 368 道、词库 411 词</li>
+<li>安全知识扩充：防拐骗 3 → 13 条、保护自己 2 → 12 条、网络安全 2 → 9 条，安全小问答 25 → 40 道</li>
+<li>修复「在线内容」开关此前没有入口、在线内容实际未生效的问题：服务端家长后台与客户端家长页都补上了开关</li>
+</ul>
+<h3>v1.18<span class="d">2026-11-06</span><span class="c">versionCode 19</span></h3>
+<p class="tl">我的日记：孩子自己设密码的本子<span class="tag">新增</span><span class="tag">修复</span></p>
+<ul>
+<li>新增「我的日记」：孩子自己设 4 位数字密码（不是家长密码），只有自己能打开；桌面新增入口，关爱中心也有卡片</li>
+<li>离开页面即重新上锁，切到后台再回来也要重输；写作过程中切后台会静默自动保存，不会丢掉刚写的一段</li>
+<li>标题与心情都可以空着直接开始写；实时字数只统计真正的字，表情符号和标点不计入</li>
+<li>支持朗读日记，与故事屋共用同一套声音风格</li>
+<li>忘记密码只能请家长用家长密码重置，重置后内容保留但家长可以读到——这句话直接印在设密码页，不藏在隐私政策里</li>
+<li>输错密码会等待（5 次 60 秒 / 8 次 3 分钟 / 12 次起 5 分钟），计数写入本机、重开应用也绕不过；但任何情况下都不删除日记</li>
+<li>第 2 次输错时显示孩子自己留的提示语，让他先靠自己的线索想；密码只存加盐派生值（PBKDF2-SHA256，10 万次迭代），日记文件本身未额外加密，已在隐私政策中写明</li>
+<li>日记不发星星：星星会进星星榜与家长面板，等于向家长透露「今天写日记了」</li>
+<li>修复：从成长页进入「无限想象」时顶部多出一条系统标题栏，与页面自绘标题重复；已关闭系统导航栏</li>
+</ul>
+<h3>v1.17<span class="d">2026-11-05</span><span class="c">versionCode 18</span></h3>
+<p class="tl">无限想象 + 心灵感应魔法 + 声音风格<span class="tag">新增</span><span class="tag">优化</span></p>
+<ul>
+<li>新增「无限想象」：孩子说一句心愿（比如「小兔子，下雨了，想睡觉」），五个小伙伴依次上场，织成四段睡前故事，可朗读、可收藏、可生成图片卡</li>
+<li>「无限想象」默认使用内置模板，孩子的输入不出这台设备；只有家长输入密码并主动开启「大模型故事引擎」后，那句话才会发到家长自己填写的服务器，该开关可随时关闭</li>
+<li>新增第 20 款小游戏「心灵感应魔法」：孩子在心里想一个数，回答 6 次「在 / 不在」就能被猜出来；点「这是怎么做到的」会讲清楚原理（二进制），孩子可以反过来给爸妈表演</li>
+<li>朗读新增 4 种声音风格（温柔姐姐 / 慈祥爷爷 / 活泼小伙伴 / 标准朗读）：调的是音高与停顿，不是换配音演员——设备里通常只装了一个中文语音包</li>
+<li>新增「语音输入」：由手机自带的语音识别完成，应用本身不申请录音权限、不保存任何音频；默认关闭，首次使用需家长密码同意</li>
+<li>新增故事图片卡：把故事排成一张卡片导出为图片，分享给家人；也可以只复制文字，避免聊天软件把长图压糊</li>
+<li>官网新增「应用权限说明」页：逐条列出 7 项权限的用途与拒绝后的影响，并列出 12 类刻意不申请的敏感权限（无障碍服务、设备管理器等）</li>
+<li>帮助中心新增「心灵感应魔法」并补齐声音风格与语音输入说明（共 29 条）；修复故事标题会重复孩子原话的问题</li>
+</ul>
+<h3>v1.16<span class="d">2026-11-05</span><span class="c">versionCode 17</span></h3>
+<p class="tl">星星奖励 + 睡前故事 + 家务英雄 + 关爱中心<span class="tag">新增</span><span class="tag">内容</span></p>
+<ul>
+<li>新增「星星中心」：19 款小游戏一局结束都有结算页，按正确率给 1–5 星，输一局也有 2 星，完成即 3 星</li>
+<li>13 个学习页面新增「学完了」激励页：显示今日小目标进度、名言与具体夸奖，不再只是干巴巴地退出</li>
+<li>星星只增不减、不上传、不做公开排名，只在本机记录；17 枚勋章按累计星数与玩法广度解锁</li>
+<li>新增「星夜故事屋」：14 个完全离线的睡前故事，逐段语音朗读并高亮当前段，支持睡眠定时与收藏</li>
+<li>新增「家务小英雄」：任务打卡、积分奖励商店、周报统计三栏，家长模式每次进入都要重新验证 PIN</li>
+<li>新增「关爱中心」（面向留守家庭孩子）：心情日记、14 节心理小课堂、4-7-8 呼吸放松、给爸妈的话、求助热线</li>
+<li>给爸妈的留言与心情记录只写入本机存储，家长面板只看得到打卡次数与趋势，看不到具体内容</li>
+<li>帮助中心补 4 条说明（共 27 条），隐私政策同步声明关爱中心数据的本机留存边界</li>
+</ul>
+<h3>v1.15<span class="d">2026-11-04</span><span class="c">versionCode 16</span></h3>
+<p class="tl">围棋小课堂 + 古诗学习 + 服务端下载页<span class="tag">新增</span><span class="tag">内容</span></p>
+<ul>
+<li>新增「围棋小课堂」：9 路小棋盘，完整实现气、提子、禁入点与打劫规则，可悔棋、可数子结算</li>
+<li>围棋电脑对手按难度调整：简单模式会「手下留情」，困难模式更会吃子与贴身紧气</li>
+<li>新增「古诗学习」：26 首小学必背古诗，按山水田园 / 四季风光 / 童趣生活 / 思念送别 / 励志哲理五类整理</li>
+<li>每首古诗都有字词注释、白话译文与小知识，支持系统语音朗读与上下首连续翻阅</li>
+<li>家长后台的小游戏开关新增围棋，可按需关闭</li>
+<li>服务端新增「下载安装」页与「服务端说明」页，安装包放进 wwwroot/downloads 即自动列出并给出 SHA-256</li>
+<li>官网下载区改为直接下载安装包，不再依赖应用市场</li>
+</ul>
+<h3>v1.14<span class="d">2026-11-04</span><span class="c">versionCode 15</span></h3>
+<p class="tl">修复手机端小游戏布局<span class="tag">修复</span><span class="tag">布局</span></p>
+<ul>
+<li>连连看：格子边长改为按屏幕可用空间反算，中等难度 8 列棋盘不再超出屏幕右侧（原来固定 62px，共 496px 宽）</li>
+<li>走迷宫：修掉行高被自动拉伸的问题，13×13 的方阵不再变成竖条（实测原为 1122×1648）</li>
+<li>游戏乐园 13 款网页小游戏适配手机：解除高度锁死可上下滚动、按钮与状态条可换行、画布不超宽、竖排标题改横排</li>
+<li>关闭 WebView 的桌面视口与系统字体放大，避免系统大字体把页面挤爆</li>
+<li>转屏、分屏、折叠屏切换后自动重算棋盘尺寸</li>
+</ul>
+<h3>v1.13<span class="d">2026-11-04</span><span class="c">versionCode 14</span></h3>
+<p class="tl">首屏隐私同意页 + 隐私政策 + 第三方 SDK 清单<span class="tag">合规</span><span class="tag">新增</span></p>
+<ul>
+<li>首次打开先展示隐私同意页，主动点「同意并继续」才进入；同意之前不初始化任何 SDK、不发起网络请求</li>
+<li>隐私政策全文 13 节，应用内随时可查；政策版本升级会重新征询同意</li>
+<li>第三方 SDK 清单逐条列明名称、提供方、用途、收集字段与关闭方式，并声明未接入的 7 类 SDK</li>
+<li>家长面板新增「隐私与合规」卡片，可撤回授权；撤回后立即停止服务器长轮询</li>
+</ul>
+<h3>v1.12<span class="d">2026-11-04</span><span class="c">versionCode 13</span></h3>
+<p class="tl">实时下发通道：家长改配置，孩子设备 1 秒内生效<span class="tag">新增</span><span class="tag">家长端</span></p>
+<ul>
+<li>不再依赖厂商推送：改用长轮询，家长保存配置后孩子设备立即拉取并应用</li>
+<li>服务端新增 GET /api/watch 接口，无变化时挂起 25 秒，有变更立刻返回</li>
+<li>断线自动重连（2 秒起、逐次翻倍至 30 秒），只在家长面板显示状态，不打扰孩子</li>
+<li>诊断页新增实时通道状态：连接情况、循环是否运行、服务器地址、登录状态</li>
+</ul>
+<h3>v1.11<span class="d">2026-11-04</span><span class="c">versionCode 12</span></h3>
+<p class="tl">修诊断页 App ID 显示「未配置」的误报<span class="tag">修复</span></p>
+<ul>
+<li>纯数字的 App ID 被编译成整数，读取时按字符串取值得到空，导致诊断页误报「清单未配置」</li>
+<li>改为整数与字符串两种类型都兼容读取，并新增推送 SDK 版本号显示</li>
+<li>推送链路本身不受影响，此项纯属显示问题</li>
+</ul>
+<h3>v1.10<span class="d">2026-11-04</span><span class="c">versionCode 11</span></h3>
+<p class="tl">推送错误码翻译成中文<span class="tag">优化</span></p>
+<ul>
+<li>诊断页不再只显示 token:10202:parameter error，而是附中文含义与处理建议</li>
+<li>覆盖 10202 / 10211 / 10214 / 8003xxx / 8004xxx 等常见错误码</li>
+</ul>
+<h3>v1.9<span class="d">2026-11-04</span><span class="c">versionCode 10</span></h3>
+<p class="tl">诊断页可一键重新申请推送 token<span class="tag">新增</span></p>
+<ul>
+<li>在开发者平台补完配置后，点按钮即可重新校验，不必杀进程重开应用</li>
+<li>内置 30 秒间隔限制，避免触发平台频控（错误码 10214）</li>
+</ul>
+<h3>v1.8<span class="d">2026-11-04</span><span class="c">versionCode 9</span></h3>
+<p class="tl">启用正式签名证书<span class="tag">修复</span><span class="tag">重要</span></p>
+<ul>
+<li>此前安装包实际由 Android 调试证书签名，更换为有效期 30 年的正式证书</li>
+<li>修复诊断页永远显示「不支持推送」的类型错误</li>
+<li>由于签名变更，从更早版本升级必须先卸载旧版</li>
+</ul>
+<h3>v1.7<span class="d">2026-11-04</span><span class="c">versionCode 8</span></h3>
+<p class="tl">日志改为外部可见目录 + 应用内诊断页<span class="tag">新增</span></p>
+<ul>
+<li>日志改写到 Android/data/&lt;包名&gt;/files/logs，无需存储权限、卸载时自动清除</li>
+<li>家长设置新增「诊断日志」页：显示日志目录、推送状态、日志尾部，可一键复制</li>
+</ul>
+<h3>v1.6<span class="d">2026-11-03</span><span class="c">versionCode 7</span></h3>
+<p class="tl">接入荣耀推送（Push Kit）<span class="tag">新增</span></p>
+<ul>
+<li>打包荣耀推送 SDK，新增消息服务与桥接层，接收 token 变更与透传消息</li>
+<li>所有推送异常就地吞掉，任何机型、任何失败都不影响桌面启动</li>
+<li>收到消息只落盘、不弹通知：儿童界面不弹权限框</li>
+</ul>
+<h3>v1.5<span class="d">2026-11-03</span><span class="c">versionCode 6</span></h3>
+<p class="tl">新版应用图标<span class="tag">优化</span></p>
+<ul>
+<li>图标换成手绘风熊猫，深绿配奶白，举手打招呼的坐姿</li>
+<li>按安卓自适应图标规范重做，主体落在中央安全区，任何圆角遮罩都不会切到耳朵和爪子</li>
+<li>同步更新商店用 320×320 直角方形图标</li>
+</ul>
+<h3>v1.4<span class="d">2026-11-03</span><span class="c">versionCode 5</span></h3>
+<p class="tl">Windows 端图标尺寸统一<span class="tag">修复</span></p>
+<ul>
+<li>修掉首页图标明显小于子页面的问题，两端改用同一套尺寸算法</li>
+<li>磁贴边长上限收到 132，超宽屏下图标不会大到失真</li>
+</ul>
+<h3>v1.3<span class="d">2026-11-03</span><span class="c">versionCode 4</span></h3>
+<p class="tl">新增「特需关爱」板块与家长心理守护<span class="tag">新增</span></p>
+<ul>
+<li>按学习通道分为视障、听障、社交情绪三组，共 6 个小游戏：声音寻宝、听音复述、听声辨物、节奏光影、手语图卡、表情配对</li>
+<li>视障页按钮不小于 96dp，每个状态都有语音播报；听障页用颜色 + 图标 + 振动三重编码，不依赖红绿</li>
+<li>家长心理守护：12 条「不该做什么 + 为什么 + 换成这样」，8 组换句话示例，以及该就医的红黄信号</li>
+</ul>
+<h3>v1.2<span class="d">2026-11-02</span><span class="c">versionCode 3</span></h3>
+<p class="tl">修 Android 15/16 顶部白色空白带<span class="tag">修复</span></p>
+<ul>
+<li>拦截系统窗口边距并全部置零，状态栏、导航栏、刘海都不再占位</li>
+<li>修复引导页在 Windows 上点「开始使用」无反应的问题</li>
+<li>引导完成时保存设置加超时保护，避免个别环境卡在引导页</li>
+</ul>
+<h3>v1.1<span class="d">2026-11-02</span><span class="c">versionCode 2</span></h3>
+<p class="tl">首页紧凑化与全局圆角扁平化<span class="tag">优化</span></p>
+<ul>
+<li>时钟与天气模块占屏高由约 47% 降到约 27%，把空间让给图标区</li>
+<li>磁贴、天气卡、名称胶囊统一圆角层级，去掉渐变与投影</li>
+<li>顶部栏重排，窄屏下不再互相挤压</li>
+</ul>
+<h3>v1.0<span class="d">2026-10-31</span><span class="c">versionCode 1</span></h3>
+<p class="tl">首个可用版本<span class="tag">首发</span></p>
+<ul>
+<li>桌面替换、家长验证入口、屏幕时间与锁屏、应用白名单</li>
+<li>游戏大厅、安全知识、口诀乐园、科学实验室、身体百科</li>
+<li>天气逐小时与预警、语音训练</li>
+</ul>
+<h2>三、服务端接口版本</h2>
+<p class="note">App 版本由客户端决定；服务端另有自己的接口版本，只反映家长端服务程序的能力，客户端据此判断某个接口是否可用。当前为 <b>1.5</b>；下表从 1.3 起有记录，更早的接口没有单独编版本号。</p>
+<table><thead><tr><th style="width:16%">接口版本</th><th>新增 / 变更</th></tr></thead><tbody>
+<tr><td>1.3</td><td>新增家长账号体系（注册/登录/配对码/改密码/设备管理），配置按账号隔离。</td></tr>
+<tr><td>1.4</td><td>新增用户反馈 / 满意度 / 问卷接口（data/feedback，管理端走 AdminKey）。</td></tr>
+<tr><td>1.4.1</td><td>反馈记录加可选 nickname，公开留言接口带上它并放宽到 100 条（官网评论区用）。</td></tr>
+<tr><td>1.5</td><td>语音包改整包下发（/api/voicepack/bundle），新增游戏资源按需下发（/api/playland/info、/api/playland/bundle）。</td></tr>
+</tbody></table>
+<h2>四、安装与升级</h2>
+<ul>
+<li><b>可以直接覆盖安装</b>：versionCode 单调递增，签名未变（自 v1.8 / versionCode 9 起为同一张证书）。</li>
+<li><b>更早的包要先卸载</b>：versionCode 小于 9 的安装包用的是旧证书，与现在的包签名冲突，直接覆盖会失败，需先卸载再安装。</li>
+<li><b>Windows 端</b>：安装版与免安装版可放在不同目录共存，卸载走系统「应用和功能」，不留服务与自启动项。</li>
+</ul>
+<p class="foot">共 22 个版本、108 条要点　·　2026-12-04</p>
+</body></html>

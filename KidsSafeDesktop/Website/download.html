@@ -177,6 +177,9 @@
   .size-table td.down{color:#2E7D32;font-weight:800}
   .sb-body ol{margin:0 0 14px 18px;padding:0}
   .sb-body ol li{margin-bottom:9px}
+  .sb-body .sb-more{border-left:3px solid #F1E2CE;padding-left:13px;margin:0 0 13px;
+                    font-size:13.4px;color:#6B5748;line-height:1.85}
+  .sb-body .sb-more b{color:#B4552F}
   .sb-body .keep{background:#F2FAF4;border:1px solid #D6EBDD;border-radius:12px;padding:12px 14px;
                  font-size:13.2px;color:#2E7D32;line-height:1.8}
   .warn-box{background:#FFEBEE;border-left:4px solid #E5484D;border-radius:0 12px 12px 0;
@@ -450,6 +453,12 @@
           <li><b>插图换成 webp、背景换成 JPEG（4.9 + 1.9 MB → 0.8 + 0.2 MB）。</b>6 张 1024×1024 的 32 位 PNG 存的是插画，不需要透明通道，转 webp 质量 80 肉眼无差；主题页那几张是纯渐变色块，转 JPEG 更省。WebView 4.0+、WebView2 都直接支持 webp。</li>
           <li><b>网页游戏移出安装包（1.8 MB）。</b>15 款 HTML 小游戏（23 个文件）不再随包发布，第一次进游戏乐园时下载整包（约 1 MB）并缓存，之后完全离线；版本变了才重新下载，下不动就继续用缓存。</li>
         </ol>
+        <p class="sb-more">
+          <b>为什么原来会那么大？</b>语音训练那 180 条是录音棚交付的 wav——未压缩的原始波形，一分钟就占 10 MB 上下，光这一项 45.8 MB，占了旧安装包的一半；游戏插图是 32 位 PNG，每个像素都存了完整的颜色和透明度，可这些图既没有透明区、也不会被放大看细节。说白了，旧安装包里近一半的体积是「录音和画稿的原稿」，装到手机上并不需要这个精度。
+        </p>
+        <p class="sb-more">
+          <b>那剩下的 46 MB 又是什么？</b>26 MB 是 .NET / MAUI 的原生运行时——让程序能在手机上跑起来的底座，这里同时打了两套 CPU 架构（arm64 给真机、x86_64 给模拟器），各占一半；5.3 MB 是程序代码，1.1 MB 是资源索引，6.6 MB 是图标、字体和界面图片，最后 6.9 MB 才是内容本身：语音训练 4 MB、儿歌 1.8 MB、语音提示 0.7 MB。可以压的音频和图片，这一轮已经压到再降就会听出发闷的程度，剩下的基本都是框架本体；只保留 arm64 能再省约 14 MB，但模拟器和少数老设备就装不上了，所以没这么做。
+        </p>
         <div class="keep">
           <b>功能没有删减。</b><b>语音训练和儿歌仍然完全离线</b>，不联网也能打；19 款原生小游戏照旧；网页游戏改成按需下载（只有第一次进游戏乐园要联网一次）。转码是构建期的一次性工作，装好之后没有任何额外消耗。
         </div>
