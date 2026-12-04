@@ -133,7 +133,7 @@ def build_md(notes: list[dict], server_version: str, server_notes: list[tuple[st
     out: list[str] = []
     add = out.append
 
-    add("# 思光儿童守护 · 更新日志\n")
+    add("# 拾光儿童守护 · 更新日志\n")
     add(f"> {rng}　|　{cnt}　|　{dates}\n")
     add("> 数据源：`KidsSafeServer/Releases.cs`（App 内「更新日志」与官网更新页面的同一份数据），"
         "由 `Scripts/build_changelog_doc.py` 生成，请不要直接改本文件。\n")
@@ -218,10 +218,10 @@ def build_html(notes: list[dict], server_version: str, server_notes: list[tuple[
     a = o.append
 
     a('<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">')
-    a("<title>思光儿童守护 · 更新日志</title>")
+    a("<title>拾光儿童守护 · 更新日志</title>")
     a(f"<style>{CSS}</style>\n</head>\n<body>")
 
-    a("<h1>思光儿童守护 · 更新日志</h1>")
+    a("<h1>拾光儿童守护 · 更新日志</h1>")
     a(f'<p class="sub">{rng}　|　{cnt}　|　{dates}</p>')
     a('<p class="meta">数据源 KidsSafeServer/Releases.cs（与 App 内更新日志、官网更新页面同源）'
       '　·　由 Scripts/build_changelog_doc.py 生成</p>')

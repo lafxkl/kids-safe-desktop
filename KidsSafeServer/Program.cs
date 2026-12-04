@@ -1036,7 +1036,7 @@ app.Urls.Add(string.IsNullOrWhiteSpace(urls) ? "http://0.0.0.0:5180" : urls);
 // 启动提示：很多人第一次运行时不知道密码是什么，直接在控制台说清楚
 var lan = app.Urls.FirstOrDefault() ?? "http://127.0.0.1:5180";
 Console.WriteLine("──────────────────────────────────────────────");
-Console.WriteLine($" 儿童安全桌面 · 家长服务端 {Releases.ServerVersion}");
+Console.WriteLine($" 拾光儿童守护 · 家长服务端 {Releases.ServerVersion}");
 Console.WriteLine($"  账号存储：{(string.IsNullOrWhiteSpace(accountsConn) ? "JSON (data/accounts.json)" : "MySQL 8.0")}");
 Console.WriteLine($"  后台地址：{lan}/  （登录页 {lan}/login.html）");
 Console.WriteLine(auth.Store.Count == 0

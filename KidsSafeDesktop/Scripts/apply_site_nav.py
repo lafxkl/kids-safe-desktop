@@ -94,7 +94,7 @@ def nav_html(active: str | None) -> str:
     return (
         '<header class="nav" id="siteNav">\n'
         '  <div class="wrap">\n'
-        '    <a class="brand" href="index.html"><img src="assets/icon.png" alt="儿童安全桌面图标"/>儿童安全桌面</a>\n'
+        '    <a class="brand" href="index.html"><img src="assets/icon.png" alt="拾光儿童守护图标"/>拾光儿童守护</a>\n'
         '    <details class="navmenu">\n'
         '      <summary class="menu-toggle" aria-label="展开站点导航">\n'
         '        <span class="mt-bars" aria-hidden="true"><i></i><i></i><i></i></span>\n'

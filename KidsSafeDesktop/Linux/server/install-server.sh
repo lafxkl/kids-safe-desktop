@@ -94,7 +94,7 @@ fi
 mkdir -p "$UNIT_DIR"
 cat > "$UNIT_DIR/$UNIT_NAME" <<EOF
 [Unit]
-Description=KidsSafe story server (儿童安全桌面 · 故事服务端)
+Description=KidsSafe story server (拾光儿童守护 · 故事服务端)
 Documentation=file://$PREFIX/README.md
 After=network-online.target
 Wants=network-online.target
@@ -144,7 +144,7 @@ if command -v hostname >/dev/null 2>&1; then
     done
 fi
 say ""
-say "把上面任意一个「孩子端填」的地址，填进儿童安全桌面的"
+say "把上面任意一个「孩子端填」的地址，填进拾光儿童守护的"
 say "「家长 → 家长后台 → 在线故事与内容 → 服务器地址」，再打开开关即可。"
 say ""
 say "改内容：编辑 $PREFIX/data/stories.json，或在 $PREFIX/data/stories/<分类名>/ 里放 txt，"

@@ -263,7 +263,7 @@ if (-not $SkipVerify) {
 
     $stamp  = [DateTime]::UtcNow.Ticks
     $checks = @(
-        @{ Path = '/';             Must = '儿童安全桌面' },
+        @{ Path = '/';             Must = '拾光儿童守护' },
         @{ Path = '/about.html';   Must = '三条不做' },
         @{ Path = '/feedback.html'; Must = '意见反馈与满意度调查' },
         @{ Path = '/comments.html'; Must = '家长怎么说' },

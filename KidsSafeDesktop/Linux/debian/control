@@ -61,7 +61,7 @@ Recommends: # 小游戏工坊「导入素材 / 打开作品」用 FileDialog。�
             # 不装也能打开看代码，只是点「运行」时会提示家长装。
             gcc,
             kwin-wayland | cage
-Description: 儿童安全桌面（kiosk 会话）
+Description: 拾光儿童守护（kiosk 会话）
  一个给小朋友用的全屏桌面：应用白名单、每日时长、护眼模式、
  家长后台（PIN 保护）、安全学堂、小游戏、网页小游戏、红白机。
  .

@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# 儿童安全桌面 —— 专属会话启动脚本
+# 拾光儿童守护 —— 专属会话启动脚本
 #
 # 这是 Linux 版锁定的核心。对比 Windows 版靠 SetWindowsHookEx 拦按键、
 # 靠 FindWindow 藏任务栏，Linux 侧不做这些（Wayland 下也做不到）。真正的

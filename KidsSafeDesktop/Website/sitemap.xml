@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 儿童安全桌面官网站点地图。新增/删除页面时必须同步这里。
+<!-- 拾光儿童守护官网站点地图。新增/删除页面时必须同步这里。
      首页 / changelog / permissions 的 lastmod 由 Scripts/release.ps1 发版时自动改成当天；
      其余页面（如 privacy）请手工改成它真正的修改日期。 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

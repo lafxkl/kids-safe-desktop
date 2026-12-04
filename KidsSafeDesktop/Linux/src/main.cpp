@@ -209,7 +209,7 @@ int runSelfTest(Settings *settings,
                 const QString &styleName,
                 bool qmlLoaded)
 {
-    std::printf("\n儿童安全桌面 · 自检\n\n");
+    std::printf("\n拾光儿童守护 · 自检\n\n");
 
     int failures = 0;
 
@@ -410,7 +410,7 @@ int main(int argc, char *argv[])
     KLocalizedString::setApplicationDomain("kidssafe");
 
     KAboutData about(QStringLiteral("kidssafe"),
-                     i18n("儿童安全桌面"),
+                     i18n("拾光儿童守护"),
                      QStringLiteral("1.19.0"),
                      i18n("给小朋友的专属安全桌面"),
                      KAboutLicense::GPL,

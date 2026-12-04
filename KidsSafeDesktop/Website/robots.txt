@@ -1,4 +1,4 @@
-# 儿童安全桌面 · https://kids.siguangblog.cc
+# 拾光儿童守护 · https://kids.siguangblog.cc
 # 全站可抓取；安装包不参与索引，省下爬取预算。
 
 User-agent: *

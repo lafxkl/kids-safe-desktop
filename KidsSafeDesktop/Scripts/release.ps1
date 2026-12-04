@@ -1,5 +1,5 @@
 ﻿<#
-    儿童安全桌面 · 发布版一键构建
+    拾光儿童守护 · 发布版一键构建
 
     这个脚本把「发一个版本」的十几个手工步骤固化成一条命令，起因是手工做
     很容易漏：版本号四处不同步、APK 忘了复制到服务端目录、官网大小/日期没更新。
@@ -45,7 +45,7 @@ $ProgressPreference = 'SilentlyContinue'
 if ($Help) {
     Write-Host @'
 
-儿童安全桌面 · 发布版构建
+拾光儿童守护 · 发布版构建
 
   用法
     release.bat                  用 csproj 里的当前版本重新出包
@@ -353,7 +353,7 @@ foreach ($page in @(
     $html = $html -replace 'downloads/KidsSafeDesktop-\d+\.\d+-win\.zip', "downloads/KidsSafeDesktop-$Version-win.zip"
     # 安装版链接同样跟着版本走（安装包由 build-installer.bat 产出）
     $html = $html -replace 'downloads/KidsSafeDesktop-\d+\.\d+-setup\.exe', "downloads/KidsSafeDesktop-$Version-setup.exe"
-    $html = $html -replace '© 2026 儿童安全桌面 · v\d+\.\d+ ·',         "© 2026 儿童安全桌面 · v$Version ·"
+    $html = $html -replace '© 2026 拾光儿童守护 · v\d+\.\d+ ·',         "© 2026 拾光儿童守护 · v$Version ·"
 
     # 先确认锚点还在：如果连版本行都匹配不到，说明模板被改过，静默跳过最坑人
     if ($html -notmatch '<b>v\d+\.\d+</b>（versionCode \d+）') {

@@ -583,9 +583,9 @@ def build(data: dict, out: Path, src_mtime: float):
 
     cp = doc.core_properties
     cp.title = data["title"]
-    cp.subject = "儿童安全桌面系统 V1.0 无障碍语音提示功能验收"
-    cp.author = "儿童安全桌面项目组"
-    cp.last_modified_by = "儿童安全桌面项目组"
+    cp.subject = "拾光儿童守护系统 V1.0 无障碍语音提示功能验收"
+    cp.author = "拾光儿童守护项目组"
+    cp.last_modified_by = "拾光儿童守护项目组"
     cp.keywords = "验收单;无障碍;语音提示;视障"
     # 时间取 HTML 的定稿时间：同一份 HTML 重跑，产出字节完全一致，提交时不会全是噪音 diff
     stamp = datetime.datetime.fromtimestamp(src_mtime)

@@ -49,7 +49,7 @@ Item {
 
         Text {
             Layout.alignment: Qt.AlignHCenter
-            text: "儿童安全桌面"
+            text: "拾光儿童守护"
             font.pixelSize: 42
             font.weight: Font.Bold
             color: "#4A3B32"

@@ -305,7 +305,7 @@ def main():
     for spec in SHEETS:
         build_sheet(wb, spec)
     wb.properties.title = "后续更新计划-分端"
-    wb.properties.creator = "儿童安全桌面项目组"
+    wb.properties.creator = "拾光儿童守护项目组"
     wb.save(r"D:\WorkBuddy\KidsSafeDesktop\Docs\后续更新计划-分端.xlsx")
     print("saved; sheets:", wb.sheetnames)
 

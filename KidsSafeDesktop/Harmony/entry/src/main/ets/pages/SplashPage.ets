@@ -49,7 +49,7 @@ export struct SplashPage {
         .width(190)
         .height(190)
 
-        Text('儿童安全桌面')
+        Text('拾光儿童守护')
           .fontSize(40)
           .fontWeight(FontWeight.Bold)
           .fontColor('#4A3B32')

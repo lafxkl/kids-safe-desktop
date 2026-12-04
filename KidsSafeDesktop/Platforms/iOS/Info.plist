@@ -5,7 +5,7 @@
 	<!-- 桌面显示名。中文名直接写在这里，不依赖 .lproj 本地化：
 	     这个应用只有中文名，英文名反而是噪音。 -->
 	<key>CFBundleDisplayName</key>
-	<string>儿童安全桌面</string>
+	<string>拾光儿童守护</string>
 	<key>CFBundleName</key>
 	<string>KidsSafeDesktop</string>
 	<key>CFBundleDevelopmentRegion</key>

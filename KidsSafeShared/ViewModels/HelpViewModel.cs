@@ -135,7 +135,7 @@ public class HelpViewModel : BaseViewModel
         if (locale == "en")
             await Tts.SpeakAsync("Hello! This is an English voice test.", "en");
         else
-            await Tts.SpeakAsync("你好，我是儿童安全桌面，语音测试成功啦！", "zh");
+            await Tts.SpeakAsync("你好，我是拾光儿童守护，语音测试成功啦！", "zh");
 
         var err = Tts.LastError;
         if (string.IsNullOrEmpty(err))

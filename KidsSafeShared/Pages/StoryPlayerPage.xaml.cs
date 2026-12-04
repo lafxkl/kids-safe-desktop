@@ -501,7 +501,7 @@ public partial class StoryPlayerPage : ContentPage
             subtitle,
             _story.Paragraphs,
             _story.Moral,
-            "—— 来自 儿童安全桌面 · 星夜故事屋"));
+            "—— 来自 拾光儿童守护 · 星夜故事屋"));
     }
 
     private async void OnBack(object sender, EventArgs e) => await Navigation.PopAsync();

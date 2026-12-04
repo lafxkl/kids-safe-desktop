@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# 构建 + 安装 Linux 版儿童安全桌面。
+# 构建 + 安装 Linux 版拾光儿童守护。
 #
 # 依赖（Debian/Ubuntu 系）：直接跑 ./scripts/install-deps.sh，别手抄包名。
 # 手工装的话是这些（Debian 系真实名字，`libkf6kirigami-dev` 与
@@ -39,7 +39,7 @@ PREFIX="${PREFIX:-/usr/local}"
 # install_manifest.txt 逐条删最准；那份清单不在（比如 build/ 被删了）时
 # 退回按已知路径删 —— 路径清单跟着 CMakeLists.txt 的 install() 一起维护。
 if [ "${1:-}" = "--uninstall" ] || [ "${1:-}" = "-u" ]; then
-    echo "==> 卸载 $PREFIX 下的儿童安全桌面"
+    echo "==> 卸载 $PREFIX 下的拾光儿童守护"
     manifest="${BUILD_DIR}/install_manifest.txt"
     if [ -f "$manifest" ]; then
         # 用 if 而不是 `cmd && cmd`：后者在 set -e 下，条件不成立时
@@ -85,7 +85,7 @@ if [ "${1:-}" = "--uninstall" ] || [ "${1:-}" = "-u" ]; then
     echo "确认不要了再执行："
     echo "  rm -rf ~/.config/kidssafe ~/.local/share/kidssafe"
     echo
-    echo "注销后登录界面就不再出现「儿童安全桌面」这一项。"
+    echo "注销后登录界面就不再出现「拾光儿童守护」这一项。"
     exit 0
 fi
 
@@ -118,7 +118,7 @@ fi
 
 echo
 echo "完成。两种进入方式："
-echo "  1) 注销后，在登录界面的会话菜单里选「儿童安全桌面」"
+echo "  1) 注销后，在登录界面的会话菜单里选「拾光儿童守护」"
 echo "  2) 不注销直接试跑：KIDSSAFE_KIOSK_SESSION=1 kidssafe"
 echo
 echo "提示：方式 2 只是全屏运行，没有会话裁剪，不是真正的锁定状态。"

@@ -36,7 +36,7 @@
 		<MauiXamlInflator>SourceGen</MauiXamlInflator>
 
 	<!-- Display name（安装后桌面图标显示的名称） -->
-	<ApplicationTitle>儿童安全桌面</ApplicationTitle>
+	<ApplicationTitle>拾光儿童守护</ApplicationTitle>
 
 		<!-- ══ 发行渠道 ══════════════════════════════════════════════════════
 		     国内版与海外版打两个独立的包，差异不止「哪个商店上架」：

@@ -34,7 +34,7 @@
                     <Label Text="🛡️" FontSize="42" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Frame>
 
-                <Label Text="欢迎使用儿童安全桌面" FontSize="23" FontAttributes="Bold"
+                <Label Text="欢迎使用拾光儿童守护" FontSize="23" FontAttributes="Bold"
                        TextColor="#33691E" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
                 <Label Text="开始之前，请先花 1 分钟了解我们怎样对待孩子的信息"
                        FontSize="14" TextColor="#6D4C41" HorizontalOptions="Center"
@@ -91,7 +91,7 @@
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="Auto,*,Auto">
                             <Label Grid.Column="0" Text="📄" FontSize="17" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="《儿童安全桌面隐私政策》全文" FontSize="14"
+                            <Label Grid.Column="1" Text="《拾光儿童守护隐私政策》全文" FontSize="14"
                                    TextColor="#1B5E20" VerticalOptions="Center" Margin="8,0,0,0" />
                             <Label Grid.Column="2" Text="›" FontSize="20" TextColor="#7CB342"
                                    VerticalOptions="Center" />

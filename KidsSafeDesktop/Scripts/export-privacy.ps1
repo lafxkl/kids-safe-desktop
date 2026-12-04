@@ -37,7 +37,7 @@ $matches = $sectionRx.Matches($block)
 if ($matches.Count -eq 0) { throw '没有解析到任何政策章节' }
 
 $sb = [System.Text.StringBuilder]::new()
-[void]$sb.AppendLine('儿童安全桌面 · 隐私政策')
+[void]$sb.AppendLine('拾光儿童守护 · 隐私政策')
 [void]$sb.AppendLine('版本 1.0    生效日期 2026 年 11 月 4 日    适用平台 安卓 / Windows')
 [void]$sb.AppendLine('')
 [void]$sb.AppendLine('摘要：孩子的信息默认只留在这台设备上，不收集身份信息，不投放广告，不向第三方提供。')

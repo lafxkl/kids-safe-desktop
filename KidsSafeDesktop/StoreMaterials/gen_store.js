@@ -237,7 +237,7 @@ render('screenshot_learn.png', `
       <text x="980" y="200">🎮</text><text x="1080" y="340">🚀</text><text x="1160" y="520">📖</text>
       <text x="900" y="560">🗣️</text><text x="1040" y="660">🧍</text>
     </g>
-    <text x="80" y="300" font-size="76" font-weight="bold" fill="#fff" font-family="SimHei">儿童安全桌面</text>
+    <text x="80" y="300" font-size="76" font-weight="bold" fill="#fff" font-family="SimHei">拾光儿童守护</text>
     <text x="84" y="372" font-size="34" fill="#FFFFFF" font-family="SimHei">给孩子一个安全、好玩的成长空间</text>
     <text x="84" y="436" font-size="26" fill="#EDE7F6" font-family="SimHei">桌面式图标入口 · 家长守护 · 护眼模式 · 离线可玩</text>
     <g transform="translate(84,500)">

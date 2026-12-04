@@ -44,7 +44,7 @@
                 <Border BackgroundColor="#E8F5E9" StrokeThickness="0" Padding="16,14"
                         StrokeShape="RoundRectangle 20">
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="儿童安全桌面 · 隐私政策" FontSize="18" FontAttributes="Bold"
+                        <Label Text="拾光儿童守护 · 隐私政策" FontSize="18" FontAttributes="Bold"
                                TextColor="#1B5E20" />
                         <Label Text="版本 1.0　生效日期 2026 年 11 月 4 日　适用平台 安卓 / Windows"
                                FontSize="12" TextColor="#558B2F" />

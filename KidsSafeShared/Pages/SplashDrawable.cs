@@ -12,7 +12,7 @@ public class SplashDrawable : IDrawable
     /// <summary>启动标语：守护儿童网络安全。</summary>
     public const string Slogan = "守护儿童网络安全";
 
-    private const string AppName = "儿童安全桌面";
+    private const string AppName = "拾光儿童守护";
     private const string EnglishName = "Kids Safe Desktop";
 
     // 糖果色板（与 AppIcon 渐变一致）

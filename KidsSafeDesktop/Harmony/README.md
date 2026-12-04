@@ -1,4 +1,4 @@
-# 儿童安全桌面 · 鸿蒙端
+# 拾光儿童守护 · 鸿蒙端
 
 ArkTS + ArkUI（Stage 模型）实现，对应 `KidsSafeShared/` 里的 MAUI 版本。
 平台能力按 `Services/I*.cs` 六个接口一一对应到 `entry/src/main/ets/core/`。

@@ -97,7 +97,7 @@ bash Scripts/build-ios.sh ipa                   # Release + ipa，产物复制�
 | 项 | 值 |
 |---|---|
 | Bundle ID | `cc.siguangblog.kidsafe`（全渠道统一，与海外版 Android 包名一致） |
-| 显示名 | 儿童安全桌面 |
+| 显示名 | 拾光儿童守护 |
 | 最低系统 | iOS 15.0 |
 | 设备 | iPhone + iPad（`UIDeviceFamily = 1,2`） |
 | 签名 | `Signing.iOS.props` 里的 `IosCodesignKey` / `IosCodesignProvision` |

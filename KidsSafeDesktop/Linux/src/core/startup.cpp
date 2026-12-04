@@ -165,7 +165,7 @@ bool Startup::setAutostart(bool on)
     // X-GNOME-Autostart-enabled 是 GNOME 的历史遗留键，留着对别的桌面无害。
     ts << "[Desktop Entry]\n"
        << "Type=Application\n"
-       << "Name=儿童安全桌面\n"
+       << "Name=拾光儿童守护\n"
        << "Name[en]=KidsSafe Desktop\n"
        << "Comment=登录后自动进入儿童桌面\n"
        << "Exec=\"" << appBinary() << "\"\n"
@@ -226,7 +226,7 @@ bool Startup::setWatchdog(bool on)
 
     QTextStream ts(&f);
     ts << "[Unit]\n"
-       << "Description=儿童安全桌面（守护）\n"
+       << "Description=拾光儿童守护（守护）\n"
        // StartLimitIntervalSec=0：默认策略是「10 秒内失败 5 次就彻底放弃」，
        // 对儿童桌面来说等于「崩几次守护就没了」。宁可慢一点也要一直重启。
        << "StartLimitIntervalSec=0\n"

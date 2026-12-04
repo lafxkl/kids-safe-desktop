@@ -7,7 +7,7 @@ import imageio_ffmpeg
 ROOT = os.path.dirname(os.path.abspath(__file__))
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 frames_dir = os.path.join(ROOT, sys.argv[1] if len(sys.argv) > 1 else "frames")
-name = sys.argv[2] if len(sys.argv) > 2 else "儿童安全桌面-宣传片-1080p"
+name = sys.argv[2] if len(sys.argv) > 2 else "拾光儿童守护-宣传片-1080p"
 frames = sorted(glob.glob(os.path.join(frames_dir, "f*.jpg")))
 assert frames, "没有帧"
 print("帧数", len(frames))

@@ -1,4 +1,4 @@
-# 儿童安全桌面 · Linux 版（KDE / Kirigami）
+# 拾光儿童守护 · Linux 版（KDE / Kirigami）
 
 Windows + Android 工程之外的第三个前端，技术栈为 **Qt 6 + KF6 Kirigami**，
 目标运行环境是 KDE Plasma 桌面。
@@ -401,7 +401,7 @@ sudo apt install speech-dispatcher
    `popPage`），锁定页改成压在桌面之上的一层，两处都弹到底。
 
 27. **X11 的「全屏」是窗口管理器协议，kiosk 会话里没人执行它**：
-   注销后换到「儿童安全桌面（X11）」，界面只剩 1280×800 一小块贴在左上角，
+   注销后换到「拾光儿童守护（X11）」，界面只剩 1280×800 一小块贴在左上角，
    其余全是黑的（VM 里尤其明显）。根因是 `showFullScreen()` 在 X11 上只是给
    WM 发一条 `_NET_WM_STATE_FULLSCREEN` 请求，而本会话**故意不启动
    kwin / plasmashell**——没有 WM，就没有人执行，窗口停在 QML 里写的默认尺寸，
@@ -498,7 +498,7 @@ tail -f ~/.local/share/kidssafe/kidssafe.log
 ```
 
 > 从终端直接跑（含 `KIDSSAFE_KIOSK_SESSION=1 ./build/kidssafe`）都**没有会话裁剪**，
-> 不是真正的锁定状态。验证锁定效果必须注销后在登录界面选「儿童安全桌面」会话。
+> 不是真正的锁定状态。验证锁定效果必须注销后在登录界面选「拾光儿童守护」会话。
 
 ### 跑起来是黑屏时怎么查
 
@@ -516,7 +516,7 @@ tail -f ~/.local/share/kidssafe/kidssafe.log
 如果屏幕上是一块纯黑的「KDE Wayland Compositor (wayland-0)」窗口，那是
 `kidssafe-wayland-session` 在桌面会话里**嵌套**拉起 `kwin_wayland` 的结果：
 合成器起来了，但里面的应用因为上面的原因没加载出来，所以整块是黑的。直接关掉
-这个窗口即可；真正验证要注销后从登录界面进「儿童安全桌面」。
+这个窗口即可；真正验证要注销后从登录界面进「拾光儿童守护」。
 
 装好之后跑一遍环境检查（只读，不改系统）：
 
@@ -1608,7 +1608,7 @@ sudo apt remove  kidssafe                       # 卸（程序 + 会话入口，
 sudo apt purge   kidssafe                       # 卸（连 /etc 下的系统级配置一起删）
 ```
 
-- 注销后，登录界面的会话菜单里选「儿童安全桌面（X11）」。想原地试跑不加会话：
+- 注销后，登录界面的会话菜单里选「拾光儿童守护（X11）」。想原地试跑不加会话：
   `KIDSSAFE_KIOSK_SESSION=1 kidssafe --windowed`（**不是真正的锁定**）。
 - **用户数据不在包里**，升级、卸载都不会动：
   `~/.config/kidssafe/kidssafe.conf`（密码、时长、白名单、天气城市）、

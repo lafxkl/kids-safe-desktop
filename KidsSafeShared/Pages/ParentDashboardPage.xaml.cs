@@ -102,7 +102,7 @@ public partial class ParentDashboardPage : ContentPage
             return;
         }
         await DisplayAlert("去系统设置里开启",
-            "接下来会打开「设置 → 无障碍」，请在列表里找到「儿童安全桌面」并打开。\n\n" +
+            "接下来会打开「设置 → 无障碍」，请在列表里找到「拾光儿童守护」并打开。\n\n" +
             "这个服务只看「哪个应用到了前台」，不读取输入内容、不截屏。", "去开启");
         Platforms.Android.AndroidHooks.OpenAccessibilitySettings?.Invoke();
 #else

@@ -220,7 +220,7 @@ def page(*, file: str, title: str, desc: str, h1: str, lead: str,
 <meta name="theme-color" content="#E2603D" />
 <meta name="robots" content="index,follow,max-image-preview:large" />
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="儿童安全桌面" />
+<meta property="og:site_name" content="拾光儿童守护" />
 <meta property="og:locale" content="zh_CN" />
 <meta property="og:url" content="{url}" />
 <meta property="og:title" content="{title}" />
@@ -258,7 +258,7 @@ def page(*, file: str, title: str, desc: str, h1: str, lead: str,
 
 <footer>
   <div class="wrap">
-    © 2026 儿童安全桌面 ·
+    © 2026 拾光儿童守护 ·
     <a href="index.html">首页</a>
     <a href="download.html">下载部署</a>
     <a href="about.html">关于我们</a>
@@ -279,8 +279,8 @@ def page(*, file: str, title: str, desc: str, h1: str, lead: str,
 
 LINUX = page(
     file="changelog-linux.html",
-    title="Linux 版更新日志 · 儿童安全桌面",
-    desc="儿童安全桌面 Linux 端的更新记录：1.19.0 首发带来了什么，之后的口算移植、桌面环境、"
+    title="Linux 版更新日志 · 拾光儿童守护",
+    desc="拾光儿童守护 Linux 端的更新记录：1.19.0 首发带来了什么，之后的口算移植、桌面环境、"
          "自带运行时打包等滚动更新分别解决了什么问题，以及各发行版的安装取舍。",
     h1="Linux 更新<span>日志</span>",
     lead="Linux 端是单独维护的：会话层、桌面环境、内容包都按发行版实际情况重写，版本号不跟 "
@@ -298,7 +298,7 @@ LINUX = page(
             ["新增", "重点"],
             [
                 "<b>两套会话入口都注册到登录界面</b>：X11 与 Wayland 各一份 <code>.desktop</code>，"
-                "在显示管理器里选中「儿童安全桌面」就进儿童环境。Wayland 下 QtWebEngine 走 XWayland，"
+                "在显示管理器里选中「拾光儿童守护」就进儿童环境。Wayland 下 QtWebEngine 走 XWayland，"
                 "网页小游戏照常开。",
                 "<b>会话崩了会自己回来</b>：桌面进程被守护进程盯着，异常退出后自动重新拉起并回到桌面；"
                 "只有家长在后台点「退出会话」才算真正结束，孩子关不掉。",
@@ -385,8 +385,8 @@ LINUX = page(
 
 HARMONY = page(
     file="changelog-harmony.html",
-    title="鸿蒙版更新日志 · 儿童安全桌面",
-    desc="儿童安全桌面鸿蒙端（HarmonyOS 5 / NEXT）的更新记录：ArkTS 独立实现的 1.0.0 开发版包含什么、"
+    title="鸿蒙版更新日志 · 拾光儿童守护",
+    desc="拾光儿童守护鸿蒙端（HarmonyOS 5 / NEXT）的更新记录：ArkTS 独立实现的 1.0.0 开发版包含什么、"
          "哪些系统能力拿不到、HAP 签名还缺什么材料。",
     h1="鸿蒙更新<span>日志</span>",
     lead="鸿蒙端是独立的 ArkTS + ArkUI 工程，不复用 MAUI 代码，所以版本单独记。"
@@ -484,8 +484,8 @@ HARMONY = page(
 
 IOS = page(
     file="changelog-ios.html",
-    title="iOS 版更新日志 · 儿童安全桌面",
-    desc="儿童安全桌面 iOS 版（内容版）的更新记录：保留了哪些内容、哪些系统能力做不到、"
+    title="iOS 版更新日志 · 拾光儿童守护",
+    desc="拾光儿童守护 iOS 版（内容版）的更新记录：保留了哪些内容、哪些系统能力做不到、"
          "隐私清单申报了什么，以及上架前还差哪些步骤。",
     h1="iOS 更新<span>日志</span>",
     lead="iOS 版是<b>内容版</b>：能玩、能学、能听，但不替换桌面、不锁机——这是系统限制，不是没做。"

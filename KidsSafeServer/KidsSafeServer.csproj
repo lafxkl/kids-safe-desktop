@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>KidsSafeServer</RootNamespace>
-    <Title>儿童安全桌面 · 家长端管理服务器</Title>
+    <Title>拾光儿童守护 · 家长端管理服务器</Title>
     <Description>家长通过网页远程管理儿童桌面的配置（时长、应用白名单、游戏、主题等）。</Description>
   </PropertyGroup>
 

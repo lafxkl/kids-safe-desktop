@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>下载与部署 · 儿童安全桌面（客户端 + 服务端）</title>
-<meta name="description" content="儿童安全桌面客户端下载与家庭服务端部署：Android APK、Windows 安装版与免安装版直接下载；服务端源码部署步骤、配置项与安全边界。全部开源在 Gitee 与 GitHub。" />
+<title>下载与部署 · 拾光儿童守护（客户端 + 服务端）</title>
+<meta name="description" content="拾光儿童守护客户端下载与家庭服务端部署：Android APK、Windows 安装版与免安装版直接下载；服务端源码部署步骤、配置项与安全边界。全部开源在 Gitee 与 GitHub。" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png" />
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -12,10 +12,10 @@
 <meta name="robots" content="index,follow,max-image-preview:large" />
 <link rel="canonical" href="https://kids.siguangblog.cc/download.html" />
 <meta property="og:type" content="article" />
-<meta property="og:site_name" content="儿童安全桌面" />
+<meta property="og:site_name" content="拾光儿童守护" />
 <meta property="og:locale" content="zh_CN" />
 <meta property="og:url" content="https://kids.siguangblog.cc/download.html" />
-<meta property="og:title" content="下载与部署 · 儿童安全桌面" />
+<meta property="og:title" content="下载与部署 · 拾光儿童守护" />
 <meta property="og:description" content="客户端装上就能用，完全离线；服务端可选，用于远程管理。两者都开源在 Gitee。" />
 <meta property="og:image" content="https://kids.siguangblog.cc/assets/header.png" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -24,7 +24,7 @@
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "name": "下载与部署 · 儿童安全桌面",
+  "name": "下载与部署 · 拾光儿童守护",
   "url": "https://kids.siguangblog.cc/download.html",
   "isPartOf": { "@id": "https://kids.siguangblog.cc/#site" },
   "about": { "@id": "https://kids.siguangblog.cc/#app" },
@@ -138,6 +138,22 @@
   .verline{margin:0 0 22px;font-size:14.5px;color:#8C5A3C;background:#fff;border:1px solid #F0DEC9;
            border-radius:16px;padding:12px 18px}
 
+  /* 本版更新：五条一句话，细节留给更新日志 */
+  .whatsnew{background:#fff;border:1px solid #F1E2CE;border-radius:16px;padding:14px 18px 12px;
+            margin:0 0 22px;box-shadow:0 4px 14px rgba(180,85,47,.05)}
+  .whatsnew .hd{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:800;
+                color:#B4552F;margin-bottom:9px}
+  .whatsnew .hd span{font-size:11.5px;font-weight:700;color:#A98B72;background:#FDF6EC;
+                     border-radius:8px;padding:2px 9px}
+  .whatsnew ul{list-style:none;margin:0;padding:0}
+  .whatsnew li{position:relative;padding-left:19px;margin-bottom:5px;font-size:13.6px;
+               color:#6B5748;line-height:1.78}
+  .whatsnew li::before{content:"•";position:absolute;left:5px;top:-1px;color:#E2603D;
+                       font-size:16px;font-weight:900}
+  .whatsnew li b{color:#8C3A1E}
+  .whatsnew .more{text-align:right;font-size:12.8px;margin-top:5px}
+  .whatsnew .more a{color:#B4552F;font-weight:700;text-decoration:none}
+
   /* 步骤 */
   .steps{counter-reset:s;list-style:none}
   .steps li{position:relative;padding:0 0 16px 38px;font-size:15px;color:#6B584A}
@@ -239,7 +255,7 @@
 
 <header class="nav" id="siteNav">
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="assets/icon.png" alt="儿童安全桌面图标"/>儿童安全桌面</a>
+    <a class="brand" href="index.html"><img src="assets/icon.png" alt="拾光儿童守护图标"/>拾光儿童守护</a>
     <details class="navmenu">
       <summary class="menu-toggle" aria-label="展开站点导航">
         <span class="mt-bars" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -309,7 +325,7 @@
       <div class="p">
         <span class="tag must">必需</span>
         <div class="ico">🛡️</div>
-        <h3>客户端 · 儿童安全桌面</h3>
+        <h3>客户端 · 拾光儿童守护</h3>
         <p>
           装在孩子的手机、平板或电脑上，就是那个受控桌面。所有游戏、儿歌、绘本、课本都在本地，
           <b>断网也能用</b>，不需要注册任何账号。
@@ -340,6 +356,18 @@
       <b>v1.21</b>（versionCode 22）　·　约 46 MB　·　2026-12-04 更新<br/>
       安卓与 Windows 同版本，签名未变更，可直接覆盖安装；鸿蒙端是独立工程（1.0.0 开发版，见下方 HAP）。
       各端改了什么分别记在 <a href="changelog.html">Windows / Android</a>、<a href="changelog-linux.html">Linux</a>、<a href="changelog-harmony.html">鸿蒙</a>、<a href="changelog-ios.html">iOS</a> 四份日志里。
+    </div>
+
+    <div class="whatsnew" style="--i:2">
+      <div class="hd">本版更新 <span>v1.21 · 2026-12-04</span></div>
+      <ul>
+        <li><b>安装包小了一半</b>：APK 93 → 46 MB。语音、儿歌、插图重新编码，每条都核对过时长，功能一样没少。</li>
+        <li><b>家长账号</b>：登录后设置跟着账号走，换手机输一次配对码就能恢复；不想注册可以一直离线用。</li>
+        <li><b>语音提示</b>：家长后台打开后，孩子每进一个页面都有语音说清这是什么、该怎么操作。</li>
+        <li><b>插件中心</b>：插件只是一份「调哪个接口」的说明文件，不加载第三方代码，拿不走本机数据。</li>
+        <li><b>两处修复</b>：升级服务端后客户端一直连本机、语音提示误报「连不上服务器」。</li>
+      </ul>
+      <div class="more"><a href="changelog.html">完整更新日志 →</a></div>
     </div>
 
     <div class="dls">
@@ -594,7 +622,7 @@ dotnet out/KidsSafeServer.dll</pre>
 
 <footer>
   <div class="wrap">
-    © 2026 儿童安全桌面 · v1.21 ·
+    © 2026 拾光儿童守护 · v1.21 ·
     <a href="/">首页</a>
     <a href="download.html">下载部署</a>
     <a href="linux.html">Linux 安装</a>

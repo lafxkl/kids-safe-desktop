@@ -187,7 +187,7 @@ public static class StoryCardExporter
         }
         if (!string.IsNullOrWhiteSpace(moral)) sb.AppendLine("🌱 " + moral);
         sb.AppendLine();
-        sb.AppendLine("—— 来自 儿童安全桌面 · 星夜故事屋");
+        sb.AppendLine("—— 来自 拾光儿童守护 · 星夜故事屋");
         return sb.ToString().Trim();
     }
 

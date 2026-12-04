@@ -1,6 +1,6 @@
-# 儿童安全桌面 第三方 SDK 清单
+# 拾光儿童守护 第三方 SDK 清单
 
-> 应用：儿童安全桌面（`com.companyname.kidssafedesktop`）
+> 应用：拾光儿童守护（`com.companyname.kidssafedesktop`）
 > 清单版本：1.1　最后更新：2026-11-25
 > 与 App 内「第三方 SDK 清单」页内容一致。提交商店时可直接粘贴。
 

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Linux 版编译安装 · 儿童安全桌面</title>
-<meta name="description" content="儿童安全桌面 Linux 版（Qt 6 + KF6 Kirigami）从源码编译安装的完整步骤：系统要求、依赖清单、cmake 编译、装进系统并出现在登录界面的会话菜单里、环境自检与卸载。含 Ubuntu / deepin / Fedora / Arch 的包名对照与常见报错处理。" />
+<title>Linux 版编译安装 · 拾光儿童守护</title>
+<meta name="description" content="拾光儿童守护 Linux 版（Qt 6 + KF6 Kirigami）从源码编译安装的完整步骤：系统要求、依赖清单、cmake 编译、装进系统并出现在登录界面的会话菜单里、环境自检与卸载。含 Ubuntu / deepin / Fedora / Arch 的包名对照与常见报错处理。" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png" />
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -12,10 +12,10 @@
 <meta name="robots" content="index,follow,max-image-preview:large" />
 <link rel="canonical" href="https://kids.siguangblog.cc/linux.html" />
 <meta property="og:type" content="article" />
-<meta property="og:site_name" content="儿童安全桌面" />
+<meta property="og:site_name" content="拾光儿童守护" />
 <meta property="og:locale" content="zh_CN" />
 <meta property="og:url" content="https://kids.siguangblog.cc/linux.html" />
-<meta property="og:title" content="Linux 版编译安装 · 儿童安全桌面" />
+<meta property="og:title" content="Linux 版编译安装 · 拾光儿童守护" />
 <meta property="og:description" content="Qt 6 + KF6 Kirigami 的 Linux 版，从源码编译到进登录界面的完整步骤，命令可直接复制。" />
 <meta property="og:image" content="https://kids.siguangblog.cc/assets/header.png" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -24,7 +24,7 @@
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "name": "Linux 版编译安装 · 儿童安全桌面",
+  "name": "Linux 版编译安装 · 拾光儿童守护",
   "url": "https://kids.siguangblog.cc/linux.html",
   "isPartOf": { "@id": "https://kids.siguangblog.cc/#site" },
   "about": { "@id": "https://kids.siguangblog.cc/#app" },
@@ -166,7 +166,7 @@
 
 <header class="nav" id="siteNav">
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="assets/icon.png" alt="儿童安全桌面图标"/>儿童安全桌面</a>
+    <a class="brand" href="index.html"><img src="assets/icon.png" alt="拾光儿童守护图标"/>拾光儿童守护</a>
     <details class="navmenu">
       <summary class="menu-toggle" aria-label="展开站点导航">
         <span class="mt-bars" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -476,7 +476,7 @@ cmake --build build --parallel <span class="p">"$(nproc)"</span></pre>
 <section id="install">
   <div class="wrap">
     <h2 class="sec-title"><span class="num">6</span>第四步：装进系统</h2>
-    <p class="sec-sub">装完不是多一个桌面图标，而是登录界面的会话菜单里多一项「儿童安全桌面」。</p>
+    <p class="sec-sub">装完不是多一个桌面图标，而是登录界面的会话菜单里多一项「拾光儿童守护」。</p>
 
     <div class="card">
       <h3>6.1 一条命令搞定</h3>
@@ -534,7 +534,7 @@ sudo cmake --install build</pre>
       <h3 style="margin-top:18px">7.2 这几项脚本替不了，手动确认</h3>
       <ol class="steps">
         <li><b>注销当前会话</b>，回到登录界面</li>
-        <li>在登录界面的<b>会话下拉</b>里选「儿童安全桌面」，登录</li>
+        <li>在登录界面的<b>会话下拉</b>里选「拾光儿童守护」，登录</li>
         <li>进去后逐项打勾：全屏、没有任务栏和面板；<kbd>Alt+Tab</kbd> / <kbd>Super</kbd> 切不出去；<kbd>Ctrl+Alt+T</kbd> 打不开终端</li>
         <li>跑到 TTY 里 <code>kill</code> 掉 <code>kidssafe</code>，<b>1 秒后应该自己回来</b></li>
         <li>家长后台点「退出」，应该回到登录界面，而不是又弹回来</li>
@@ -605,7 +605,7 @@ rm -rf ~/.config/kidssafe ~/.local/share/kidssafe</pre>
               <td><code>sudo apt install qml6-module-qtwebengine</code></td>
             </tr>
             <tr>
-              <td>登录界面没有「儿童安全桌面」</td>
+              <td>登录界面没有「拾光儿童守护」</td>
               <td>会话入口没装，或者没注销</td>
               <td>确认 <code>/usr/local/share/xsessions/kidssafe.desktop</code> 存在；装完必须<b>注销重登</b></td>
             </tr>
@@ -664,7 +664,7 @@ rm -rf ~/.config/kidssafe ~/.local/share/kidssafe</pre>
 
 <footer>
   <div class="wrap">
-    © 2026 儿童安全桌面 ·
+    © 2026 拾光儿童守护 ·
     <a href="/">首页</a>
     <a href="download.html">下载部署</a>
     <a href="linux.html">Linux 安装</a>

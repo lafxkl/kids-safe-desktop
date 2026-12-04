@@ -391,8 +391,8 @@ def build() -> str:
         for idx, (sid, title) in enumerate(toc, 1)
     )
     url = f"{SITE}/{FILE}"
-    title = "插件开发指南 · 儿童安全桌面"
-    desc = ("给儿童安全桌面写插件：plugin.json 全字段、四种鉴权、模板变量、JSONPath 取值、"
+    title = "插件开发指南 · 拾光儿童守护"
+    desc = ("给拾光儿童守护写插件：plugin.json 全字段、四种鉴权、模板变量、JSONPath 取值、"
             "流式响应、命令行联调与报错对照，附讯飞星火完整示例。")
 
     page = f"""<!DOCTYPE html>
@@ -410,7 +410,7 @@ def build() -> str:
 <meta name="theme-color" content="#E2603D" />
 <meta name="robots" content="index,follow,max-image-preview:large" />
 <meta property="og:type" content="article" />
-<meta property="og:site_name" content="儿童安全桌面" />
+<meta property="og:site_name" content="拾光儿童守护" />
 <meta property="og:locale" content="zh_CN" />
 <meta property="og:url" content="{url}" />
 <meta property="og:title" content="{title}" />
@@ -427,7 +427,7 @@ def build() -> str:
 <section class="hero">
   <div class="wrap">
     <h1>插件开发<span>指南</span></h1>
-    <p class="lead">给「儿童安全桌面」加能力的方式：<b>一个目录、一份 plugin.json</b>，
+    <p class="lead">给「拾光儿童守护」加能力的方式：<b>一个目录、一份 plugin.json</b>，
       不用编译、不用重新发版，拷到 <code>plugins/</code> 里就能用。</p>
     <div class="meta-row">
       <span class="pill">声明式插件</span>
@@ -466,7 +466,7 @@ def build() -> str:
 
 <footer>
   <div class="wrap">
-    © 2026 儿童安全桌面 ·
+    © 2026 拾光儿童守护 ·
     <a href="index.html">首页</a>
     <a href="download.html">下载部署</a>
     <a href="about.html">关于我们</a>

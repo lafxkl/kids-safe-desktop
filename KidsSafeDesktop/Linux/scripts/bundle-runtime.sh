@@ -393,7 +393,7 @@ chmod +x "$ROOT/kidssafe.sh"
 
 # ── 11. 说明文件 ───────────────────────────────────────────────────────
 cat > "$ROOT/README.txt" <<EOF
-儿童安全桌面 $VERSION · 自带运行时（linux/x86_64）
+拾光儿童守护 $VERSION · 自带运行时（linux/x86_64）
 
 直接运行：
     ./kidssafe.sh              # 全屏（kiosk）
@@ -518,7 +518,7 @@ Recommends: fonts-noto-cjk, libasound2t64 | libasound2
 Conflicts: kidssafe
 Replaces: kidssafe
 Maintainer: KidsSafeDesktop <kidssafe@localhost>
-Description: 儿童安全桌面（自带 Qt / QtWebEngine 运行时）
+Description: 拾光儿童守护（自带 Qt / QtWebEngine 运行时）
  给小朋友的专属桌面会话：故事屋、安全世界、游戏乐园（含 15 款网页小游戏）、
  儿童桌面（文件管理器 / 终端 / 任务管理器）。
  .
@@ -538,7 +538,7 @@ fi
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
     gtk-update-icon-cache -qtf /usr/share/icons/hicolor 2>/dev/null || true
 fi
-echo "儿童安全桌面已安装：注销后，在登录界面的会话菜单里选「儿童安全桌面」。"
+echo "拾光儿童守护已安装：注销后，在登录界面的会话菜单里选「拾光儿童守护」。"
 exit 0
 POSTINST
     chmod 755 "$PKGROOT/DEBIAN/postinst"

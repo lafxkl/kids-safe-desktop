@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-儿童安全桌面 · Linux 故事服务端
+拾光儿童守护 · Linux 故事服务端
 
 给 Linux 版（Qt / Kirigami 前端）用的最小内容服务。只用 Python 3 标准库，
 不装任何第三方包、不建数据库，`python3 kidssafe_story_server.py` 就能跑。
@@ -1123,7 +1123,7 @@ def local_ips():
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="儿童安全桌面 · Linux 故事服务端")
+    parser = argparse.ArgumentParser(description="拾光儿童守护 · Linux 故事服务端")
     parser.add_argument("--host", default="0.0.0.0", help="监听地址，默认 0.0.0.0（局域网可访问）")
     parser.add_argument("--port", type=int, default=8080, help="监听端口，默认 8080")
     parser.add_argument("--data", default=None, help="内容目录，默认脚本同级的 data/")
@@ -1154,7 +1154,7 @@ def main(argv=None):
 
     httpd.daemon_threads = True
 
-    print("儿童安全桌面 · 故事服务端 v%s" % VERSION)
+    print("拾光儿童守护 · 故事服务端 v%s" % VERSION)
     print("内容：%d 篇 / %d 类" % (len(library.stories), len(library.categories)))
     print("学习情况：已收到 %d 个孩子的上报" % len(learn.children))
     print("联机对战：房间表就绪（最多 %d 个房间，%d 分钟没动静回收）"

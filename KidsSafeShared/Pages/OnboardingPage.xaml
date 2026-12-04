@@ -34,7 +34,7 @@
                 <Label Text="🧸" FontSize="44" HorizontalOptions="Center" VerticalOptions="Center" />
             </Frame>
 
-            <Label x:Name="StepTitle" Text="欢迎使用儿童安全桌面"
+            <Label x:Name="StepTitle" Text="欢迎使用拾光儿童守护"
                    FontSize="23" FontAttributes="Bold" TextColor="#4E342E"
                    HorizontalOptions="Center" HorizontalTextAlignment="Center" />
             <Label x:Name="StepSubtitle" Text="跟着提示，1 分钟就能设置好"

@@ -54,7 +54,7 @@ ApplicationWindow {
     // 能最小化到旁边看终端。C++ 侧 Kiosk::attach 会按同一开关决定要不要
     // 加无边框/置顶/全屏，两处判断的是同一个值，不会打架。
     visibility: Kiosk.windowed ? Window.Windowed : Window.FullScreen
-    title: "儿童安全桌面"
+    title: "拾光儿童守护"
     color: "#FFF8EE"
 
     // 家长只能用「退出儿童桌面」按钮走正常流程，不允许 Alt+F4 / 关闭按钮关掉。

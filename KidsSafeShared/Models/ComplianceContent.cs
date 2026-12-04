@@ -25,7 +25,7 @@ public sealed record SdkItem(
 /// </summary>
 public static class ComplianceContent
 {
-    public const string AppName = "儿童安全桌面";
+    public const string AppName = "拾光儿童守护";
     public const string PackageName = "com.companyname.kidssafedesktop";
 
     // ── 隐私政策 ──────────────────────────────────────────────────────────
@@ -33,7 +33,7 @@ public static class ComplianceContent
     public static readonly PolicySection[] PolicySections =
     {
         new("01", "📌", "这一版政策的适用范围",
-            "本政策适用于「儿童安全桌面」安卓版与 Windows 版（应用包名 com.companyname.kidssafedesktop）。\n\n" +
+            "本政策适用于「拾光儿童守护」安卓版与 Windows 版（应用包名 com.companyname.kidssafedesktop）。\n\n" +
             "本应用由个人开发者独立开发与维护，不隶属于任何广告平台、数据分析公司或教育机构。我们不是云服务商：应用没有默认的云端账号体系，也没有把数据汇总回开发者服务器的通道。\n\n" +
             "本应用面向 3–12 岁儿童，在监护人陪同下使用。监护人应当是同意本政策的主体。"),
 
@@ -129,7 +129,7 @@ public static class ComplianceContent
         new("10", "⚙️", "你如何管理自己的信息",
             "• 查看与更正：家长面板里可以直接改昵称、头像、时长、名单\n" +
             "• 删除单条记录：家长面板 → 学习记录 → 清空\n" +
-            "• 删除全部数据：系统设置 → 应用 → 儿童安全桌面 → 存储 → 清除数据，或卸载应用\n" +
+            "• 删除全部数据：系统设置 → 应用 → 拾光儿童守护 → 存储 → 清除数据，或卸载应用\n" +
             "• 撤回同意：家长面板 → 隐私与合规 → 撤回隐私授权。撤回后应用会停止处理相关信息，下次启动重新弹出同意页\n" +
             "• 关闭推送：家长面板 → 关闭推送 token 申请（关闭后不再与荣耀服务器通信）\n" +
             "• 关闭远程同步：家长面板 → 关闭「家长端服务器」开关，应用即不再发起任何网络请求"),

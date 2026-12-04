@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# 装齐「儿童安全桌面」在 Debian / Ubuntu 上的构建依赖。
+# 装齐「拾光儿童守护」在 Debian / Ubuntu 上的构建依赖。
 #
 # 用法：
 #   sh scripts/install-deps.sh

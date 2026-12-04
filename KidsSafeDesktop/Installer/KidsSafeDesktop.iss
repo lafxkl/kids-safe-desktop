@@ -1,5 +1,5 @@
 ; ===========================================================================
-;  儿童安全桌面 · Windows 安装程序（Inno Setup 6）
+;  拾光儿童守护 · Windows 安装程序（Inno Setup 6）
 ;
 ;  构建：build-installer.bat            用 csproj 里的版本号
 ;        build-installer.bat 1.19       指定版本
@@ -19,7 +19,7 @@
   #define AppVersion "1.18"
 #endif
 
-#define AppName "儿童安全桌面"
+#define AppName "拾光儿童守护"
 #define AppExeName "KidsSafeDesktop.exe"
 #define AppPublisher "四光博客"
 #define AppUrl "https://kids.siguangblog.cc/"

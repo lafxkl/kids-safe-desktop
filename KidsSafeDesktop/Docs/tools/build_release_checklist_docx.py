@@ -136,7 +136,7 @@ GROUPS = [
 ]
 
 TITLE = "v1.21 发版验收清单"
-SUB = "儿童安全桌面 · P0 收口：真机验收 / 打包 / 整包更新 / 发布配套"
+SUB = "拾光儿童守护 · P0 收口：真机验收 / 打包 / 整包更新 / 发布配套"
 META = ["产品版本", "验收日期", "验收设备"]
 SIGN = ["验收人", "复核人", "发版人"]
 TIP = ("打印：A4 双面一张。电子版可直接在 Word 的「结果」列勾选；"
@@ -342,13 +342,13 @@ def build(out: Path, stamp: float):
     fmt_para(p, line=1.3, before=1.4, after=0)
     set_run(p.add_run(TIP), size=SIZE_TIP, color=C_TIP)
 
-    add_footer(doc, "儿童安全桌面 · v1.21 发版验收清单")
+    add_footer(doc, "拾光儿童守护 · v1.21 发版验收清单")
 
     cp = doc.core_properties
     cp.title = TITLE
-    cp.subject = "儿童安全桌面 v1.21 发版验收"
-    cp.author = "儿童安全桌面项目组"
-    cp.last_modified_by = "儿童安全桌面项目组"
+    cp.subject = "拾光儿童守护 v1.21 发版验收"
+    cp.author = "拾光儿童守护项目组"
+    cp.last_modified_by = "拾光儿童守护项目组"
     cp.keywords = "验收清单;发版;v1.21;语音提示;打包"
     st = datetime.datetime.fromtimestamp(stamp)
     cp.created = st
