@@ -498,6 +498,11 @@
                                     TextColor="#1565C0" CornerRadius="12" HeightRequest="46"
                                     Clicked="OnOpenSdkList" />
                         </Grid>
+                        <!-- 开源引用：游戏乐园里的汤圆合集/占城棋/扫雷与「题库练习」都来自别人的项目，
+                             署名义务要在应用内可达，不能只写在官网上 -->
+                        <Button Text="📦 开源引用" FontSize="14" BackgroundColor="#EDE7F6"
+                                TextColor="#4527A0" CornerRadius="12" HeightRequest="46"
+                                Clicked="OnOpenOpenSource" />
                         <Button Text="撤回隐私授权" FontSize="13" BackgroundColor="Transparent"
                                 TextColor="#90A4AE" BorderWidth="0" HeightRequest="36"
                                 Clicked="OnRevokePrivacy" />
@@ -524,7 +529,13 @@
 
                 <!-- 版本信息 -->
                 <Label Text="{Binding VersionText}" FontSize="13" TextColor="#90A4AE"
-                       HorizontalOptions="Center" Margin="0,4,0,8" />
+                       HorizontalOptions="Center" Margin="0,4,0,0" />
+                <Label Text="📦 开源引用与许可" FontSize="12.5" TextColor="#7E57C2"
+                       HorizontalOptions="Center" Margin="0,0,0,8">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnOpenOpenSourceTapped" />
+                    </Label.GestureRecognizers>
+                </Label>
 
             </VerticalStackLayout>
         </ScrollView>

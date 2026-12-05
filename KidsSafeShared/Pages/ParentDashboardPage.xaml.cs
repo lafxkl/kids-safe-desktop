@@ -299,6 +299,14 @@ public partial class ParentDashboardPage : ContentPage
     private async void OnOpenSdkList(object sender, EventArgs e)
         => await Navigation.PushGuardedAsync(new ThirdPartySdkPage());
 
+    /// <summary>开源引用：署名义务要在应用内可达，不能只写在官网上。</summary>
+    private async void OnOpenOpenSource(object sender, EventArgs e)
+        => await Navigation.PushGuardedAsync(new OpenSourcePage());
+
+    /// <summary>版本信息下方的同一入口（点击文字）。Tapped 的委托类型与 Clicked 不同，单独一个方法。</summary>
+    private async void OnOpenOpenSourceTapped(object? sender, TappedEventArgs e)
+        => await Navigation.PushGuardedAsync(new OpenSourcePage());
+
     /// <summary>
     /// 撤回授权：按《个人信息保护法》第 15 条，个人有权撤回同意。
     /// 撤回后不立即删除数据（用户可能只是误触），但要停止后续处理并重新征询。

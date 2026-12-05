@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:KidsSafeDesktop.Models"
+             x:Class="KidsSafeDesktop.Pages.OpenSourcePage"
+             Title="开源引用"
+             Background="{StaticResource KidPageGradient}">
+
+    <ContentPage.Resources>
+        <!-- 一个开源项目 -->
+        <DataTemplate x:Key="SourceCard" x:DataType="models:OpenSourceItem">
+            <Border BackgroundColor="#FFFFFF" StrokeThickness="0" Padding="16,14"
+                    StrokeShape="RoundRectangle 20" Margin="0,0,0,10">
+                <VerticalStackLayout Spacing="8">
+
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="{Binding Emoji}" FontSize="22" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding Name}" FontSize="16" FontAttributes="Bold"
+                               TextColor="#00695C" LineBreakMode="WordWrap" VerticalOptions="Center" />
+                        <Border Grid.Column="2" StrokeThickness="0" Padding="8,3"
+                                StrokeShape="RoundRectangle 9" VerticalOptions="Center">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BackgroundColor" Value="#E0F2F1" />
+                                    <Style.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding LicenseTone}" Value="warn">
+                                            <Setter Property="BackgroundColor" Value="#FFF8E1" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Border" Binding="{Binding LicenseTone}" Value="todo">
+                                            <Setter Property="BackgroundColor" Value="#FFEBEE" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Label Text="{Binding License}" FontSize="10.5">
+                                <Label.Style>
+                                    <Style TargetType="Label">
+                                        <Setter Property="TextColor" Value="#00695C" />
+                                        <Style.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding LicenseTone}" Value="warn">
+                                                <Setter Property="TextColor" Value="#E65100" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding LicenseTone}" Value="todo">
+                                                <Setter Property="TextColor" Value="#C62828" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Label.Style>
+                            </Label>
+                        </Border>
+                    </Grid>
+
+                    <Label Text="{Binding Origin}" FontSize="11.5" TextColor="#78909C"
+                           LineBreakMode="WordWrap" />
+
+                    <Border BackgroundColor="#F4F9F8" StrokeThickness="0" Padding="11,9"
+                            StrokeShape="RoundRectangle 12">
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="在我们产品里的作用" FontSize="11.5" FontAttributes="Bold"
+                                   TextColor="#5D4037" />
+                            <Label Text="{Binding Role}" FontSize="12.5" TextColor="#37474F"
+                                   LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <VerticalStackLayout Spacing="3">
+                        <Label Text="我们改了什么" FontSize="11.5" FontAttributes="Bold" TextColor="#5D4037" />
+                        <Label Text="{Binding Changed}" FontSize="12.5" TextColor="#455A64"
+                               LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+
+                    <Border BackgroundColor="#FFFDE7" StrokeThickness="0" Padding="11,9"
+                            StrokeShape="RoundRectangle 12">
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="我们必须做到" FontSize="11.5" FontAttributes="Bold" TextColor="#EF6C00" />
+                            <Label Text="{Binding Duty}" FontSize="12.5" TextColor="#6D4C41"
+                                   LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Button Text="{Binding UrlLabel}" IsVisible="{Binding HasUrl}" FontSize="12"
+                            BackgroundColor="Transparent" TextColor="#00695C" BorderWidth="0"
+                            Padding="0" HeightRequest="34" HorizontalOptions="Start"
+                            Clicked="OnOpenUpstream" />
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+
+        <Grid ColumnDefinitions="Auto,*,Auto" Padding="16,12" BackgroundColor="#00695C">
+            <Button Grid.Column="0" Text="← 返回" TextColor="White" BackgroundColor="Transparent"
+                    BorderWidth="0" FontSize="16" Clicked="OnBack" />
+            <Label Grid.Column="1" Text="📦 开源引用" TextColor="White" FontSize="19"
+                   FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center" />
+            <Label Grid.Column="2" Text="4 项" TextColor="#B2DFDB" FontSize="12" VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1" Padding="18,14,18,36">
+            <VerticalStackLayout Spacing="12">
+
+                <Border BackgroundColor="#E0F2F1" StrokeThickness="0" Padding="16,14"
+                        StrokeShape="RoundRectangle 20">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="谁的东西，就说谁的" FontSize="17" FontAttributes="Bold" TextColor="#004D40" />
+                        <Label Text="{x:Static models:OpenSourceContent.Intro}" FontSize="13"
+                               TextColor="#00695C" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout x:Name="ItemHost" Spacing="0" />
+
+                <Border BackgroundColor="#FFF8E1" StrokeThickness="0" Padding="16,14"
+                        StrokeShape="RoundRectangle 20">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="🧾 许可的边界" FontSize="15" FontAttributes="Bold" TextColor="#E65100" />
+                        <Label Text="{x:Static models:OpenSourceContent.Boundary}" FontSize="12.5"
+                               TextColor="#8D6E63" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border BackgroundColor="#FFFFFF" StrokeThickness="0" Padding="16,14"
+                        StrokeShape="RoundRectangle 20">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="✉️ 写错了、不想被内置？" FontSize="15" FontAttributes="Bold"
+                               TextColor="#4527A0" />
+                        <Label Text="{x:Static models:OpenSourceContent.Contact}" FontSize="12.5"
+                               TextColor="#5E35B1" LineBreakMode="WordWrap" />
+                        <Button Text="在浏览器看完整说明（含许可证对照）›" FontSize="12.5"
+                                BackgroundColor="Transparent" TextColor="#4527A0" BorderWidth="0"
+                                Padding="0" HeightRequest="34" HorizontalOptions="Start"
+                                Clicked="OnOpenWebPage" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button Text="📄 返回" FontSize="14" BackgroundColor="#ECEFF1"
+                        TextColor="#455A64" CornerRadius="12" HeightRequest="46" Clicked="OnBack" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>
