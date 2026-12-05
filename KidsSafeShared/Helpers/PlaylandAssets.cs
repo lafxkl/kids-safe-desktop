@@ -213,66 +213,88 @@ public static class PlaylandAssets
         {
             Directory.CreateDirectory(DownloadDir);
 
-            // 断点续传：孩子拿着手机走到信号差的地方，500 KB 也可能断，
-            // 断了下次接着下，而不是每次从 0 开始（和语音包整包同一套逻辑）。
-            var have = File.Exists(part) ? new FileInfo(part).Length : 0;
-
-            using var req = new HttpRequestMessage(
-                HttpMethod.Get, $"{baseUrl}/api/playland/bundle?version={Uri.EscapeDataString(version)}");
-            if (have > 0) req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(have, null);
-
-            using var resp = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct)
-                .ConfigureAwait(false);
-
-            // 304 / 416 = 半成品已经和服务器上的完整包一样长（上次下完但没来得及解压）。
-            // 这时不能再从头下，直接拿这个文件去解压。
-            if (resp.StatusCode is HttpStatusCode.NotModified or HttpStatusCode.RequestedRangeNotSatisfiable)
+            // 最多两轮：第一轮带 version + Range（能续传），第二轮去掉这两个头请求「无条件整包」。
+            //
+            // 为什么需要第二轮：`?version=` 的语义在服务端被理解成「客户端已经有的版本」，
+            // 而客户端发的是「我要这个版本」——刚从 /info 拿到 current 就带着它来取包，
+            // 服务端于是回 304、body 为空，本地又没有半成品可解压，界面就卡死在
+            // 「游戏资源已是最新，请重试」，而且重试还会走同一串请求（v1.22 线上事故）。
+            // 服务端已经改成不再按 version 回 304，这层是兜底：万一中间还有别的服务端/代理
+            // 这么理解，第二轮也一定能拿到整包。
+            for (var attempt = 0; attempt < 2; attempt++)
             {
-                if (File.Exists(part) && new FileInfo(part).Length > 1024)
-                    return Commit(part, dir, 0);
-                SafeDelete(part);
-                return (null, 0, "游戏资源已是最新，请重试");
-            }
+                var plain = attempt > 0;
+                var have = plain ? 0 : (File.Exists(part) ? new FileInfo(part).Length : 0);
 
-            var resumed = resp.StatusCode == HttpStatusCode.PartialContent && have > 0;
-            if (!resp.IsSuccessStatusCode && !resumed)
-                return (null, 0, $"游戏资源下载失败（{(int)resp.StatusCode}）");
+                using var req = new HttpRequestMessage(
+                    HttpMethod.Get,
+                    plain
+                        ? $"{baseUrl}/api/playland/bundle"
+                        : $"{baseUrl}/api/playland/bundle?version={Uri.EscapeDataString(version)}");
+                if (have > 0) req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(have, null);
 
-            var bodyTotal = resp.Content.Headers.ContentLength ?? -1;
-            var total = resumed && bodyTotal > 0 ? have + bodyTotal : bodyTotal;
-            var got = resumed ? have : 0;
-            progress?.Report(new PlaylandProgress(got, total));
+                using var resp = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct)
+                    .ConfigureAwait(false);
 
-            var lastReport = got;
-            await using (var src = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false))
-            await using (var dst = new FileStream(part, resumed ? FileMode.Append : FileMode.Create,
-                             FileAccess.Write, FileShare.None, BufferSize, useAsync: true))
-            {
-                var buf = new byte[BufferSize];
-                int n;
-                while ((n = await src.ReadAsync(buf.AsMemory(0, buf.Length), ct).ConfigureAwait(false)) > 0)
+                // 304 / 416 = 「内容没变」。只有本地已有大半成品时才可以直接解压它
+                //（上次下载完成但没来得及解压，重进会走到这里）；
+                // 否则清掉半成品重发，绝不能报「已是最新」把用户堵在这一页。
+                if (resp.StatusCode is HttpStatusCode.NotModified or HttpStatusCode.RequestedRangeNotSatisfiable)
                 {
-                    await dst.WriteAsync(buf.AsMemory(0, n), ct).ConfigureAwait(false);
-                    got += n;
-                    // 每 64 KB 报一次：500 KB 的包，进度条能走出十几格，看得出在动
-                    if (got - lastReport >= 65536 || (total > 0 && got >= total))
+                    if (!plain && File.Exists(part) && new FileInfo(part).Length > 1024)
+                        return Commit(part, dir, 0);
+
+                    SafeDelete(part);
+                    if (!plain)
                     {
-                        lastReport = got;
-                        progress?.Report(new PlaylandProgress(got, total));
+                        AppLog.W("游戏", "取游戏资源返回 304/416 且本地无可用半成品，改发无条件请求");
+                        continue;
+                    }
+                    return (null, 0, "游戏资源暂时取不到，请稍后重试");
+                }
+
+                var resumed = resp.StatusCode == HttpStatusCode.PartialContent && have > 0;
+                if (!resp.IsSuccessStatusCode && !resumed)
+                    return (null, 0, $"游戏资源下载失败（{(int)resp.StatusCode}）");
+
+                var bodyTotal = resp.Content.Headers.ContentLength ?? -1;
+                var total = resumed && bodyTotal > 0 ? have + bodyTotal : bodyTotal;
+                var got = resumed ? have : 0;
+                progress?.Report(new PlaylandProgress(got, total));
+
+                var lastReport = got;
+                await using (var src = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false))
+                await using (var dst = new FileStream(part, resumed ? FileMode.Append : FileMode.Create,
+                                 FileAccess.Write, FileShare.None, BufferSize, useAsync: true))
+                {
+                    var buf = new byte[BufferSize];
+                    int n;
+                    while ((n = await src.ReadAsync(buf.AsMemory(0, buf.Length), ct).ConfigureAwait(false)) > 0)
+                    {
+                        await dst.WriteAsync(buf.AsMemory(0, n), ct).ConfigureAwait(false);
+                        got += n;
+                        // 每 64 KB 报一次：500 KB 的包，进度条能走出十几格，看得出在动
+                        if (got - lastReport >= 65536 || (total > 0 && got >= total))
+                        {
+                            lastReport = got;
+                            progress?.Report(new PlaylandProgress(got, total));
+                        }
                     }
                 }
+
+                if (total > 0 && got < total)
+                    return (null, got, "游戏资源没下完，下次会接着下");
+
+                if (got < 1024)
+                {
+                    SafeDelete(part);
+                    return (null, got, "游戏资源文件不完整");
+                }
+
+                return Commit(part, dir, got);
             }
 
-            if (total > 0 && got < total)
-                return (null, got, "游戏资源没下完，下次会接着下");
-
-            if (got < 1024)
-            {
-                SafeDelete(part);
-                return (null, got, "游戏资源文件不完整");
-            }
-
-            return Commit(part, dir, got);
+            return (null, 0, "游戏资源暂时取不到，请稍后重试");
         }
         catch (OperationCanceledException)
         {

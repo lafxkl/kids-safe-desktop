@@ -784,10 +784,14 @@ app.MapGet("/api/playland/bundle", (string? version, HttpContext ctx, IWebHostEn
 
     var etag = $"\"pl{current}\"";
     ctx.Response.Headers.ETag = etag;
+    ctx.Response.Headers["X-Playland-Version"] = current;
 
-    // 客户端已经是这个版本 → 304，省掉一次 500 KB 传输
-    if ((!string.IsNullOrEmpty(version) && version == current) ||
-        string.Equals(ctx.Request.Headers.IfNoneMatch.ToString(), etag, StringComparison.Ordinal))
+    // ⚠ 这里**不能**用「version == current → 304」来省流量（v1.22 线上事故，2026-12-05）：
+    // 客户端的 version 是「我要这个版本」，不是「我已经有这个版本」。它刚从 /info
+    // 拿到 current，再带着同一个版本号来取包，两个语义撞在一起 → 永远 304、永远没包，
+    // 界面卡在「游戏资源已是最新，请重试」，重试一百次也一样。
+    // 真要省一次传输，只用标准的 If-None-Match：客户端本地确实握着这份包时才会发。
+    if (string.Equals(ctx.Request.Headers.IfNoneMatch.ToString(), etag, StringComparison.Ordinal))
     {
         return Results.StatusCode(StatusCodes.Status304NotModified);
     }

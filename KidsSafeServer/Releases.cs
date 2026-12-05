@@ -35,8 +35,9 @@ public static class Releases
     /// 1.4：新增用户反馈 / 满意度 / 问卷接口（data/feedback，管理端走 AdminKey）。
     /// 1.4.1：反馈记录加可选 nickname，公开留言接口带上它并放宽到 100 条（官网评论区用）。
     /// 1.5：语音包改整包下发（/api/voicepack/bundle），新增游戏资源按需下发（/api/playland/info、/api/playland/bundle）。
+    /// 1.5.1：修 /api/playland/bundle 带 version 参数一律 304、body 为空的问题（v1.22 客户端进不去游戏乐园）。
     /// </remarks>
-    public const string ServerVersion = "1.5";
+    public const string ServerVersion = "1.5.1";
 
     /// <summary>发布渠道。</summary>
     public const string Channel = "stable";
