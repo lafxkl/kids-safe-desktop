@@ -19,7 +19,9 @@
   input:focus, select:focus { border-color:var(--p); }
   .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
   /* 输入框 + 按钮并排：输入框吃掉剩余宽度，按钮不会被挤到下一行 */
-  .row.inline input { flex:1 1 160px; width:auto; }
+  /* min-width:0 是关键：input 有 size=20 的固有宽度，flex 项默认 min-width:auto
+     不允许收缩，窄屏上就会把整行推出卡片（v1.23 之前的溢出问题） */
+  .row.inline input { flex:1 1 160px; width:auto; min-width:0; }
   .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   @media(max-width:560px){ .grid{grid-template-columns:1fr;} }
   button { cursor:pointer; border:none; border-radius:12px; font-size:16px; font-weight:700; padding:12px 18px; }
@@ -31,14 +33,28 @@
   .chips { display:flex; flex-wrap:wrap; gap:10px; }
   .chip { display:flex; align-items:center; gap:6px; background:#F3E5F5; border-radius:999px; padding:8px 14px; font-size:14px; }
   .chip input { transform:scale(1.2); }
-  .app-item { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
-  .app-item input { flex:1; }
-  .app-item .narrow { flex:0 0 90px; }
+  /* 允许的应用：一行 5 列。原来用 flex，四个输入框的固有宽度加起来超过卡片宽度，
+     390px 手机上包名列/颜色列/删除按钮会整排溢出屏幕。改用 grid 固定列 + minmax(0,1fr) */
+  .app-item { display:grid; gap:8px; align-items:center; margin-bottom:10px;
+    grid-template-columns:62px minmax(0,1fr) minmax(0,1.7fr) 62px 36px;
+    grid-template-areas:"emoji name pkg color del"; }
+  .app-item input { width:100%; min-width:0; padding:9px 10px; font-size:14px; }
+  .app-item input[data-f=emoji] { grid-area:emoji; text-align:center; }
+  .app-item input[data-f=name]  { grid-area:name; }
+  .app-item input[data-f=pkg]   { grid-area:pkg; }
+  .app-item input[data-f=color] { grid-area:color; text-align:center; }
+  .app-item button { grid-area:del; padding:9px 0; font-size:14px; border-radius:10px; }
+  /* 窄屏：图标/名称/颜色/删除一行，包名单独占一整行，避免每格只剩几十像素 */
+  @media(max-width:560px){
+    .app-item { grid-template-columns:52px minmax(0,1fr) 52px 36px;
+      grid-template-areas:"emoji name color del" "pkg pkg pkg pkg"; }
+  }
   .muted { color:#888; font-size:13px; }
   #loginCard { max-width:360px; margin:80px auto; }
   .hidden { display:none !important; }
   .badge { display:inline-block; background:#E8F5E9; color:var(--ok); border-radius:999px; padding:4px 12px; font-size:13px; }
-  .topnav { display:flex; gap:16px; justify-content:flex-end; padding:14px 2px 0; font-size:14px; font-weight:700; }
+  .topnav { display:flex; gap:16px; row-gap:8px; justify-content:flex-end; flex-wrap:wrap; padding:14px 2px 0; font-size:14px; font-weight:700; }
+  @media(max-width:560px){ .topnav { justify-content:center; gap:14px; font-size:13px; } }
   .topnav a { color:#5C6BC0; text-decoration:none; }
   .topnav a:hover { color:#7E57C2; }
   .topnav a.on { color:#7E57C2; border-bottom:2px solid #7E57C2; padding-bottom:2px; }

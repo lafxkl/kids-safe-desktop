@@ -100,8 +100,10 @@
   .dialog p.hint { margin:0 0 8px; font-size:13px; color:#8D6E63; line-height:1.65; }
   .dialog .foot { display:flex; gap:10px; justify-content:flex-end; margin-top:18px; }
   .dialog code, .pw { font-family:ui-monospace,Menlo,Consolas,monospace; }
+  /* 密码框 + 「随机」按钮：input 默认 width:100%，flex 下又不许收缩，
+     320px 窄屏会把按钮挤出对话框；min-width:0 允许它让位 */
   .pwbox { display:flex; gap:8px; align-items:center; }
-  .pwbox input { font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:.5px; }
+  .pwbox input { flex:1 1 auto; min-width:0; font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:.5px; }
   .callout { background:#FFF8E1; border-radius:12px; padding:11px 13px; font-size:13px; line-height:1.65; color:#6D4C41; margin-top:12px; }
   .callout.warn { background:#FFEBEE; color:#B71C1C; }
   .menu { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
