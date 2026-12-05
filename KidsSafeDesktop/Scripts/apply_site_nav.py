@@ -33,6 +33,7 @@ ACTIVE = {
     "comments.html": "comments.html",
     "feedback.html": "feedback.html",
     "care-sources.html": "care-sources.html",
+    "opensource.html": "opensource.html",
     "plugin-guide.html": "plugin-guide.html",
     "about.html": "about.html",
 }
@@ -62,6 +63,7 @@ GROUPS = [
         ("权限说明", "permissions.html"),
         ("隐私政策", "privacy.html"),
         ("内容来源", "care-sources.html"),
+        ("开源引用", "opensource.html"),
         ("插件开发指南", "plugin-guide.html"),
         ("关于", "about.html"),
         ("Gitee 源码", "https://gitee.com/lafxluc/kids-safe-desktop", True),

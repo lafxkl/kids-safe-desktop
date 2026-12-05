@@ -66,10 +66,13 @@ for n in "${FILES[@]}"; do
   ssh_ "cd '$WEBDIR' && sha256sum '$n'" | tr -d '\r'
 done
 
-ssh_ "cd '$WEBDIR' && chown www:www KidsSafeDesktop-$VER-* && chmod 644 KidsSafeDesktop-$VER-* && \
-      rm -f '$APPDIR'/KidsSafeDesktop-$VER-* && \
-      for f in KidsSafeDesktop-$VER-*; do ln '$WEBDIR'/\$f '$APPDIR'/\$f; done; \
-      echo '--- web ---'; ls -l '$WEBDIR'/KidsSafeDesktop-$VER-*; \
-      echo '--- app ---'; ls -l '$APPDIR'/KidsSafeDesktop-$VER-*" | tr -d '\r'
+# 注意：文件名是 KidsSafeDesktop-1.23.apk（点号），不是 1.23-apk（连字符）。
+# 这里必须逐个列出来，别用 KidsSafeDesktop-$VER-* 这种 glob —— 匹配不到任何文件。
+LIST="KidsSafeDesktop-$VER.apk KidsSafeDesktop-$VER-setup.exe KidsSafeDesktop-$VER-win.zip"
+ssh_ "cd '$WEBDIR' && chown www:www $LIST && chmod 644 $LIST && \
+      rm -f '$APPDIR'/KidsSafeDesktop-$VER.* && \
+      for f in $LIST; do ln -f '$WEBDIR'/\$f '$APPDIR'/\$f; done; \
+      echo '--- web ---'; ls -l '$WEBDIR'/KidsSafeDesktop-$VER.*; \
+      echo '--- app ---'; ls -l '$APPDIR'/KidsSafeDesktop-$VER.*" | tr -d '\r'
 
-echo "[i] 完成。如需清理旧版本，手动删除 KidsSafeDesktop-<旧版本>-*"
+echo "[i] 完成。如需清理旧版本，手动删除 KidsSafeDesktop-<旧版本>.*"

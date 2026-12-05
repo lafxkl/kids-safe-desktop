@@ -716,7 +716,14 @@ app.MapGet("/api/download/list", () =>
 {
     var files = DownloadCatalog.List(downloadsDir);
     var android = files.FirstOrDefault(f => f.Platform == "android");
-    var windows = files.FirstOrDefault(f => f.Platform == "windows");
+
+    // Windows 主推「安装版」（setup.exe / .msi），没有才退回免安装 zip。
+    // 列表是按修改时间倒序的，发版时最后传上去的常常是 zip，直接取第一个会把免安装包当成主推，
+    // 家长点「下载 Windows 版」拿到的就是不写注册表、没有桌面右键的那一份。
+    var windows = files.FirstOrDefault(f => f.Platform == "windows" &&
+            (f.Name.EndsWith("-setup.exe", StringComparison.OrdinalIgnoreCase) ||
+             f.Name.EndsWith(".msi", StringComparison.OrdinalIgnoreCase)))
+        ?? files.FirstOrDefault(f => f.Platform == "windows");
 
     return Results.Ok(new
     {
