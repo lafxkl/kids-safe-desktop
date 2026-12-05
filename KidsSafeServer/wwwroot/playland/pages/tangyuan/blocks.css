@@ -1,0 +1,146 @@
+:root {
+  color-scheme: light;
+  --ink: #1f2933;
+  --line: #b7834d;
+  --panel: #fffdf8;
+  --soft: #fff1ca;
+  --mint: #d7f0e9;
+  --lavender: #eadfff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  color: var(--ink);
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  background:
+    linear-gradient(180deg, #bfe8ff 0%, #fff0bd 58%, #b6dc9b 100%);
+}
+
+.blocks-shell {
+  width: min(1120px, 100%);
+}
+
+.blocks-panel {
+  overflow: hidden;
+  border: 3px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 20px 50px rgba(77, 61, 38, 0.18);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  border-bottom: 3px solid var(--line);
+  background: var(--soft);
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(24px, 4vw, 38px);
+  line-height: 1;
+}
+
+p {
+  margin-top: 6px;
+  color: #66553a;
+  font-weight: 800;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.stats span,
+.controls a,
+button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  background: #fff;
+}
+
+.stats span {
+  min-width: 88px;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #93d5f0;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(64px, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border-top: 3px solid var(--line);
+  background: var(--soft);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:active,
+button.is-down {
+  transform: translateY(1px);
+  background: #ffe1d9;
+}
+
+#dropBtn {
+  background: #ffe08a;
+}
+
+#restartBtn {
+  background: var(--lavender);
+}
+
+@media (max-width: 680px) {
+  body {
+    padding: 10px;
+  }
+
+  .topbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .stats span {
+    flex: 1;
+  }
+
+  .controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

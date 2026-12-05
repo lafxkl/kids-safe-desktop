@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>领养小猫</title>
+    <link rel="stylesheet" href="adopt.css">
+  </head>
+  <body>
+    <main class="adopt-shell">
+      <section class="adopt-panel" aria-label="领养小猫游戏">
+        <div class="topbar">
+          <div>
+            <h1>领养小猫</h1>
+            <p id="storyText">欢迎来到汤圆小猫收容所</p>
+          </div>
+          <div class="stats">
+            <span id="loveText">亲密 0</span>
+            <span id="careText">照顾 0</span>
+          </div>
+        </div>
+
+        <div class="game-area">
+          <canvas id="adoptCanvas" width="720" height="560" aria-label="小猫领养画面"></canvas>
+
+          <aside class="side-panel">
+            <label for="nameInput">小猫名字</label>
+            <input id="nameInput" type="text" maxlength="8" value="汤圆">
+
+            <div class="cat-list" id="catList"></div>
+
+            <div class="actions">
+              <button id="feedBtn" type="button">喂小鱼干</button>
+              <button id="washBtn" type="button">洗香香</button>
+              <button id="playBtn" type="button">陪它玩</button>
+              <button id="petBtn" type="button">摸摸头</button>
+              <button id="adoptBtn" type="button">正式领养</button>
+            </div>
+
+            <p id="certificateText" class="certificate">亲密度达到 100 就能领养。</p>
+          </aside>
+        </div>
+
+        <div class="links">
+          <a href="index.html">首页</a>
+          <a href="makeup.html">化妆</a>
+          <a href="fireworks.html">烟花小镇</a>
+          <a href="race.html">双人大比赛</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="adopt.js"></script>
+  </body>
+</html>

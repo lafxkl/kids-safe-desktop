@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>汤圆森林小鸟</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="sky.css">
+  </head>
+  <body>
+    <main class="sky-app">
+      <canvas id="skyCanvas" aria-label="汤圆森林小鸟 3D 游戏"></canvas>
+
+      <section class="hud" aria-label="游戏信息">
+        <div class="title-block">
+          <h1>汤圆森林小鸟</h1>
+          <p id="statusText">森林鸟巢里有一颗温暖的鸟蛋，先把它孵出来。</p>
+        </div>
+        <nav class="links" aria-label="小游戏切换">
+          <a href="index.html">闯关</a>
+          <a href="cube.html">方块世界</a>
+          <a href="fireworks.html">烟花小镇</a>
+        </nav>
+      </section>
+
+      <section class="meters" aria-label="探索进度">
+        <div class="meter">
+          <span id="wingLabel">孵化</span>
+          <div><i id="wingFill"></i></div>
+        </div>
+        <div class="meter food-meter">
+          <span id="foodLabel">饱腹</span>
+          <div><i id="foodFill"></i></div>
+        </div>
+        <div class="meter growth-meter">
+          <span id="growthLabel">成长</span>
+          <div><i id="growthFill"></i></div>
+        </div>
+        <div class="counter" id="lightCounter">光点 0/9</div>
+        <div class="counter" id="foodCounter">食物 0/12</div>
+        <div class="counter" id="laidEggCounter">蛋 0</div>
+        <div class="counter" id="spiritCounter">石碑 0/3</div>
+      </section>
+
+      <section class="guide" aria-label="操作">
+        <button id="startBtn" type="button">开始孵化</button>
+        <button id="callBtn" type="button">呼唤</button>
+        <button id="resetBtn" type="button">回到云门</button>
+        <p>幼鹰按 E 抓鱼；老鹰按 E 叼食物/背小鸟/生蛋，坐在鸟蛋上会孵化。</p>
+      </section>
+
+      <section class="touch" aria-label="触屏控制">
+        <button data-key="KeyW" type="button">↑</button>
+        <button data-key="KeyA" type="button">←</button>
+        <button data-key="Space" type="button">翼</button>
+        <button data-key="KeyD" type="button">→</button>
+        <button data-key="ShiftLeft" type="button">滑</button>
+        <button data-key="KeyZ" type="button">睡</button>
+      </section>
+    </main>
+
+    <script src="sky.bundle.js"></script>
+  </body>
+</html>

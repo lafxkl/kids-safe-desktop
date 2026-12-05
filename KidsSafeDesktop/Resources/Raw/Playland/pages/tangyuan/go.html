@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>&#27748;&#22278;&#21333;&#20154;&#22260;&#26827;</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="go.css">
+  </head>
+  <body>
+    <main class="go-shell">
+      <section class="go-panel" aria-label="&#21333;&#20154;&#22260;&#26827;&#28216;&#25103;">
+        <header class="hud">
+          <div>
+            <h1>&#21333;&#20154;&#22260;&#26827;</h1>
+            <p id="statusText">&#20320;&#25191;&#40657;&#26827;&#20808;&#25163;&#65292;&#22260;&#22320;&#30424;&#65292;&#20063;&#35201;&#23567;&#24515;&#34987;&#25552;&#23376;&#12290;</p>
+          </div>
+          <div class="stats" aria-live="polite">
+            <span id="turnText">&#40657;&#26827;&#34892;&#21160;</span>
+            <span id="captureText">&#25552;&#23376; 0 : 0</span>
+            <span id="scoreText">&#32988; 0 / &#36127; 0</span>
+          </div>
+        </header>
+        <div class="board-wrap">
+          <canvas id="board" width="720" height="720" aria-label="&#22260;&#26827;&#26827;&#30424;"></canvas>
+        </div>
+        <div class="controls" aria-label="&#22260;&#26827;&#25805;&#20316;">
+          <button id="undoBtn" type="button">&#24724;&#26827;</button>
+          <button id="hintBtn" type="button">&#25552;&#31034;</button>
+          <button id="passBtn" type="button">&#20572;&#19968;&#25163;</button>
+          <button id="restartBtn" type="button">&#37325;&#26469;</button>
+          <a href="index.html">&#22238;&#21040;&#38383;&#20851;</a>
+        </div>
+      </section>
+    </main>
+    <script src="go.js"></script>
+  </body>
+</html>

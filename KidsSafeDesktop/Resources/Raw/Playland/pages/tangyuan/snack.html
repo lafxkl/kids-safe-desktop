@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>汤圆零食工厂</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="snack.css">
+  </head>
+  <body>
+    <main class="snack-shell">
+      <section class="snack-panel" aria-label="汤圆零食工厂游戏">
+        <div class="hud">
+          <div>
+            <h1>汤圆零食工厂</h1>
+            <p id="tipText">点配方投料，按机器按钮加工，最后打包出货</p>
+          </div>
+          <div class="stats" aria-live="polite">
+            <span id="scoreText">金币 0</span>
+            <span id="orderText">订单 0/8</span>
+            <span id="timeText">时间 90</span>
+          </div>
+        </div>
+
+        <canvas id="snackGame" width="960" height="540" aria-label="零食工厂游戏画面"></canvas>
+
+        <div class="controls" aria-label="零食工厂操作">
+          <button id="chipsBtn" type="button">薯片</button>
+          <button id="cookieBtn" type="button">饼干</button>
+          <button id="jellyBtn" type="button">果冻</button>
+          <button id="cookBtn" type="button">加工</button>
+          <button id="mixBtn" type="button">调味</button>
+          <button id="packBtn" type="button">打包</button>
+          <button id="startBtn" type="button">开始</button>
+          <button id="restartBtn" type="button">重来</button>
+          <a href="index.html">闯关</a>
+          <a href="catch.html">接鱼干</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="snack.js"></script>
+  </body>
+</html>

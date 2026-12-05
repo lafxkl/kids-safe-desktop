@@ -443,6 +443,88 @@
       border: 1px solid #99f6e4;
     }
 
+    /* 卡片 17: 汤圆小游戏合集（24 款） */
+    .card-tangyuan .game-icon-circle {
+      background: linear-gradient(135deg, #f472b6, #f59e0b);
+      border: 3px solid #fce7f3;
+      color: #ffffff;
+    }
+    .card-tangyuan:hover {
+      border-color: #f472b6;
+      box-shadow: 
+        0 24px 48px -12px rgba(244, 114, 182, 0.28),
+        0 0 0 2px #f472b6;
+    }
+    .badge-tangyuan {
+      background: #fce7f3;
+      color: #9d174d;
+      border: 1px solid #fbcfe8;
+    }
+
+    /* 卡片 18: 占城棋 */
+    .card-occupy .game-icon-circle {
+      background: linear-gradient(135deg, #475569, #1e293b);
+      border: 3px solid #e2e8f0;
+      color: #ffffff;
+    }
+    .card-occupy:hover {
+      border-color: #64748b;
+      box-shadow: 
+        0 24px 48px -12px rgba(30, 41, 59, 0.28),
+        0 0 0 2px #64748b;
+    }
+    .badge-occupy {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* 卡片 19: 扫雷 */
+    .card-saolei .game-icon-circle {
+      background: linear-gradient(135deg, #1f2937, #b45309);
+      border: 3px solid #fde68a;
+      color: #ffffff;
+    }
+    .card-saolei:hover {
+      border-color: #f59e0b;
+      box-shadow: 
+        0 24px 48px -12px rgba(180, 83, 9, 0.28),
+        0 0 0 2px #f59e0b;
+    }
+    .badge-saolei {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .btn-tangyuan {
+      background: linear-gradient(135deg, #f472b6, #ec4899);
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.28);
+    }
+    .btn-tangyuan:hover {
+      background: linear-gradient(135deg, #f9a8d4, #db2777);
+      box-shadow: 0 10px 25px rgba(236, 72, 153, 0.38);
+      transform: translateY(-2px);
+    }
+    .btn-occupy {
+      background: linear-gradient(135deg, #475569, #0f172a);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.3);
+    }
+    .btn-occupy:hover {
+      background: linear-gradient(135deg, #64748b, #1e293b);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.4);
+      transform: translateY(-2px);
+    }
+    .btn-saolei {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      box-shadow: 0 8px 20px rgba(180, 83, 9, 0.28);
+    }
+    .btn-saolei:hover {
+      background: linear-gradient(135deg, #fbbf24, #92400e);
+      box-shadow: 0 10px 25px rgba(180, 83, 9, 0.38);
+      transform: translateY(-2px);
+    }
+
     /* 两款新游戏的进入按钮 */
     .btn-car {
       background: linear-gradient(135deg, #f97316, #dc2626);
@@ -713,7 +795,7 @@
   <div class="bg-glow-orb orb-3"></div>
 
   <div class="hub-container">
-    <!-- 15 款精品游戏卡片网格 -->
+    <!-- 15 款自有游戏 + 3 个开源合集，共 18 个入口 -->
     <main class="games-grid">
       
       <!-- 卡片 1: 雷霆战机 -->
@@ -937,6 +1019,51 @@
         <a href="pages/light_puzzle.html" class="enter-btn btn-light">
           <span class="btn-main-label">
             <span>💎</span> 开始反射光线
+          </span>
+        </a>
+      </div>
+
+      <!-- 卡片 17: 汤圆小游戏合集（24 款，进来后按分类挑） -->
+      <div class="game-card card-tangyuan">
+        <div class="card-banner">
+          <div class="game-icon-circle">🍡</div>
+          <span class="game-badge badge-tangyuan">🎈 24 款合辑 · 一个入口</span>
+        </div>
+        <h2 class="card-title">汤圆小游戏</h2>
+        <p class="card-desc">五子棋、羽毛球、台球、钢琴、领养小猫、烟花小镇……24 款小游戏收在一起，随点随玩。</p>
+        <a href="pages/tangyuan/index.html" class="enter-btn btn-tangyuan">
+          <span class="btn-main-label">
+            <span>🍡</span> 进入汤圆合集
+          </span>
+        </a>
+      </div>
+
+      <!-- 卡片 18: 占城棋 -->
+      <div class="game-card card-occupy">
+        <div class="card-banner">
+          <div class="game-icon-circle">⚔️</div>
+          <span class="game-badge badge-occupy">🧠 双人策略 · 同屏对战</span>
+        </div>
+        <h2 class="card-title">占城棋</h2>
+        <p class="card-desc">72×72 棋盘上抢资源、围城池、吃子留残骸，一局下来看谁占的地多。</p>
+        <a href="pages/occupy.html" class="enter-btn btn-occupy">
+          <span class="btn-main-label">
+            <span>⚔️</span> 开局占城
+          </span>
+        </a>
+      </div>
+
+      <!-- 卡片 19: 扫雷 -->
+      <div class="game-card card-saolei">
+        <div class="card-banner">
+          <div class="game-icon-circle">💣</div>
+          <span class="game-badge badge-saolei">🔍 经典扫雷 · 可缩放棋盘</span>
+        </div>
+        <h2 class="card-title">扫雷</h2>
+        <p class="card-desc">长按滑动扫雷、自动标雷、自定义难度，支持双指缩放拖动，手机也能点得准。</p>
+        <a href="pages/saolei/index.html" class="enter-btn btn-saolei">
+          <span class="btn-main-label">
+            <span>💣</span> 开始扫雷
           </span>
         </a>
       </div>

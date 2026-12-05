@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>猫咪逃离恐怖学校</title>
+    <link rel="stylesheet" href="school.css">
+  </head>
+  <body>
+    <main class="school-shell">
+      <section class="school-panel" aria-label="猫咪逃离恐怖学校游戏">
+        <div class="topbar">
+          <div>
+            <h1>猫咪逃离恐怖学校</h1>
+            <p id="tipText">找到 3 把钥匙，打开校门逃出去</p>
+          </div>
+          <div class="stats">
+            <span id="keyText">钥匙 0/3</span>
+            <span id="braveText">胆量 3</span>
+            <span id="timeText">时间 0</span>
+          </div>
+        </div>
+
+        <canvas id="schoolGame" width="960" height="540" aria-label="恐怖学校逃离游戏画面"></canvas>
+
+        <div class="controls">
+          <button id="startBtn" type="button">开始</button>
+          <button id="restartBtn" type="button">重来</button>
+          <a href="index.html">闯关</a>
+          <a href="duo.html">双人</a>
+          <a href="cube.html">方块世界</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="school.js"></script>
+  </body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>汤圆方块世界</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="cube.css">
+  </head>
+  <body>
+    <main class="cube-app">
+      <canvas id="worldCanvas" aria-label="汤圆方块世界 3D 游戏"></canvas>
+
+      <section class="hud" aria-label="游戏信息">
+        <div>
+          <h1>汤圆方块世界</h1>
+          <p id="statusText">点开始进入创造模式</p>
+        </div>
+        <nav class="links" aria-label="小游戏切换">
+          <a href="index.html">闯关</a>
+          <a href="blocks.html">搭方块</a>
+          <a href="makeup.html">化妆</a>
+        </nav>
+      </section>
+
+      <div class="crosshair" aria-hidden="true"></div>
+
+      <section class="palette" aria-label="方块材料">
+        <button class="block-btn is-active" data-block="grass" type="button">草地</button>
+        <button class="block-btn" data-block="dirt" type="button">泥土</button>
+        <button class="block-btn" data-block="stone" type="button">石头</button>
+        <button class="block-btn" data-block="wood" type="button">木头</button>
+        <button class="block-btn" data-block="leaf" type="button">树叶</button>
+        <button class="block-btn" data-block="sand" type="button">沙子</button>
+      </section>
+
+      <section id="inventoryPanel" class="inventory" aria-label="背包" hidden>
+        <div class="inventory-head">
+          <h2>汤圆的背包</h2>
+          <button id="closeInventoryBtn" type="button">关闭</button>
+        </div>
+        <div id="inventoryGrid" class="inventory-grid"></div>
+        <p id="inventoryTip">点击方块切换材料，敲掉方块会放进背包。</p>
+      </section>
+
+      <section class="help">
+        <button id="startBtn" type="button">开始</button>
+        <button id="exitBtn" type="button">退出</button>
+        <button id="inventoryBtn" type="button">背包</button>
+        <button id="placeBtn" type="button">放方块</button>
+        <button id="removeBtn" type="button">敲方块</button>
+        <p>WASD 走路，鼠标看方向，空格跳跃，Shift 跑步，E 背包，Esc 退出。</p>
+      </section>
+
+      <section class="touch-controls" aria-label="触屏移动">
+        <button data-key="KeyW" type="button">↑</button>
+        <button data-key="KeyA" type="button">←</button>
+        <button data-key="KeyS" type="button">↓</button>
+        <button data-key="KeyD" type="button">→</button>
+      </section>
+    </main>
+
+    <script src="cube.bundle.js"></script>
+  </body>
+</html>

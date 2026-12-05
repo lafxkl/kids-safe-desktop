@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>汤圆大战</title>
+    <link rel="stylesheet" href="battle.css">
+  </head>
+  <body>
+    <main class="battle-shell">
+      <section class="battle-panel" aria-label="汤圆大战游戏">
+        <div class="hud">
+          <div>
+            <h1>汤圆大战</h1>
+            <p id="battleTip">守住小鱼干仓库</p>
+          </div>
+          <div class="stats">
+            <span id="scoreText">分数 0</span>
+            <span id="waveText">第 1 波</span>
+            <span id="hpText">爱心 5</span>
+          </div>
+        </div>
+
+        <canvas id="battle" width="960" height="540" aria-label="大战画面"></canvas>
+
+        <div class="toolbar">
+          <button id="startBtn" type="button">开始</button>
+          <button id="fireBtn" type="button">发射</button>
+          <button id="restartBtn" type="button">重来</button>
+          <a href="index.html">闯关版</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="battle.js"></script>
+  </body>
+</html>

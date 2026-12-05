@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>汤圆闯关</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="game-panel" aria-label="汤圆闯关游戏">
+        <div class="topbar">
+          <div>
+            <h1>汤圆闯关</h1>
+            <p id="levelName">屋顶小路</p>
+          </div>
+          <div class="stats" aria-live="polite">
+            <span id="fishCount">鱼干 0/0</span>
+            <span id="lifeCount">爱心 3</span>
+          </div>
+        </div>
+
+        <nav class="game-links" aria-label="小游戏入口">
+          <a href="eating.html">大胃王比赛</a>
+          <a href="adopt.html">领养小猫</a>
+          <a href="race.html">双人大比赛</a>
+          <a href="fireworks.html">烟花小镇</a>
+          <a href="school.html">逃离学校</a>
+          <a href="duo.html">双人抢鱼干</a>
+          <a href="sky.html">小鸟模拟器</a>
+          <a href="cube.html">方块世界</a>
+          <a href="blocks.html">猫咪搭方块</a>
+          <a href="makeup.html">小猫化妆</a>
+          <a href="battle.html">汤圆大战</a>
+          <a href="catch.html">接鱼干</a>
+          <a href="snack.html">零食工厂</a>
+          <a href="gomoku.html">&#21333;&#20154;&#20116;&#23376;&#26827;</a>
+          <a href="go.html">&#21333;&#20154;&#22260;&#26827;</a>
+          <a href="piano.html">&#38050;&#29748;&#23460;</a>
+          <a href="cat.html">&#23567;&#29483;&#24033;&#23478;&#28216;&#25103;</a>
+          <a href="draw.html">&#38543;&#26426;&#30011;&#30011;</a>
+          <a href="clothing.html">&#20570;&#34915;&#26381;</a>
+          <a href="badminton.html">&#21333;&#25171;&#32701;&#27611;&#29699;</a>
+          <a href="pong.html">&#21333;&#20154;&#20050;&#20051;&#29699;</a>
+          <a href="basketball.html">&#21333;&#20154;&#31726;&#29699;</a>
+          <a href="billiards.html">&#21452;&#25171;&#21488;&#29699;</a>
+        </nav>
+
+        <canvas id="game" width="960" height="540" aria-label="游戏画面"></canvas>
+
+        <div id="questionCard" class="question-card" hidden>
+          <div class="question-box" role="dialog" aria-modal="true" aria-labelledby="questionTitle">
+            <p id="questionType" class="question-type">数学小挑战</p>
+            <h2 id="questionTitle">题目</h2>
+            <div id="answerChoices" class="answer-choices"></div>
+            <p id="questionFeedback" class="question-feedback" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="leftBtn" type="button" aria-label="向左">←</button>
+          <button id="jumpBtn" type="button" aria-label="跳跃">跳</button>
+          <button id="rightBtn" type="button" aria-label="向右">→</button>
+          <button id="restartBtn" type="button" aria-label="重新开始">重来</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="game.js"></script>
+  </body>
+</html>

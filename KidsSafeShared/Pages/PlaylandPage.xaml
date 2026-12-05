@@ -25,7 +25,7 @@
 
         <!-- 底部提示：从「已内置」改成「按需加载」，免得家长以为没网也能第一次打开 -->
         <Label x:Name="FooterLabel" Grid.Row="2"
-               Text="💡 15 款网页小游戏按需加载，首次进入需联网（约 1 MB），之后可离线玩"
+               Text="💡 18 个网页游戏入口按需加载，首次进入需联网（约 2 MB），之后可离线玩"
                FontSize="12" TextColor="#C5CAE9" HorizontalOptions="Center" Margin="12,6,12,8"
                HorizontalTextAlignment="Center" />
 

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>汤圆化妆间</title>
+    <link rel="stylesheet" href="makeup.css">
+  </head>
+  <body>
+    <main class="makeup-shell">
+      <section class="makeup-panel" aria-label="汤圆化妆游戏">
+        <div class="topbar">
+          <div>
+            <h1>汤圆化妆间</h1>
+            <p id="styleScore">可爱值 0</p>
+          </div>
+          <nav class="links" aria-label="游戏切换">
+            <a href="index.html">闯关</a>
+            <a href="battle.html">大战</a>
+            <a href="catch.html">接鱼干</a>
+          </nav>
+        </div>
+
+        <div class="studio">
+          <canvas id="makeupCanvas" width="720" height="640" aria-label="小猫化妆画面"></canvas>
+
+          <aside class="tools" aria-label="化妆工具">
+            <div class="tool-group">
+              <h2>工具</h2>
+              <div class="tool-grid">
+                <button class="tool-btn is-active" data-tool="blush" type="button">腮红</button>
+                <button class="tool-btn" data-tool="eyeshadow" type="button">眼影</button>
+                <button class="tool-btn" data-tool="lip" type="button">口红</button>
+                <button class="tool-btn" data-tool="sparkle" type="button">亮片</button>
+                <button class="tool-btn" data-tool="bow" type="button">蝴蝶结</button>
+                <button class="tool-btn" data-tool="hat" type="button">帽子</button>
+              </div>
+            </div>
+
+            <div class="tool-group">
+              <h2>颜色</h2>
+              <div class="swatches" id="swatches"></div>
+            </div>
+
+            <div class="tool-group">
+              <label for="sizeRange">大小</label>
+              <input id="sizeRange" type="range" min="8" max="44" value="24">
+            </div>
+
+            <div class="tool-group actions">
+              <button id="randomBtn" type="button">随机搭配</button>
+              <button id="undoBtn" type="button">撤销</button>
+              <button id="clearBtn" type="button">清空</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <script src="makeup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>汤圆接鱼干</title>
+    <link rel="stylesheet" href="catch.css">
+  </head>
+  <body>
+    <main class="catch-shell">
+      <section class="catch-panel" aria-label="汤圆接鱼干游戏">
+        <div class="hud">
+          <div>
+            <h1>汤圆接鱼干</h1>
+            <p id="tipText">接住鱼干，躲开坏罐头</p>
+          </div>
+          <div class="stats">
+            <span id="scoreText">分数 0</span>
+            <span id="comboText">连击 0</span>
+            <span id="hpText">爱心 3</span>
+          </div>
+        </div>
+
+        <canvas id="catchGame" width="960" height="540" aria-label="接鱼干游戏画面"></canvas>
+
+        <div id="quizCard" class="quiz-card" hidden>
+          <div class="quiz-box">
+            <p id="quizType">小挑战</p>
+            <h2 id="quizTitle">题目</h2>
+            <div id="quizChoices" class="quiz-choices"></div>
+            <p id="quizFeedback" class="quiz-feedback" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="leftBtn" type="button">←</button>
+          <button id="startBtn" type="button">开始</button>
+          <button id="rightBtn" type="button">→</button>
+          <button id="restartBtn" type="button">重来</button>
+          <a href="index.html">闯关</a>
+          <a href="battle.html">大战</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="catch.js"></script>
+  </body>
+</html>

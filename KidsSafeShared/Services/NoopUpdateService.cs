@@ -32,6 +32,11 @@ public sealed class NoopUpdateService : IUpdateService
 
     public bool HasPendingPatch => false;
 
+    public ReleaseNotice? LatestRelease => null;
+
+    public Task<ReleaseNotice?> CheckReleaseAsync(CancellationToken ct = default) =>
+        Task.FromResult<ReleaseNotice?>(null);
+
     public Task<bool> CheckAsync(CancellationToken ct = default) => Task.FromResult(false);
 
     public Task<bool> DownloadAsync(CancellationToken ct = default) => Task.FromResult(false);

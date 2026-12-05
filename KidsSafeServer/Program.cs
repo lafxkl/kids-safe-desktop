@@ -29,6 +29,9 @@ var profiles = new ProfileStore(
     Path.Combine(dataDir, "profile.json"),        // 老的单账号配置（未注册时的 default 账号）
     Path.Combine(dataDir, "profiles"));           // 每个正式账号一份 {accountId}.json
 
+// 题库练习：data/pscg/*.json，第一次启动自动落一份种子题（25 道，直接能玩）
+Pscg.Init(dataDir);
+
 // 账号存储：配了 ConnectionStrings:Accounts 就走 MySQL 8.0，否则退回 data/accounts.json。
 // 开发机不装 MySQL 也能跑；线上把连接串塞进环境变量即可（见 appsettings.sample.json）。
 var accountsConn = builder.Configuration.GetConnectionString("Accounts");
@@ -767,7 +770,7 @@ app.MapGet("/api/voicepack/bundle", (HttpContext ctx, IWebHostEnvironment env) =
     return Results.File(path, "application/zip", "voicepack.zip", enableRangeProcessing: true);
 });
 
-// ── 游戏乐园：15 款网页小游戏，安装包不再内置，首次进入时整包下载并缓存 ──
+// ── 游戏乐园：18 个入口（15 款自有 + 汤圆合集 / 占城棋 / 扫雷），首次进入时整包下载并缓存 ──
 // 不鉴权：只有 HTML/CSS/图片，不含任何个人信息。version 是内容哈希，客户端只做字符串比较。
 app.MapGet("/api/playland/info", (IWebHostEnvironment env) =>
 {
@@ -802,6 +805,75 @@ app.MapGet("/api/playland/bundle", (string? version, HttpContext ctx, IWebHostEn
 
     // enableRangeProcessing：弱网断了可以续传，不用从 0 重来
     return Results.File(path, "application/zip", "playland.zip", enableRangeProcessing: true);
+});
+
+// ── 题库练习（PSCG 精简版）────────────────────────────────────────────────
+// 只保留「抽题 → 判卷 → 错题本 → 正确率」这条主线，账号/班级/排行榜/权限全部去掉：
+// 孩子用的就是家长这台设备，多一个登录只是多一道坎。答案与解析只在 submit 里回，
+// 抽题接口不下发答案 —— 客户端改不了分数。
+// 题库管理走 AdminKey（与反馈管理页同一把钥匙），页面在 /pscg-admin.html。
+
+app.MapGet("/api/pscg/overview", (string? deviceId) =>
+    Results.Ok(Pscg.Overview(deviceId ?? "")));
+
+app.MapGet("/api/pscg/quiz", (string? deviceId, string? subject, int? grade, int? count, string? types) =>
+    Results.Ok(Pscg.Quiz(deviceId ?? "", subject, grade ?? 0, count ?? 10, types)));
+
+app.MapPost("/api/pscg/submit", (PscgSubmitBody? body) =>
+{
+    if (body?.Items is null || body.Items.Count == 0)
+        return Results.BadRequest(new { ok = false, error = "没有作答内容" });
+
+    var items = body.Items
+        .Where(i => !string.IsNullOrWhiteSpace(i.Id))
+        .Select(i => (i.Id!, i.Answer ?? "", i.Ms));
+
+    return Results.Ok(Pscg.Submit(body.DeviceId ?? "", items));
+});
+
+app.MapGet("/api/pscg/wrong", (string? deviceId, string? subject, int? limit) =>
+    Results.Ok(Pscg.Wrong(deviceId ?? "", subject, limit ?? 50)));
+
+app.MapPost("/api/pscg/wrong/clear", (PscgClearBody? body) =>
+{
+    if (body?.Ids is null || body.Ids.Count == 0)
+        return Results.BadRequest(new { ok = false, error = "没有指定题目" });
+
+    return Results.Ok(Pscg.ClearWrong(body.DeviceId ?? "", body.Ids));
+});
+
+// 题库管理：列表 / 新增或修改 / 删除 / 批量导入 / 统计
+app.MapGet("/api/pscg/admin/questions", (HttpContext ctx, string? key, string? keyword,
+    string? subject, int? page, int? size) =>
+{
+    if (!IsFeedbackAdmin(ctx, key)) return Results.Unauthorized();
+    return Results.Ok(Pscg.AdminList(keyword, subject, page ?? 1, size ?? 20));
+});
+
+app.MapPost("/api/pscg/admin/questions", (HttpContext ctx, string? key, PscgQuestion q) =>
+{
+    if (!IsFeedbackAdmin(ctx, key)) return Results.Unauthorized();
+    return Results.Ok(Pscg.Save(q, out _));
+});
+
+app.MapDelete("/api/pscg/admin/questions/{id}", (HttpContext ctx, string id, string? key) =>
+{
+    if (!IsFeedbackAdmin(ctx, key)) return Results.Unauthorized();
+    return Results.Ok(Pscg.Delete(id));
+});
+
+app.MapPost("/api/pscg/admin/import", (HttpContext ctx, string? key, PscgImportBody? body) =>
+{
+    if (!IsFeedbackAdmin(ctx, key)) return Results.Unauthorized();
+    if (string.IsNullOrWhiteSpace(body?.Text))
+        return Results.BadRequest(new { ok = false, error = "没有可导入的内容" });
+    return Results.Ok(Pscg.Import(body.Text, body.Replace));
+});
+
+app.MapGet("/api/pscg/admin/stats", (HttpContext ctx, string? key) =>
+{
+    if (!IsFeedbackAdmin(ctx, key)) return Results.Unauthorized();
+    return Results.Ok(Pscg.AdminStats());
 });
 
 // 短地址，方便口头告诉家长 / 打印在二维码里

@@ -1,0 +1,338 @@
+:root {
+  color-scheme: light;
+  --ink: #22313f;
+  --muted: #617080;
+  --paper: #fffaf0;
+  --panel: #ffffff;
+  --line: #c9b891;
+  --green: #4f9d80;
+  --red: #d95c4c;
+  --yellow: #f2c75c;
+  --blue: #5a91c8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  color: var(--ink);
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  background:
+    linear-gradient(180deg, #e9f5f2 0%, #fff4d6 52%, #f7e3df 100%);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  min-height: 44px;
+  border: 2px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  font-weight: 800;
+  background: #fff;
+  cursor: pointer;
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+.draw-shell {
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: 18px;
+}
+
+.draw-workbench {
+  min-height: calc(100vh - 36px);
+  border: 3px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 22px 48px rgba(68, 50, 24, 0.16);
+  overflow: hidden;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-bottom: 3px solid var(--line);
+  background: #fff2cf;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(26px, 4vw, 42px);
+  line-height: 1;
+}
+
+.topbar p {
+  margin-top: 6px;
+  color: #755d38;
+  font-weight: 800;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.links a {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  font-weight: 800;
+  text-decoration: none;
+  background: #fff;
+}
+
+.challenge {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border-bottom: 3px solid var(--line);
+  background: #fffaf1;
+}
+
+.challenge-card {
+  min-height: 82px;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.challenge-card span,
+.scorebox span,
+.group-label,
+label {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.challenge-card strong {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(18px, 2.4vw, 26px);
+  line-height: 1.2;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 620px;
+}
+
+.toolbox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-right: 3px solid var(--line);
+  background: #fff7e5;
+}
+
+.scorebox {
+  padding: 10px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.scorebox strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.tool-group {
+  padding: 10px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.tool-group input {
+  width: 100%;
+  margin-top: 10px;
+  accent-color: var(--green);
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.swatch {
+  aspect-ratio: 1;
+  min-height: 38px;
+  border: 3px solid #ffffff;
+  border-radius: 7px;
+  box-shadow: 0 0 0 2px var(--line);
+}
+
+.swatch.is-active {
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+.tool-grid,
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.tool-btn.is-active {
+  border-color: #2d6f65;
+  background: #d9f1ec;
+}
+
+#newRoundBtn {
+  background: #d9f1ec;
+}
+
+#randomToolBtn {
+  background: #e5ecff;
+}
+
+#finishBtn {
+  background: #ffe2dc;
+}
+
+#saveBtn {
+  background: #ffe69a;
+}
+
+.canvas-wrap {
+  position: relative;
+  min-width: 0;
+  padding: 14px;
+  background:
+    linear-gradient(90deg, rgba(90, 145, 200, 0.08) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(90, 145, 200, 0.08) 1px, transparent 1px),
+    #eef8fb;
+  background-size: 28px 28px;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: min(66vh, 720px);
+  min-height: 430px;
+  border: 3px solid #9cb5c4;
+  border-radius: 8px;
+  background: #fffdf9;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.result-panel {
+  position: absolute;
+  right: 28px;
+  bottom: 28px;
+  width: min(340px, calc(100% - 56px));
+  padding: 16px;
+  border: 3px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 250, 240, 0.96);
+  box-shadow: 0 18px 34px rgba(51, 43, 28, 0.16);
+}
+
+.result-panel[hidden] {
+  display: none;
+}
+
+.result-panel span {
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.result-panel strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 28px;
+}
+
+.result-panel p {
+  margin: 8px 0 14px;
+  color: #5c4a34;
+  line-height: 1.5;
+}
+
+.result-panel button {
+  width: 100%;
+}
+
+@media (max-width: 880px) {
+  .draw-shell {
+    padding: 10px;
+  }
+
+  .topbar,
+  .stage {
+    display: block;
+  }
+
+  .links {
+    justify-content: flex-start;
+    margin-top: 12px;
+  }
+
+  .challenge {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbox {
+    border-right: 0;
+    border-bottom: 3px solid var(--line);
+  }
+
+  .tool-grid,
+  .actions,
+  .palette {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  canvas {
+    height: 58vh;
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 560px) {
+  .tool-grid,
+  .actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .palette {
+    grid-template-columns: repeat(4, minmax(42px, 1fr));
+  }
+}

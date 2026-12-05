@@ -1,0 +1,152 @@
+:root {
+  color-scheme: light;
+  --ink: #202832;
+  --paper: #fffaf2;
+  --line: #3d4a58;
+  --stage: #dbeaf4;
+  --coral: #e86f5c;
+  --mint: #57b894;
+  --gold: #f1c75b;
+  --violet: #8c79d6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  color: var(--ink);
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  background:
+    linear-gradient(180deg, #b9e2f3 0%, #f8e2a8 54%, #bdd9b6 100%);
+}
+
+.piano-shell {
+  width: min(1120px, 100%);
+}
+
+.piano-panel {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 20px 48px rgba(34, 42, 50, 0.2);
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  border-bottom: 3px solid var(--line);
+  background: #fff0bd;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(24px, 4vw, 38px);
+  line-height: 1;
+}
+
+p {
+  margin-top: 6px;
+  color: #586574;
+  font-weight: 800;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.stats span,
+.controls a,
+button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 900;
+  text-align: center;
+  text-decoration: none;
+  background: #ffffff;
+}
+
+.stats span {
+  min-width: 96px;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--stage);
+  touch-action: none;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(90px, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border-top: 3px solid var(--line);
+  background: #f8e9c1;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+#startBtn {
+  background: #d5f0df;
+}
+
+#restartBtn {
+  background: #ffe1d7;
+}
+
+@media (max-width: 760px) {
+  body {
+    padding: 10px;
+  }
+
+  .hud {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .stats {
+    justify-content: stretch;
+  }
+
+  .stats span {
+    flex: 1;
+  }
+
+  .controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

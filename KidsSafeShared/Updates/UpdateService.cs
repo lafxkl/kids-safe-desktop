@@ -223,6 +223,79 @@ public sealed class UpdateService : IUpdateService
         }
     }
 
+    // ── 只看清单：服务端有没有更新的正式版本 ────────────────────────────────
+
+    public ReleaseNotice? LatestRelease { get; private set; }
+
+    /// <summary>
+    /// 问一次「最新正式版本是多少」。只看清单，不下载、不改任何状态。
+    ///
+    /// 为什么不能用 <see cref="CheckAsync"/> 代替：那条路找的是签好名的增量补丁，
+    /// 而刚发出来的版本通常还没有补丁（补丁要发版机上另外跑一遍），
+    /// 结果就是「明明出了新版，界面却说已是最新」。家长需要知道的正是这一句。
+    /// </summary>
+    public async Task<ReleaseNotice?> CheckReleaseAsync(CancellationToken ct = default)
+    {
+        var baseUrl = AppEndpoints.ResolveServer(_settings.Current.ServerUrl);
+        if (string.IsNullOrWhiteSpace(baseUrl))
+        {
+            return null;
+        }
+
+        try
+        {
+            var url = $"{baseUrl}/api/app/update-check" +
+                      $"?versionCode={UpdatePaths.HostCode}&platform={UpdatePaths.PlatformKey}";
+
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(12));
+
+            using var response = await Http.GetAsync(url, timeout.Token).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            var dto = await response.Content
+                                    .ReadFromJsonAsync<UpdateCheckResponse>(JsonOptions, timeout.Token)
+                                    .ConfigureAwait(false);
+            if (dto is null || !dto.Ok || !dto.HasUpdate || dto.Latest is null)
+            {
+                LatestRelease = null;
+                return null;
+            }
+
+            // 服务端也可能因为缓存/配置把「当前版本」回成同一个，再挡一道
+            if (dto.Latest.VersionCode <= UpdatePaths.HostCode)
+            {
+                LatestRelease = null;
+                return null;
+            }
+
+            var notice = new ReleaseNotice(
+                dto.Latest.Version,
+                dto.Latest.VersionCode,
+                dto.Latest.Date,
+                dto.Latest.Title,
+                dto.Latest.Tags ?? [],
+                dto.LatestHighlights ?? [],
+                dto.SignatureChanged,
+                string.IsNullOrWhiteSpace(dto.DownloadUrl) ? $"{baseUrl}/download.html" : dto.DownloadUrl,
+                string.IsNullOrWhiteSpace(dto.ReleasePage) ? $"{baseUrl}/changelog.html" : dto.ReleasePage);
+
+            LatestRelease = notice;
+            Raise(nameof(LatestRelease));
+            AppLog.I(Category, $"服务端最新版本 {notice.Version}（{notice.VersionCode}），本机 {UpdatePaths.HostCode}");
+            return notice;
+        }
+        catch (Exception ex)
+        {
+            // 检查更新失败不打扰任何人：下次启动会再问一遍
+            AppLog.W(Category, "查询最新版本失败（已忽略）：" + ex.Message);
+            return null;
+        }
+    }
+
     // ── 下载 ────────────────────────────────────────────────────────────────
 
     public async Task<bool> DownloadAsync(CancellationToken ct = default)

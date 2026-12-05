@@ -51,6 +51,17 @@ public interface IUpdateService : INotifyPropertyChanged
     /// <summary>是否已有下载好、等着生效的补丁。</summary>
     bool HasPendingPatch { get; }
 
+    /// <summary>服务端最新正式版本；没有更新（或没联网）为 null。</summary>
+    ReleaseNotice? LatestRelease { get; }
+
+    /// <summary>
+    /// 只问清单、不下载：服务端有比本机更新的正式版本就返回它，否则 null。
+    ///
+    /// 与 <see cref="CheckAsync"/> 的分工：那个找的是「能自动装的增量补丁」，
+    /// 新版本刚发出来时通常还没有补丁，只能靠这个告诉家长「可以更新了」。
+    /// </summary>
+    Task<ReleaseNotice?> CheckReleaseAsync(CancellationToken ct = default);
+
     /// <summary>检查更新。返回 true 表示有新版本可用。</summary>
     Task<bool> CheckAsync(CancellationToken ct = default);
 

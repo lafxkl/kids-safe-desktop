@@ -7,10 +7,10 @@ namespace KidsSafeServer;
 /// 「游戏乐园」网页小游戏资源包。
 ///
 /// 为什么改成服务端下发：
-/// 这批页面是 23 个 HTML/CSS/webp（约 1.8 MB），安装包里占的地方不大不小，
+/// 这批页面是 100 个 HTML/CSS/JS（约 4.9 MB，含三个开源游戏合集），安装包里占的地方不大不小，
 /// 但它**改得比主程序勤**——修一个游戏的手机适配、换一张图，都得重新发一次 APK。
 /// 挪到服务端以后，客户端首次进入游戏乐园时整包下载一次并缓存，之后只在版本变化时重下，
-/// 安装包同时也少背这 1.8 MB。
+/// 安装包同时也少背这 4.9 MB。
 ///
 /// 与语音包的区别：语音包必须内置一份冷启动（视障孩子开机没声音是最糟的体验），
 /// 网页游戏没有这个约束——没网的第一次进不去，界面说清楚「需要联网下载」就够了，
@@ -99,7 +99,7 @@ public static class Playland
     ///
     /// 用 Optimal 而不是 NoCompression：语音包是 mp3 已压缩、再压只烧 CPU；
     /// 这里是 HTML/CSS/JS，压缩率能到 3~4 倍，对家长手机流量和首次等待时间都是实打实的收益。
-    /// 实测整包 1.7 MB → 1.05 MB（webp 图片已经压过，只占这部分的一半）。
+    /// 实测整包 4.9 MB → 1.7 MB（HTML/CSS/JS 压缩率高；webp 图片已经压过，压不动）。
     /// 产物按版本缓存，版本没变不重打。
     /// </summary>
     public static string? GetBundlePath(string webRoot)
@@ -143,7 +143,7 @@ public static class Playland
 
                         // 跳过静态资源预压缩的副本：dotnet publish 会为每个 html/css/js
                         // 生成 .br / .gz，它们是给浏览器协商压缩用的，塞进整包只会让
-                        // 1.05 MB 变 1.5 MB，客户端解压出来还是一堆用不上的文件。
+                        // 1.7 MB 变 2.4 MB，客户端解压出来还是一堆用不上的文件。
                         if (rel.EndsWith(".br", StringComparison.OrdinalIgnoreCase) ||
                             rel.EndsWith(".gz", StringComparison.OrdinalIgnoreCase))
                             continue;
@@ -172,7 +172,7 @@ public static class Playland
         }
     }
 
-    /// <summary>概览：给家长后台 / 客户端显示「游戏资源 v9f3a1c2b7d · 23 个文件 · 1.8 MB」。</summary>
+    /// <summary>概览：给家长后台 / 客户端显示「游戏资源 v75d2ade420 · 100 个文件 · 4.9 MB」。</summary>
     public static object Info(string webRoot)
     {
         var bytes = ReadManifest(webRoot);

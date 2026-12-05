@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>双人大比赛</title>
+    <link rel="stylesheet" href="race.css">
+  </head>
+  <body>
+    <main class="race-shell">
+      <section class="race-panel" aria-label="双人大比赛游戏">
+        <div class="topbar">
+          <div>
+            <h1>双人大比赛</h1>
+            <p id="roundText">三回合决出冠军</p>
+          </div>
+          <div class="stats">
+            <span id="p1Text">橘猫 0</span>
+            <span id="p2Text">蓝猫 0</span>
+            <span id="timeText">30 秒</span>
+          </div>
+        </div>
+
+        <canvas id="raceGame" width="960" height="540" aria-label="双人大比赛画面"></canvas>
+
+        <div id="reviveCard" class="revive-card" hidden>
+          <div class="revive-box">
+            <p id="reviveType">复活题</p>
+            <h2 id="reviveQuestion">题目</h2>
+            <div id="reviveChoices" class="revive-choices"></div>
+            <p id="reviveFeedback" class="revive-feedback" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="scoreboard">
+          <span id="round1">第 1 回合：-</span>
+          <span id="round2">第 2 回合：-</span>
+          <span id="round3">第 3 回合：-</span>
+        </div>
+
+        <div class="controls">
+          <button id="startBtn" type="button">开始比赛</button>
+          <button id="restartBtn" type="button">重来</button>
+          <a href="duo.html">普通双人</a>
+          <a href="index.html">首页</a>
+          <a href="cube.html">方块世界</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="race.js"></script>
+  </body>
+</html>

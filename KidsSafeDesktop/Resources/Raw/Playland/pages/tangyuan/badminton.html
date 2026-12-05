@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>&#27748;&#22278;&#21333;&#25171;&#32701;&#27611;&#29699;</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="badminton.css">
+  </head>
+  <body>
+    <main class="badminton-shell">
+      <section class="badminton-panel" aria-label="&#21333;&#25171;&#32701;&#27611;&#29699;&#28216;&#25103;">
+        <header class="hud">
+          <div>
+            <h1>&#21333;&#25171;&#32701;&#27611;&#29699;</h1>
+            <p id="statusText">&#24038;&#21491;&#31227;&#21160;&#65292;&#36339;&#36215;&#21518;&#29992;&#36731;&#25361;&#25110;&#25187;&#26432;&#21644; AI &#23545;&#25171;&#12290;</p>
+          </div>
+          <div class="stats" aria-live="polite">
+            <span id="scoreText">0 : 0</span>
+            <span id="serveText">&#20320;&#21457;&#29699;</span>
+            <span id="rallyText">&#22238;&#21512; 0</span>
+          </div>
+        </header>
+
+        <div class="arena">
+          <canvas id="court" width="960" height="540" aria-label="&#32701;&#27611;&#29699;&#22330;"></canvas>
+          <div class="keys-card" aria-hidden="true">
+            <span>A / &#8592;</span>
+            <span>D / &#8594;</span>
+            <span>W / &#8593;</span>
+            <span>J</span>
+            <span>K</span>
+          </div>
+        </div>
+
+        <div class="controls" aria-label="&#32701;&#27611;&#29699;&#25805;&#20316;">
+          <button class="control-btn" data-key="left" type="button">&#21521;&#24038;</button>
+          <button class="control-btn" data-key="right" type="button">&#21521;&#21491;</button>
+          <button class="control-btn" data-key="jump" type="button">&#36339;&#36215;</button>
+          <button class="control-btn" data-key="lob" type="button">&#36731;&#25361;</button>
+          <button class="control-btn" data-key="smash" type="button">&#25187;&#26432;</button>
+        </div>
+
+        <div class="actions">
+          <button id="restartBtn" type="button">&#37325;&#24320;&#27604;&#36187;</button>
+          <a href="index.html">&#22238;&#21040;&#28216;&#25103;&#21512;&#38598;</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="badminton.js"></script>
+  </body>
+</html>

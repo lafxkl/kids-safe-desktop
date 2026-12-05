@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>&#21452;&#25171;&#21488;&#29699;</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="billiards.css">
+  </head>
+  <body>
+    <main class="billiards-shell">
+      <section class="billiards-panel" aria-label="&#21452;&#25171;&#21488;&#29699;&#28216;&#25103;">
+        <header class="hud">
+          <div>
+            <h1>&#21452;&#25171;&#21488;&#29699;</h1>
+            <p id="statusText">&#20004;&#20154;&#36718;&#27969;&#20986;&#26438;&#65292;&#25302;&#21160;&#30333;&#29699;&#38468;&#36817;&#30340;&#30644;&#20934;&#32447;&#65292;&#26494;&#25163;&#20986;&#26438;&#12290;</p>
+          </div>
+          <div class="stats" aria-live="polite">
+            <span id="turnText">1P &#20986;&#26438;</span>
+            <span id="scoreText">1P 0 : 0 2P</span>
+            <span id="ballText">&#21097;&#20313; 10</span>
+            <span id="powerText">&#21147;&#24230; 45%</span>
+          </div>
+        </header>
+
+        <div class="table-wrap">
+          <canvas id="table" width="960" height="540" aria-label="&#21488;&#29699;&#26700;"></canvas>
+          <div class="key-strip" aria-hidden="true">
+            <span>&#25302;&#21160;</span>
+            <span>&#31354;&#26684;</span>
+            <span>R</span>
+          </div>
+        </div>
+
+        <div class="controls" aria-label="&#21488;&#29699;&#25805;&#20316;">
+          <button class="control-btn" data-action="left" type="button">&#21521;&#24038;</button>
+          <button class="control-btn" data-action="right" type="button">&#21521;&#21491;</button>
+          <button class="control-btn" data-action="up" type="button">&#21152;&#21147;</button>
+          <button class="control-btn" data-action="down" type="button">&#20943;&#21147;</button>
+          <button id="shootBtn" type="button">&#20986;&#26438;</button>
+          <button id="restartBtn" type="button">&#37325;&#24320;</button>
+        </div>
+
+        <div class="actions">
+          <a href="index.html">&#22238;&#21040;&#28216;&#25103;&#21512;&#38598;</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="billiards.js"></script>
+  </body>
+</html>

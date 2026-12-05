@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>随机画画</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="draw.css">
+  </head>
+  <body>
+    <main class="draw-shell">
+      <section class="draw-workbench" aria-label="随机画画游戏">
+        <header class="topbar">
+          <div>
+            <h1>随机画画</h1>
+            <p id="roundText">第 1 轮</p>
+          </div>
+          <nav class="links" aria-label="游戏切换">
+            <a href="index.html">闯关</a>
+            <a href="makeup.html">小猫化妆</a>
+            <a href="piano.html">钢琴室</a>
+          </nav>
+        </header>
+
+        <section class="challenge" aria-label="本轮题目">
+          <div class="challenge-card">
+            <span>画什么</span>
+            <strong id="subjectText">会飞的房子</strong>
+          </div>
+          <div class="challenge-card">
+            <span>加一点</span>
+            <strong id="twistText">下雨天</strong>
+          </div>
+          <div class="challenge-card">
+            <span>限制</span>
+            <strong id="ruleText">只能用三种颜色</strong>
+          </div>
+        </section>
+
+        <section class="stage">
+          <aside class="toolbox" aria-label="画画工具">
+            <div class="scorebox">
+              <span>时间</span>
+              <strong id="timeText">90</strong>
+            </div>
+            <div class="scorebox">
+              <span>分数</span>
+              <strong id="scoreText">0</strong>
+            </div>
+
+            <div class="tool-group">
+              <label for="sizeRange">画笔大小</label>
+              <input id="sizeRange" type="range" min="4" max="42" value="14">
+            </div>
+
+            <div class="tool-group">
+              <span class="group-label">颜色</span>
+              <div id="palette" class="palette"></div>
+            </div>
+
+            <div class="tool-group">
+              <span class="group-label">工具</span>
+              <div class="tool-grid">
+                <button class="tool-btn is-active" data-tool="brush" type="button">画笔</button>
+                <button class="tool-btn" data-tool="rainbow" type="button">彩虹</button>
+                <button class="tool-btn" data-tool="stamp" type="button">印章</button>
+                <button class="tool-btn" data-tool="eraser" type="button">橡皮</button>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button id="newRoundBtn" type="button">换题</button>
+              <button id="randomToolBtn" type="button">随机工具</button>
+              <button id="undoBtn" type="button">撤销</button>
+              <button id="clearBtn" type="button">清空</button>
+              <button id="finishBtn" type="button">完成</button>
+              <button id="saveBtn" type="button">保存</button>
+            </div>
+          </aside>
+
+          <div class="canvas-wrap">
+            <canvas id="drawCanvas" width="1100" height="720" aria-label="画布"></canvas>
+            <div id="resultPanel" class="result-panel" hidden>
+              <div>
+                <span>本轮结果</span>
+                <strong id="resultTitle">小画家</strong>
+                <p id="resultText">开始画吧。</p>
+              </div>
+              <button id="continueBtn" type="button">继续画</button>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="draw.js"></script>
+  </body>
+</html>

@@ -1,0 +1,2706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>占城棋</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        
+        body {
+            background: #e8e8e8;
+            min-height: 100vh;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            font-size: 15px;
+        }
+        
+        .game-wrapper {
+            width: 100%;
+            display: flex;
+            gap: 20px;
+        }
+        .chessboard-container {
+            flex: 1;
+            height: calc(100vh - 40px);
+            max-height: 800px;
+            border: 2px solid #b8a888;
+            background: #f9f4e8;
+            position: relative;
+            overflow: hidden; /* 棋盘 pan/缩放溢出由裁剪处理，不产生滚动 */
+            touch-action: none; /* 手势由 JS 接管（单指平移、双指缩放） */
+        }
+
+        #boardBg, #board {
+            transform-origin: 0 0;
+            will-change: transform;
+            position: relative;
+        }
+        
+        .panel-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 299px;
+            height: calc(100vh - 50px);
+            max-height: 800px;
+            overflow-y: auto;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE/Edge */
+        }
+        
+        .panel-container::-webkit-scrollbar {
+            display: none; /* Chrome/Safari/Opera */
+        }
+        
+        .panel {
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .panel h3 {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #ddd;
+            font-weight: normal;
+        }
+        
+        .info-item {
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* 历史记录列表，自动隐藏滚动条，当滚动时显示滚动条*/
+        #history-list {
+            max-height: 260px; overflow:auto; margin-top:10px; color:#666;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(150, 150, 150, 0.5) transparent;
+        }
+        
+        .value {
+            font-weight: bold;
+            color: #8b5a2b;
+            font-size: 16px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .resource-toggle-group {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .resource-toggle-group label {
+            cursor: pointer;
+        }
+        
+        .resource-toggle-group input[type="checkbox"]:disabled + label {
+            opacity: 0.7;
+        }
+
+        button {
+            flex: 1;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+        
+        button:hover:not(:disabled) { background: #e8e8e8; }
+        button:disabled {
+            background: #e8e8e8;
+            color: #999;
+            border-color: #ccc;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 随机地图按钮：通栏 */
+        .random-map-btn {
+            width: 100%;
+            margin-top: 10px;
+            opacity: 1;
+        }
+
+        .winner {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #d63031;
+        }
+
+        /* 间距工具类 */
+        .mt-5 { margin-top: 5px !important; }
+        .mt-10 { margin-top: 10px !important; }
+
+        .room-id-input {
+            flex: 1;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+
+        .zoom-control-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 4px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #666;
+            user-select: none;
+        }
+
+        .zoom-btn {
+            width: 24px;
+            height: 24px;
+            line-height: 24px;
+            text-align: center;
+            background: #e8e8e8;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            transition: background 0.2s;
+        }
+        
+        .zoom-btn:hover {
+            background: #d0d0d0;
+        }
+
+        .zoom-slider-container {
+            width: 100px;
+            height: 6px;
+        }
+        
+        .zoom-slider {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: #c5c5c5;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        
+        .zoom-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: #666;
+            border-radius: 3px;
+        }
+        
+        .zoom-thumb {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border: 1px solid #666;
+            border-radius: 50%;
+            cursor: grab;
+        }
+        
+        .zoom-value {
+            min-width: 40px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            user-select: none;
+        }
+         
+        @media (max-width: 641px) {
+            .game-wrapper { 
+                flex-wrap: wrap;
+                flex-direction: column;
+            }
+            .side-column {
+                width: 100%;
+            }
+            .panel-container { 
+                width: 100%; 
+                height: calc(40vh);
+                max-height: 300px;
+            }
+            .chessboard-container {
+                width: 100%;
+                height: calc(50vh) !important;
+                max-height: 500px !important;
+                flex: none !important;
+            }
+            .zoom-control-wrapper {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <div class="chessboard-container" id="scrollArea">
+            <!-- 画布直接挂载于棋盘容器，pan/缩放后溢出部分由 overflow: hidden 裁剪 -->
+            <canvas id="boardBg" style="display: block; position: absolute; top: 0; left: 0;"></canvas>
+            <canvas id="board" style="display: block; position: absolute; top: 0; left: 0;"></canvas>
+        </div>
+
+        <div class="side-column">
+            <div class="panel-container">
+                <div class="panel">
+                    <h3>在线对战</h3>
+                    <div>
+                        <div class="info-item">
+                            <span>网络连接：</span>
+                            <span class="value" id="connectionStatus">未连接</span>
+                        </div>
+                        <div class="btn-group mt-10">
+                            <button onclick="game.network.connectToServer()">连接服务器</button>
+                            <button onclick="game.network.disconnectServer()">断开连接</button>
+                        </div>
+                        <div class="btn-group mt-5">
+                            <button id="createRoomBtn" onclick="game.network.createRoom()">创建房间</button>
+                            <button id="joinRoomBtn" onclick="game.network.joinRoom()">加入房间</button>
+                        </div>
+                        <div class="info-item">
+                            <span>房间ID：</span>
+                            <input type="text" id="roomIdInput" class="room-id-input" placeholder="输入房间ID">
+                        </div>
+                        
+                        <div class="info-item mt-5">
+                            <span>身份：</span>
+                            <span class="value" id="playerRole">未分配</span>
+                        </div>
+                        <div class="info-item mt-5">
+                            <span>游戏状态：</span>
+                            <span class="value" id="gameStatus">准备中</span>
+                        </div>
+                        
+                        
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>棋局状态</h3>
+                    <div class="info-item">
+                        <span>当前操作：</span>
+                        <span class="value" id="currentAction">建✕主城</span>
+                    </div>
+                    <div class="info-item">
+                        <span>棋子数量：</span>
+                        <span>
+                            <span class="value" id="circleCount">◯ 0</span> | 
+                            <span class="value" id="crossCount">✕ 0</span> | 
+                            <span class="value" id="mixCount">⨂ 0</span>
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span>主城：</span>
+                        <span>
+                            <span class="value" id="mainCircleCount">◯ 1</span> | 
+                            <span class="value" id="mainCrossCount">✕ 1</span>
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span>副城：</span>
+                        <span>
+                            <span class="value" id="subCircleCount">◯ 0</span> | 
+                            <span class="value" id="subCrossCount">✕ 0</span>
+                        </span>
+                    </div>
+                    <div class="btn-group">
+                        <button onclick="game.resetGame()">重新开局</button>
+                        <button onclick="game.undoMove()" id="undoBtn" disabled>悔棋</button>
+                        <button onclick="game.calculateMove()">结算胜负</button>
+                    </div>
+                    <button class="random-map-btn" id="randomMapBtn" onclick="game.actionProcessor.createRandomCities()">随机地图</button>
+                    <div class="btn-group resource-toggle-group">
+                        <input type="checkbox" id="randomCitiesToggle" name="randomCitiesToggle" checked>
+                        <label for="randomCitiesToggle">随机城池</label>
+                        <input type="checkbox" id="resourceToggle" name="resourceToggle" checked>
+                        <label for="resourceToggle">资源点</label>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>战果统计</h3>
+                    <div class="info-item">
+                        <span>遗骸统计：</span>
+                        <span>
+                            <span class="value" id="circleKill">◯ 0</span> | 
+                            <span class="value" id="crossKill">✕ 0</span>
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span>资源占有：</span>
+                        <span>
+                            <span class="value" id="circleResources">◯ 0</span> | 
+                            <span class="value" id="crossResources">✕ 0</span>
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span>副城兵力：</span>
+                        <span>
+                            <span class="value" id="circleSubcity">◯ 0</span> | 
+                            <span class="value" id="crossSubcity">✕ 0</span>
+                        </span>
+                    </div>
+                    <div class="winner" id="winnerText">- 未结算 -</div>
+                </div>
+
+                <div class="panel">
+                    <h3>棋局记录</h3>
+                        <div id="history-list"></div>
+                        <div class="btn-group">
+                        <button onclick="game.fileManager.performExport()">导出棋局</button>
+                        <button onclick="game.fileManager.importData()">载入棋局</button>
+                    </div>
+                </div>
+            </div>
+            <div class="zoom-control-wrapper">
+                <div class="zoom-btn minus" id="zoomOutBtn" onclick="game.viewport.zoomOut()">-</div>
+                <div class="zoom-slider-container">
+                    <div class="zoom-slider" id="zoomSlider">
+                        <div class="zoom-fill" id="zoomFill" style="width: 50%"></div>
+                        <div class="zoom-thumb" id="zoomThumb" style="left: 50%"></div>
+                    </div>
+                </div>
+                <div class="zoom-btn plus" id="zoomInBtn" onclick="game.viewport.zoomIn()">+</div>
+                <div class="zoom-value" id="zoomValue">100%</div>
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        const CONFIG = Object.freeze({
+            size: 72,       // 棋盘大小（72x72）
+            cell: 13,       // 棋盘单元格大小（13px）
+            minZoom: 0.41,
+            maxZoom: 1.5,
+            RANGE: { PLACE: 2, EAT: 1 },
+            OFFSETS_3x3: [[-1,-1], [-1,0], [-1,1], [0,-1], [0,0], [0,1], [1,-1], [1,0], [1,1]],
+            MAIN_CITY: { SIZE: 9, OUTER: 7, INNER: 3 },
+            SUB_CITY: { SIZE: 7, AREA: 5 }
+        });
+        const BASE_BOARD_SIZE = CONFIG.size * (CONFIG.cell + 1); // 棋盘总边长（px），Renderer/Viewport 共用
+        const BUILD_OPT = Object.freeze({ 'x-main': 'mainX', 'o-main': 'mainO', 'x-sub': 'subX', 'o-sub': 'subO' }); // 建城阶段 → 历史动作类型
+
+        // 运行时状态
+        const appState = {
+            zoom: 1,        // 缩放比例（运行时可修改）
+            pan: { x: 0, y: 0 },       // 视觉位置（= Viewport.elastic(panTarget)，越界被压缩封顶）
+            panTarget: { x: 0, y: 0 }  // 目标位置（手指/惯性驱动，可越界任意远，物理弹簧作用于此）
+        };
+
+        // 游戏主类
+        class Game {
+            constructor() {
+                this.ui = new UI(this);
+                this.hoverState = new HoverState();
+                this.judge = new Judge(this);
+                this.actionProcessor = new ActionProcessor(this);
+                this.renderer = new Renderer(this);
+                this.recorder = new Recorder(this);
+                this.network = new Network(this);
+                this.viewport = new Viewport(this);
+                this.fileManager = new FileManager(this);
+                this.isClick = true;
+
+                this.init();
+            }
+
+            // 重置棋盘状态（不含 history；init 与 replayHistory 共用）
+            resetBoardState() {
+                if (!this.state) this.state = {};
+                this.state.grid = Array.from({ length: CONFIG.size }, () =>
+                    Array.from({ length: CONFIG.size }, () => ({ type: 'empty' }))
+                );
+                this.state.mainCities = [];
+                this.state.subCities = [];
+                this.state.selected = null;
+                this.state.buildPhase = 'x-main';
+            }
+
+            init() {
+                // 重置核心状态
+                this.resetBoardState();
+                this.state.history = [];
+                this.stats = {
+                    circle: 0, cross: 0, mix: 0,
+                    circleKill: 0, crossKill: 0,
+                    circleResources: 0, crossResources: 0,
+                    circleSubCityScore: 0, crossSubCityScore: 0
+                };
+                // 重置战果统计窗口（正常刷新由 calculateEndgame 更新，重新开局时需手动还原）
+                this.ui.resetEndgameStats();
+                this.isClick = true;
+
+                // 重置棋盘生成相关按钮：恢复初始勾选态并解除禁用
+                this.ui.resetBoardControls();
+
+                this.hoverState.reset();
+                this.recorder.reset();
+                this.viewport.reset();
+                this.renderer.reset();
+
+                // 保存初始历史并刷新显示
+                this.recorder.saveHistory({opt: 'init'});
+                this.recorder.updateStats();
+            }
+
+            getCurrentPlayer() {
+                return this.state.buildPhase.startsWith('x-') ? 'cross' : 'circle';
+            }
+            
+            // 网络事件上抛入口
+            onConnectionChanged(state, addr) { this.ui.setConnection(state, addr); }
+            onRoomChanged() { this.ui.refreshRoomState(); }
+            onPlayerRoleChanged(role) { this.ui.setPlayerRole(role); }
+            onGameStatusChanged(status) { this.ui.setGameStatus(status); }
+            onRandomMapEnabledChanged(enabled) { this.ui.setRandomMapEnabled(enabled); }
+
+            // 网络对战时发送最后一条历史记录并设置回合
+            sendLastAction(isMyTurnAfter) {
+                if (!this.network.isNetworkGame) return;
+                const lastAction = this.state.history[this.state.history.length - 1];
+                this.network.sendGameAction(lastAction);
+                this.network.isMyTurn = isMyTurnAfter;
+                this.onGameStatusChanged(isMyTurnAfter ? 'your-turn' : 'opponent-turn');
+            }
+            
+            // 统一动作执行入口
+            applyAction(action, saveHistory = true) {
+                if (!action || !action.opt) return;
+                const ap = this.actionProcessor;
+                switch (action.opt) {
+                    case 'mainX': case 'mainO': case 'subX': case 'subO': ap.processBuild(action.x, action.y, saveHistory); break;
+                    case 'layX': case 'layO': ap.processLay(action.x, action.y, saveHistory); break;
+                    case 'choose': ap.processChoose(action.x, action.y, saveHistory); break;
+                    case 'x-place': case 'o-place': ap.processPlace(action.x, action.y, saveHistory); break;
+                    case 'x-eat': case 'o-eat': ap.processEat(action.x, action.y, saveHistory); break;
+                    case 'res': ap.processResourceEdit(action.x, action.y, 'resource', saveHistory); break;
+                    case 'eptRes': ap.processResourceEdit(action.x, action.y, 'empty', saveHistory); break;
+                    case 'resources': ap.processResources(action.resources, saveHistory); break;
+                    case 'select': ap.processSelect(action.x, action.y); break;
+                    case 'init': break;
+                }
+            }
+
+            processCellClick(x, y) {
+                // 旁观者只读：禁止任何棋盘操作
+                if (this.network.isSpectator) return;
+                // 网络对战时，检查是否轮到自己的回合（对手断线期间禁止行动）
+                if (this.network.isNetworkGame && (!this.network.isMyTurn || this.network.opponentGone)) return;
+
+                // 编辑资源点模式（资源点勾选且可用时才进入）
+                if (this.ui.isResourceEditEnabled()) {
+                    const cell = this.state.grid[y][x];
+                    if (cell.type === 'empty' || cell.type === 'resource') {
+                        const newType = cell.type === 'resource' ? 'empty' : 'resource';
+                        const opt = newType === 'resource' ? 'res' : 'eptRes';
+                        this.applyAction({ opt, x, y });
+                        if (this.network.isNetworkGame) {
+                            this.network.sendGameAction({ opt, x, y });
+                        }
+                        this.ui.renderFullHistory();
+                        return;
+                    }
+                }
+
+                const state = this.state.grid[y][x];
+                if (state.type === 'mix' || state.type === 'resource') return;
+
+                if (state.type === 'empty') {
+                    // 建城阶段
+                    if (['x-main', 'o-main', 'x-sub', 'o-sub'].includes(this.state.buildPhase)) {
+                        this.applyAction({ opt: BUILD_OPT[this.state.buildPhase], x, y });
+                        this.sendLastAction(true);
+                        this.recorder.updateStats();
+                    }
+
+                    // 首两颗棋子
+                    else if (['x-lay', 'o-lay'].includes(this.state.buildPhase) && this.judge.canPlace(x, y)) {
+                        this.applyAction({ opt: this.state.buildPhase === 'x-lay' ? 'layX' : 'layO', x, y });
+                        this.sendLastAction(this.state.buildPhase === 'o-lay');
+                        this.recorder.updateStats();
+                    }
+
+                    // 落子
+                    else if (this.judge.canPlaceTo(x, y)) {
+                        this.applyAction({ opt: this.state.buildPhase === 'x-game' ? 'x-place' : 'o-place', x, y });
+                        this.sendLastAction(false);
+                        this.recorder.updateStats();
+                    }
+                } else {
+                    // 选先手
+                    if (this.state.buildPhase === 'choose') {
+                        this.applyAction({ opt: 'choose', x, y });
+                        this.sendLastAction(true);
+                        this.recorder.updateStats();
+                    }
+
+                    // 选中己方棋子
+                    else if (state.type === this.getCurrentPlayer()) {
+                        this.applyAction({ opt: 'select', x, y });
+                        if (this.network.isNetworkGame) {
+                            this.network.sendGameAction({ opt: 'select', x, y });
+                            this.network.isMyTurn = true;
+                        }
+                        return;
+                    }
+
+                    // 吃子
+                    else if (this.judge.canEatAt(x, y)) {
+                        this.applyAction({ opt: this.state.buildPhase === 'x-game' ? 'x-eat' : 'o-eat', x, y });
+                        this.sendLastAction(false);
+                        this.recorder.updateStats();
+                    }
+                }
+            }
+
+            performUndo(targetLength = 1) {
+                // 确保有足够的历史记录可以悔棋
+                if (this.state.history.length <= 1) {
+                    this.ui.notify('无法悔棋');
+                    return;
+                }
+                
+                let targetStep;
+                if (targetLength !== 1) {
+                    // 根据指定长度回撤
+                    if (targetLength < 1) {
+                        this.ui.notify('无法悔棋');
+                        return;
+                    }
+                    this.state.history.splice(targetLength);
+                    targetStep = targetLength - 1;
+                } else {
+                    // 默认只回退一步
+                    this.state.history.pop();
+                    targetStep = this.state.history.length - 1;
+                }
+                
+                this.recorder.replayHistory(targetStep);
+                
+                // 重新渲染历史记录面板
+                this.ui.renderFullHistory();
+                
+                this.renderer.drawBoard();
+                this.renderer.drawBoardBg();
+            }
+
+            // 悔棋
+            undoMove() {
+                if (this.network.isNetworkGame) {
+                    if (this.network.playerRole !== 'first_player' && !this.state.buildPhase.endsWith('game')) {
+                        this.ui.notify('后手此时不能悔棋');
+                        return;
+                    }
+                    if (this.network.playerRole === 'first_player' && (this.state.history[this.state.history.length - 1].opt === 'choose' || this.state.history[this.state.history.length - 2].opt === 'choose')) {
+                        this.ui.notify('先手此时不能悔棋');
+                        return;
+                    }
+                    let length = 0;
+                    if (this.network.playerRole === 'first_player') {
+                        length = this.state.buildPhase.endsWith('game')
+                                 && this.network.isMyTurn ? 
+                                 this.state.history.length - 1 : this.state.history.length;
+                    } else {
+                        length = this.state.buildPhase.endsWith('game')
+                                 && this.state.history[this.state.history.length - 1].opt !== 'choose'
+                                 && this.network.isMyTurn ? 
+                                 this.state.history.length - 1 : this.state.history.length;
+                    }
+                    
+                    // 旁观者/未连接时 sendGameAction 返回 false，不再提示等待
+                    if (!this.network.sendGameAction({ opt: 'undo', historyLength: length })) return;
+                    this.ui.notify('等待对方同意悔棋...');
+                } else {
+                    this.performUndo();
+                    this.recorder.updateStats();
+                }
+            }
+
+            // 重新开局
+            resetGame() {
+                if (this.network.isNetworkGame) {
+                    // 旁观者/未连接时 sendGameAction 返回 false，不再提示等待
+                    if (!this.network.sendGameAction({ opt: 'restart' })) return;
+                    this.ui.notify('等待对方同意重新开局...');
+                } else {
+                    this.init();
+                }
+            }
+
+            // 结算
+            calculateMove() {
+                if (this.network.isNetworkGame) {
+                    // 旁观者/未连接时 sendGameAction 返回 false，不再提示等待
+                    if (!this.network.sendGameAction({ opt: 'calculate' })) return;
+                    this.ui.notify('等待对方同意结算...');
+                } else {
+                    this.actionProcessor.calculateEndgame();
+                }
+            }
+
+        }
+
+        // 规则判定类
+        class Judge {
+            // 八个移动方向（BFS 围死判定用）
+            static DIRS = [[-1, 0], [0, 1], [1, 0], [0, -1], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+
+            constructor(game) {
+                this.game = game;
+            }
+
+            // 城池偏移量（统一计算，避免魔法数字重复）
+            get mainCityInner() { return Math.floor(CONFIG.MAIN_CITY.INNER / 2); }
+            get mainCityOuter() { return Math.floor(CONFIG.MAIN_CITY.OUTER / 2); }
+            get subCityArea()   { return Math.floor(CONFIG.SUB_CITY.AREA / 2); }
+
+            // 点是否在城市 offset 正方形范围内（复用 isInRange 的判定逻辑）
+            isInCityRange(x, y, city, offset) {
+                return this.isInRange(x, y, city.x, city.y, offset);
+            }
+
+            // 主城内圈判定（不可落子区）
+            isInnerMainCity(x, y) {
+                return this.game.state.mainCities.some(city => this.isInCityRange(x, y, city, this.mainCityInner));
+            }
+
+            // 副城区域判定
+            isSubCity(x, y) {
+                return this.game.state.subCities.some(city => this.isInCityRange(x, y, city, this.subCityArea));
+            }
+
+            // 己方势力范围（己方主城 + 己方占领的副城）
+            isInOwnPowerArea(x, y) {
+                const currentPlayer = this.game.getCurrentPlayer();
+                const { mainCities, subCities } = this.game.state;
+                const ownMain = mainCities.some(city => {
+                    if (city.owner !== currentPlayer) return false;
+                    return this.isInCityRange(x, y, city, city.lost ? this.mainCityInner : this.mainCityOuter);
+                });
+                const ownSub = subCities.some(city => {
+                    if (city.occupied !== currentPlayer || city.lost) return false;
+                    return this.isInCityRange(x, y, city, this.subCityArea);
+                });
+                return ownMain || ownSub;
+            }
+
+            // 敌方势力范围（敌方主城 + 敌方占领的副城）
+            isInEnemyPowerArea(x, y) {
+                const currentPlayer = this.game.getCurrentPlayer();
+                const { mainCities, subCities } = this.game.state;
+                const enemyMain = mainCities.some(city => {
+                    if (city.owner === currentPlayer) return false;
+                    return this.isInCityRange(x, y, city, city.attacked ? this.mainCityInner : this.mainCityOuter);
+                });
+                const enemySub = subCities.some(city => {
+                    if (!city.occupied || city.occupied === currentPlayer || city.attacked) return false;
+                    return this.isInCityRange(x, y, city, this.subCityArea);
+                });
+                return enemyMain || enemySub;
+            }
+
+            // 构建某颜色视角下的“可逃生区域”：从贴边可通行格反向 flood fill，每座城一次 O(1) 查表即可判定是否围死
+            buildEscapeGrid(friendlyType) {
+                const size = CONFIG.size;
+
+                // 预计算敌我势力格，避免在扩散中频繁调用 isInEnemyPowerArea / isInOwnPowerArea（这些函数会遍历城池数组）
+                const ownGrid = new Array(size);
+                const enemyGrid = new Array(size);
+                for (let y = 0; y < size; y++) {
+                    ownGrid[y] = new Uint8Array(size);
+                    enemyGrid[y] = new Uint8Array(size);
+                }
+
+                // 标记主城势力范围
+                this.game.state.mainCities.forEach(c => {
+                    const ownerIsFriendly = c.owner === friendlyType;
+                    const innerOffset = Math.floor(CONFIG.MAIN_CITY.INNER / 2);
+                    const outerOffset = Math.floor(CONFIG.MAIN_CITY.OUTER / 2);
+
+                    // 根据城池状态决定标记范围
+                    const markOffset = ownerIsFriendly ? (c.lost ? innerOffset : outerOffset) : (c.attacked ? innerOffset : outerOffset);
+
+                    const x0 = Math.max(0, c.x - markOffset);
+                    const x1 = Math.min(size - 1, c.x + markOffset);
+                    const y0 = Math.max(0, c.y - markOffset);
+                    const y1 = Math.min(size - 1, c.y + markOffset);
+
+                    for (let yy = y0; yy <= y1; yy++) {
+                        for (let xx = x0; xx <= x1; xx++) {
+                            if (ownerIsFriendly) ownGrid[yy][xx] = 1;
+                            else enemyGrid[yy][xx] = 1;
+                        }
+                    }
+                });
+
+                // 标记副城势力范围
+                this.game.state.subCities.forEach(c => {
+                    const areaOffset = Math.floor(CONFIG.SUB_CITY.AREA / 2);
+                    const x0 = Math.max(0, c.x - areaOffset);
+                    const x1 = Math.min(size - 1, c.x + areaOffset);
+                    const y0 = Math.max(0, c.y - areaOffset);
+                    const y1 = Math.min(size - 1, c.y + areaOffset);
+
+                    if (c.occupied === friendlyType && !c.lost) {
+                        for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) ownGrid[yy][xx] = 1;
+                    } else if (c.occupied && c.occupied !== friendlyType && !c.attacked) {
+                        for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) enemyGrid[yy][xx] = 1;
+                    }
+                });
+
+                const canPass = (x, y) => {
+                    const cell = this.game.state.grid[y][x];
+                    return (cell.type === 'empty' && !enemyGrid[y][x]) ||
+                           (cell.type === friendlyType) ||
+                           (ownGrid[y][x] === 1);
+                };
+
+                // 逃生区域标记（Uint8Array 提高内存效率），种子为贴边可通行格（与 BFS“从可通行格一步踏入边缘即逃脱”等价）
+                const free = new Array(size);
+                for (let y = 0; y < size; y++) free[y] = new Uint8Array(size);
+
+                // 使用队列头索引替代 shift()，避免 O(n^2) 行为
+                const queue = new Array(size * size);
+                let qHead = 0, qTail = 0;
+
+                // 种子只取自贴边环（x=1/x=size-2 两列 + y=1/y=size-2 两行），避免全图扫描的无效判断
+                const seed = (x, y) => {
+                    if (!free[y][x] && canPass(x, y)) {
+                        free[y][x] = 1;
+                        queue[qTail++] = [x, y];
+                    }
+                };
+                for (let x = 1; x < size - 1; x++) { seed(x, 1); seed(x, size - 2); }
+                for (let y = 2; y < size - 2; y++) { seed(1, y); seed(size - 2, y); }
+
+                while (qHead < qTail) {
+                    const [x, y] = queue[qHead++];
+                    for (const [dx, dy] of Judge.DIRS) {
+                        const nx = x + dx;
+                        const ny = y + dy;
+                        if (nx > 0 && nx < size - 1 && ny > 0 && ny < size - 1 && !free[ny][nx] && canPass(nx, ny)) {
+                            free[ny][nx] = 1;
+                            queue[qTail++] = [nx, ny];
+                        }
+                    }
+                }
+
+                return free;
+            }
+
+            // 判定函数
+            canPlace(x, y) {
+                const totalChess = this.game.stats.circle + this.game.stats.cross;
+                return !(
+                    (totalChess < 2 && this.isSubCity(x, y)) || 
+                    this.isInnerMainCity(x, y) || 
+                    this.isInEnemyPowerArea(x, y)
+                );
+            }
+
+            isPathClear(x, y) {
+                const dx = x - this.game.state.selected.x, dy = y - this.game.state.selected.y;
+                const steps = Math.max(Math.abs(dx), Math.abs(dy));
+                if (steps === 0) return false;
+
+                const stepX = dx / steps, stepY = dy / steps;
+                let cx = this.game.state.selected.x, cy = this.game.state.selected.y;
+                
+                for (let i = 1; i < steps; i++) {
+                    cx += stepX;
+                    cy += stepY;
+                    const xMin = Math.floor(cx), xMax = Math.ceil(cx);
+                    const yMin = Math.floor(cy), yMax = Math.ceil(cy);
+                    
+                    for (let rx = xMin; rx <= xMax; rx++) {
+                        for (let ry = yMin; ry <= yMax; ry++) {
+                            if (rx < 0 || rx >= CONFIG.size || ry < 0 || ry >= CONFIG.size) return false;
+                            if (this.game.state.grid[ry][rx].type !== 'empty') return false;
+                            if (this.isInEnemyPowerArea(rx, ry)) return false;
+                            if (this.isInnerMainCity(rx, ry)) return false;
+                        }
+                    }
+                }
+                return true;
+            }
+
+            hasAdvantage() {
+                const currentPlayer = this.game.getCurrentPlayer();
+                const enemyPlayer = currentPlayer === 'cross' ? 'circle' : 'cross';
+                let self = 0, enemy = 0;
+                for (const [dx, dy] of CONFIG.OFFSETS_3x3) {
+                    const nx = this.game.state.selected.x + dx, ny = this.game.state.selected.y + dy;
+                    if (nx < 0 || nx >= CONFIG.size || ny < 0 || ny >= CONFIG.size) continue;
+                    
+                    const cellState = this.game.state.grid[ny][nx];
+                    if (cellState.type === currentPlayer) self++;
+                    else if (cellState.type === enemyPlayer) enemy++;
+                    if (cellState.type === 'empty' && this.isInOwnPowerArea(nx, ny)) self++;
+                    
+                    if (self > 4) return true;
+                    if (enemy > 4) return false;
+                }
+                return self > enemy;
+            }
+
+            isInRange(x, y, targetX, targetY, range) {
+                return Math.abs(x - targetX) <= range && Math.abs(y - targetY) <= range;
+            }
+
+            isEnemy(x, y) {
+                const currentPlayer = this.game.getCurrentPlayer();
+                const type = this.game.state.grid[y][x].type;
+                return (type === 'circle' && currentPlayer === 'cross') || (type === 'cross' && currentPlayer === 'circle');
+            }
+
+            // 统一判定：空格是否可作为落子目标（渲染高亮与实际走子共用）
+            canPlaceTo(x, y) {
+                const selected = this.game.state.selected;
+                return !!selected
+                    && this.game.state.grid[y][x].type === 'empty'
+                    && this.canPlace(x, y)
+                    && this.isInRange(x, y, selected.x, selected.y, CONFIG.RANGE.PLACE)
+                    && this.isPathClear(x, y);
+            }
+
+            // 统一判定：敌方棋子是否可被吃（渲染高亮与实际走子共用）
+            canEatAt(x, y) {
+                const selected = this.game.state.selected;
+                return !!selected
+                    && this.isEnemy(x, y)
+                    && this.isInRange(x, y, selected.x, selected.y, CONFIG.RANGE.EAT)
+                    && this.hasAdvantage();
+            }
+
+            // 攻城条件判定：检查城池四条边是否有攻击方棋子
+            checkAttackCondition(x, y, size, attacker) {
+                const offset = Math.floor(size / 2);
+                let count = 0;
+                // 四条边方向增量：上下固定 y、左右固定 x
+                const dirs = [
+                    [0, -1], // 上
+                    [0, 1],  // 下
+                    [-1, 0], // 左
+                    [1, 0],  // 右
+                ];
+                for (const [dx, dy] of dirs) {
+                    for (let i = -(offset - 1); i <= offset - 1; i++) {
+                        const nx = dx === 0 ? x + i : x + dx * offset;
+                        const ny = dy === 0 ? y + i : y + dy * offset;
+                        if (nx < 0 || nx >= CONFIG.size || ny < 0 || ny >= CONFIG.size) continue;
+                        if (this.game.state.grid[ny][nx].type === attacker) { count++; break; }
+                    }
+                }
+                return count >= 4;
+            }
+        }
+
+        // 动作处理器类（游戏状态修改）
+        class ActionProcessor {
+            constructor(game) {
+                this.game = game;
+            }
+
+            
+            checkSubCityOccupy(x, y) {
+                const areaOffset = Math.floor(CONFIG.SUB_CITY.AREA / 2);
+                const currentPlayer = this.game.getCurrentPlayer();
+                
+                this.game.state.subCities.forEach(city => {
+                    if (this.game.judge.isInRange(x, y, city.x, city.y, areaOffset)) {
+                        if (!city.occupied && !city.lost) {
+                            city.occupied = currentPlayer;
+                        }
+                    }
+                });
+            }
+
+            checkCityAttack(x, y) {
+                const currentPlayer = this.game.getCurrentPlayer();
+                // 先统一重算附近城池的 attacked（与吃子共用 updateCityAttacked，避免重复逻辑）
+                this.updateCityAttacked(x, y);
+
+                // 攻破/攻占判定（走入敌方城池范围才触发）
+                this.game.state.mainCities.forEach(city => {
+                    if (city.owner !== currentPlayer) {
+                        if (city.attacked && this.game.judge.isInRange(x, y, city.x, city.y, this.game.judge.mainCityOuter) && !city.lost) {
+                            city.lost = true;
+                            this.game.ui.notify(`主城(${city.x}, ${city.y})被攻破！`);
+                        }
+                    }
+                });
+
+                this.game.state.subCities.forEach(city => {
+                    if (city.occupied !== currentPlayer) {
+                        if (city.attacked && this.game.judge.isInRange(x, y, city.x, city.y, this.game.judge.subCityArea) && !city.lost) {
+                            city.lost = true;
+                            city.occupied = null; // 攻破后副城变为无主之地
+                            city.attacked = false;
+                            this.game.ui.notify(`副城(${city.x}, ${city.y})被攻占！`);
+                        }
+                    }
+                });
+
+                this.checkCitySurrounded();
+            }
+
+            // 围死判定（落子与吃子共用；围死是 BFS 无路可走的更强条件，不受 attacked 影响，已 lost 的不重复判）
+            // 己方城池也需检查：自己的吃子会产生残骸（mix），可能阻塞己方城池的逃生路径
+            checkCitySurrounded() {
+                const size = CONFIG.size;
+                // 反向 flood fill：双色各构建一次“可逃生区域”，每座城 O(1) 查表
+                const freeGrid = {
+                    cross: this.game.judge.buildEscapeGrid('cross'),
+                    circle: this.game.judge.buildEscapeGrid('circle'),
+                };
+                const atEdge = (c) => c.x === 0 || c.x === size - 1 || c.y === 0 || c.y === size - 1;
+
+                this.game.state.mainCities.forEach(city => {
+                    if (!city.lost && !atEdge(city) && !freeGrid[city.owner][city.y][city.x]) {
+                        city.attacked = true;
+                        city.lost = true;
+                        this.game.ui.notify(`主城(${city.x}, ${city.y})被围死！`);
+                    }
+                });
+
+                this.game.state.subCities.forEach(city => {
+                    if (city.occupied && !city.lost && !atEdge(city) && !freeGrid[city.occupied][city.y][city.x]) {
+                        city.attacked = true;
+                        city.lost = true;
+                        this.game.ui.notify(`副城(${city.x}, ${city.y})被围死！`);
+                    }
+                });
+            }
+
+            processBuild(x, y, saveHistoryFlag = true) {
+                this.game.ui.setMapButtonsEnabled(false);
+                const nowPhase = this.game.state.buildPhase;
+                
+                if (saveHistoryFlag) {
+                    let opt;
+                    switch (this.game.state.buildPhase) {
+                        case 'x-main': opt = 'mainX'; break;
+                        case 'o-main': opt = 'mainO'; break;
+                        case 'x-sub': opt = 'subX'; break;
+                        case 'o-sub': opt = 'subO'; break;
+                    }
+                    this.game.recorder.saveHistory({ opt: opt, x: x, y: y });
+                }
+
+                switch(nowPhase) {
+                    case 'x-main': this.game.state.mainCities.push({x, y, owner: 'cross', attacked: false, lost: false}); this.game.state.buildPhase = 'o-main'; break;
+                    case 'o-main': this.game.state.mainCities.push({x, y, owner: 'circle', attacked: false, lost: false}); this.game.state.buildPhase = 'x-sub'; break;
+                    case 'x-sub': this.game.state.subCities.push({x, y, owner: 'cross', attacked: false, occupied: null, lost: false}); this.game.state.buildPhase = 'o-sub'; break;
+                    case 'o-sub': this.game.state.subCities.push({x, y, owner: 'circle', attacked: false, occupied: null, lost: false}); this.game.state.buildPhase = 'x-lay'; break;
+                }
+                this.game.renderer.drawBoardBg();
+            }
+
+            processLay(x, y, saveHistoryFlag = true) {
+                const currentPlayer = this.game.getCurrentPlayer();
+                this.game.state.grid[y][x].type = currentPlayer;
+                this.game.ui.setResourceToggleEnabled(false); // 放第一颗子后禁用资源编辑
+                if (saveHistoryFlag) {
+                    let opt = currentPlayer === 'cross' ? 'layX' : 'layO';
+                    this.game.recorder.saveHistory({ opt: opt, x: x, y: y });
+                }
+                this.game.renderer.updateCell(x, y);
+                this.game.state.buildPhase = this.game.state.buildPhase === 'x-lay' ? 'o-lay' : 'choose';
+            }
+
+            processChoose(x, y, saveHistoryFlag = true) {
+                const state = this.game.state.grid[y][x];
+                const firstPlayer = state.type;
+                if (saveHistoryFlag) {
+                    this.game.recorder.saveHistory({ opt: 'choose', player: firstPlayer, x: x, y: y });
+                }
+                const oldX = this.game.state.selected?.x, oldY = this.game.state.selected?.y;
+                this.game.state.selected = { x:x, y:y, type: state.type };
+                this.game.state.buildPhase = this.game.state.selected.type === 'cross' ? 'x-game' : 'o-game';
+                if (oldX !== undefined && oldY !== undefined) this.game.renderer.updateCell(oldX, oldY);
+                this.game.renderer.updateValidAreas(x, y);
+            }
+
+            processSelect(x, y) {
+                const state = this.game.state.grid[y][x];
+                const isCancel = this.game.state.selected && this.game.state.selected.x === x && this.game.state.selected.y === y; 
+                const oldX = this.game.state.selected?.x, oldY = this.game.state.selected?.y;
+                if (isCancel) {
+                    this.game.state.selected = null;
+                    this.game.renderer.updateValidAreas(x, y);
+                } else {
+                    this.game.state.selected = null;
+                    this.game.renderer.updateValidAreas(oldX, oldY);
+                    this.game.state.selected = { x:x, y:y, type: state.type };
+                    this.game.renderer.updateValidAreas(x, y);
+                }
+            }
+
+            processPlace(x, y, saveHistoryFlag = true) {
+                if (saveHistoryFlag) {
+                    const opt = this.game.state.buildPhase === 'x-game' ? 'x-place' : 'o-place';
+                    this.game.recorder.saveHistory({ opt: opt, fromX: this.game.state.selected?.x, fromY: this.game.state.selected?.y, x: x, y: y });
+                }
+                this.game.state.grid[y][x].type = this.game.getCurrentPlayer();
+                this.checkSubCityOccupy(x, y);
+                this.checkCityAttack(x, y);
+                this.finishMove();
+            }
+
+            processEat(x, y, saveHistoryFlag = true) {
+                if (saveHistoryFlag) {
+                    const opt = this.game.state.buildPhase === 'x-game' ? 'x-eat' : 'o-eat';
+                    this.game.recorder.saveHistory({ opt: opt, fromX: this.game.state.selected?.x, fromY: this.game.state.selected?.y, x: x, y: y });
+                }
+                this.game.state.grid[y][x].type = 'mix';
+                this.updateCityAttacked(x, y); // 吃子可能拆掉城墙棋子，重算附近城池的 attacked
+                this.checkCitySurrounded(); // 吃子可能完成包围（残骸/势力范围变化会阻塞敌我城池的逃生路径）
+                this.finishMove();
+            }
+
+            // 落子/吃子后的收尾：清除选中高亮并切换到对方回合
+            finishMove() {
+                if (this.game.state.selected) {
+                    const oldSelectedX = this.game.state.selected.x;
+                    const oldSelectedY = this.game.state.selected.y;
+                    this.game.state.selected = null;
+                    this.game.renderer.updateValidAreas(oldSelectedX, oldSelectedY);
+                }
+                this.game.state.buildPhase = this.game.getCurrentPlayer() === 'cross' ? 'o-game' : 'x-game';
+            }
+
+            // 吃子后重算附近城池的 attacked（城墙棋子被吃后及时解除攻击状态）
+            // 注意：必须按各城实际攻击方（owner/occupier 的另一方）视角重算，而非吃子者视角
+            updateCityAttacked(x, y) {
+                const mainOffset = Math.floor(CONFIG.MAIN_CITY.SIZE / 2);
+                const subOffset = Math.floor(CONFIG.SUB_CITY.SIZE / 2);
+
+                this.game.state.mainCities.forEach(city => {
+                    if (city.lost) return;
+                    if (this.game.judge.isInRange(x, y, city.x, city.y, mainOffset)) {
+                        const attacker = city.owner === 'cross' ? 'circle' : 'cross';
+                        city.attacked = this.game.judge.checkAttackCondition(city.x, city.y, CONFIG.MAIN_CITY.SIZE, attacker);
+                    }
+                });
+
+                this.game.state.subCities.forEach(city => {
+                    if (city.lost || !city.occupied) return;
+                    if (this.game.judge.isInRange(x, y, city.x, city.y, subOffset)) {
+                        const attacker = city.occupied === 'cross' ? 'circle' : 'cross';
+                        city.attacked = this.game.judge.checkAttackCondition(city.x, city.y, CONFIG.SUB_CITY.SIZE, attacker);
+                    }
+                });
+            }
+
+            createRandomCities() {
+                if (!this.game.ui.isRandomMapEnabled()) return;
+                // 网络对战中仅房主可生成随机地图（防止客人在同步前/重开后点击篡改棋盘）
+                if (this.game.network.isNetworkGame && !this.game.network.isHost) return;
+                const isRandomCitiesEnabled = this.game.ui.isRandomCitiesChecked();
+                const isResourceEnabled = this.game.ui.isResourceChecked();
+                if (!isRandomCitiesEnabled && !isResourceEnabled) return;
+                
+                this.game.ui.setMapButtonsEnabled(false);
+                this.game.ui.setResourceToggleChecked(false); // 取消勾选但保持可用，可继续编辑资源点
+                this.game.state.mainCities = [];
+                this.game.state.subCities = [];
+
+                let main1X, main1Y, main2X, main2Y, sub1X, sub1Y, sub2X, sub2Y;
+                if (isRandomCitiesEnabled) {
+                    main1X = Math.floor(Math.random() * (CONFIG.size - CONFIG.MAIN_CITY.SIZE)) + Math.floor(CONFIG.MAIN_CITY.SIZE / 2);
+                    main1Y = Math.floor(Math.random() * (CONFIG.size - CONFIG.MAIN_CITY.SIZE)) + Math.floor(CONFIG.MAIN_CITY.SIZE / 2);
+                    this.game.state.mainCities.push({x: main1X, y: main1Y, owner: 'cross', attacked: false, lost: false});
+                    do {
+                        main2X = Math.floor(Math.random() * (CONFIG.size - CONFIG.MAIN_CITY.SIZE)) + Math.floor(CONFIG.MAIN_CITY.SIZE / 2);
+                        main2Y = Math.floor(Math.random() * (CONFIG.size - CONFIG.MAIN_CITY.SIZE)) + Math.floor(CONFIG.MAIN_CITY.SIZE / 2);
+                    } while (Math.abs(main2X - main1X) < 20 || Math.abs(main2Y - main1Y) < 20);
+                    this.game.state.mainCities.push({x: main2X, y: main2Y, owner: 'circle', attacked: false, lost: false});
+                    do {
+                        sub1X = Math.floor(Math.random() * (CONFIG.size - CONFIG.SUB_CITY.SIZE)) + Math.floor(CONFIG.SUB_CITY.SIZE / 2);
+                        sub1Y = Math.floor(Math.random() * (CONFIG.size - CONFIG.SUB_CITY.SIZE)) + Math.floor(CONFIG.SUB_CITY.SIZE / 2);
+                    } while (Math.abs(sub1X - main1X) < 10 || Math.abs(sub1X - main2X) < 10 || Math.abs(sub1Y - main1Y) < 10 || Math.abs(sub1Y - main2Y) < 10);
+                    this.game.state.subCities.push({x: sub1X, y: sub1Y, owner: 'cross', attacked: false, occupied: null, lost: false});
+                    do {
+                        sub2X = Math.floor(Math.random() * (CONFIG.size - CONFIG.SUB_CITY.SIZE)) + Math.floor(CONFIG.SUB_CITY.SIZE / 2);
+                        sub2Y = Math.floor(Math.random() * (CONFIG.size - CONFIG.SUB_CITY.SIZE)) + Math.floor(CONFIG.SUB_CITY.SIZE / 2);
+                    } while (Math.abs(sub2X - main1X) < 10 || Math.abs(sub2X - main2X) < 10 || Math.abs(sub2X - sub1X) < 10 || Math.abs(sub2Y - main1Y) < 10 || Math.abs(sub2Y - main2Y) < 10 || Math.abs(sub2Y - sub1Y) < 10);
+                    this.game.state.subCities.push({x: sub2X, y: sub2Y, owner: 'circle', attacked: false, occupied: null, lost: false});
+                }
+
+                if (isResourceEnabled) {
+                    const p = 6, blockCount = Math.floor(CONFIG.size / p), minBlockSize = 1, maxBlockSize = p, randomBreakRate = 0.8;
+                    const isSafeToPlace = (x, y) => {
+                        if (x < 0 || x >= CONFIG.size || y < 0 || y >= CONFIG.size) return false;
+                        const mainInnerOffset = Math.floor(CONFIG.MAIN_CITY.SIZE / 2);
+                        const inMainCity = this.game.state.mainCities.some(city => this.game.judge.isInCityRange(x, y, city, mainInnerOffset));
+                        const subAreaOffset = Math.floor(CONFIG.SUB_CITY.SIZE / 2);
+                        const inSubCity = this.game.state.subCities.some(city => this.game.judge.isInCityRange(x, y, city, subAreaOffset));
+                        return !inMainCity && !inSubCity;
+                    };
+                    const generateResourceBlock = () => {
+                        const maxHalfSize = Math.floor(maxBlockSize / 2);
+                        let centerX, centerY;
+                        do {
+                            centerX = Math.floor(Math.random() * (CONFIG.size - 2 * maxHalfSize)) + maxHalfSize;
+                            centerY = Math.floor(Math.random() * (CONFIG.size - 2 * maxHalfSize)) + maxHalfSize;
+                        } while (!isSafeToPlace(centerX, centerY));
+                        const blockSize = Math.floor(Math.random() * (maxBlockSize - minBlockSize + 1)) + minBlockSize;
+                        const halfSize = Math.floor(blockSize / 2);
+                        for (let dx = -halfSize; dx <= halfSize; dx++) {
+                            for (let dy = -halfSize; dy <= halfSize; dy++) {
+                                const x = centerX + dx, y = centerY + dy;
+                                if (!isSafeToPlace(x, y) || Math.random() < randomBreakRate) continue;
+                                this.game.state.grid[y][x].type = 'resource';
+                            }
+                        }
+                    };
+                    for (let i = 0; i < blockCount; i++) generateResourceBlock();
+                }
+
+                const resources = [];
+                if (isResourceEnabled) {
+                    for (let y = 0; y < CONFIG.size; y++) {
+                        for (let x = 0; x < CONFIG.size; x++) {
+                            if (this.game.state.grid[y][x].type === 'resource') resources.push({x, y});
+                        }
+                    }
+                }
+
+                if (isRandomCitiesEnabled) {
+                    this.game.state.buildPhase = 'x-lay';
+                } else {
+                    this.game.state.buildPhase = 'x-main';
+                    this.game.state.mainCities = [];
+                    this.game.state.subCities = [];
+                }
+
+                // 保存历史：先资源，后城池
+                this.game.recorder.saveHistory({ opt: 'resources', resources: resources });
+                if (isRandomCitiesEnabled) {
+                    this.game.recorder.saveHistory({ opt: 'mainX', x: main1X, y: main1Y });
+                    this.game.recorder.saveHistory({ opt: 'mainO', x: main2X, y: main2Y });
+                    this.game.recorder.saveHistory({ opt: 'subX', x: sub1X, y: sub1Y });
+                    this.game.recorder.saveHistory({ opt: 'subO', x: sub2X, y: sub2Y });
+                }
+                this.game.renderer.drawBoardBg();
+                this.game.renderer.drawBoard();
+                this.game.recorder.updateStats();
+                if (this.game.network.isNetworkGame) {
+                    this.game.network.sendGameAction({ opt: 'resources', resources: resources });
+                    if (isRandomCitiesEnabled) {
+                        this.game.network.sendGameAction({ opt: 'mainX', x: main1X, y: main1Y });
+                        this.game.network.sendGameAction({ opt: 'mainO', x: main2X, y: main2Y });
+                        this.game.network.sendGameAction({ opt: 'subX', x: sub1X, y: sub1Y });
+                        this.game.network.sendGameAction({ opt: 'subO', x: sub2X, y: sub2Y });
+                    }
+                    this.game.network.isMyTurn = true;
+                }
+            }
+
+            processResourceEdit(x, y, type, saveHistoryFlag = true) {
+                if (type === 'resource') {
+                    this.game.state.grid[y][x].type = 'resource';
+                    if (saveHistoryFlag) this.game.recorder.saveHistory({ opt: 'res', x, y });
+                } else {
+                    this.game.state.grid[y][x].type = 'empty';
+                    if (saveHistoryFlag) this.game.recorder.saveHistory({ opt: 'eptRes', x, y });
+                }
+                this.game.renderer.updateResourceBg(x, y, type === 'resource');
+            }
+
+            processResources(resources, saveHistoryFlag = true) {
+                if (resources) {
+                    resources.forEach(resource => {
+                        if (resource.x >= 0 && resource.x < CONFIG.size && resource.y >= 0 && resource.y < CONFIG.size) {
+                            this.game.state.grid[resource.y][resource.x].type = 'resource';
+                        }
+                    });
+                }
+                this.game.ui.setMapButtonsEnabled(false);
+                this.game.ui.setResourceToggleChecked(false); // 取消勾选但保持可用
+                if (saveHistoryFlag) {
+                    this.game.renderer.drawBoardBg();
+                    this.game.recorder.updateStats();
+                    // 幂等守卫：join/sync 竞态下同一份 resources 动作可能重复到达，避免历史出现重复条目
+                    const last = this.game.state.history[this.game.state.history.length - 1];
+                    if (last?.opt !== 'resources') {
+                        this.game.recorder.saveHistory({ opt: 'resources', resources });
+                    }
+                }
+            }
+
+            calculateEndgame() {
+                let circleKill = 0, crossKill = 0, circleResources = 0, crossResources = 0, circleSubCityScore = 0, crossSubCityScore = 0;
+                for (let y = 0; y < CONFIG.size; y++) {
+                    for (let x = 0; x < CONFIG.size; x++) {
+                        if (this.game.state.grid[y][x].type !== 'mix' && this.game.state.grid[y][x].type !== 'resource') continue;
+                        let circle = 0, cross = 0;
+                        for (const [dx, dy] of CONFIG.OFFSETS_3x3) {
+                            const nx = x + dx, ny = y + dy;
+                            if (nx < 0 || nx >= CONFIG.size || ny < 0 || ny >= CONFIG.size) continue;
+                            const type = this.game.state.grid[ny][nx].type;
+                            if (type === 'circle') circle++; else if (type === 'cross') cross++;
+                        }
+                        if (circle > cross) { if (this.game.state.grid[y][x].type === 'mix') circleKill++; else circleResources++; }
+                        else if (cross > circle) { if (this.game.state.grid[y][x].type === 'mix') crossKill++; else crossResources++; }
+                    }
+                }
+                const subAreaOffset = Math.floor(CONFIG.SUB_CITY.AREA / 2);
+                this.game.state.subCities.forEach(subCity => {
+                    if (!subCity.lost) {
+                        // 副城兵力按实际占领方统计（未被占领时归建造方）
+                        const owner = subCity.occupied || subCity.owner;
+                        let friendlyCount = 0;
+                        for (let dy = -subAreaOffset; dy <= subAreaOffset; dy++) {
+                            for (let dx = -subAreaOffset; dx <= subAreaOffset; dx++) {
+                                const nx = subCity.x + dx, ny = subCity.y + dy;
+                                if (nx < 0 || nx >= CONFIG.size || ny < 0 || ny >= CONFIG.size) continue;
+                                const type = this.game.state.grid[ny][nx].type;
+                                if ((owner === 'circle' && type === 'circle') || (owner === 'cross' && type === 'cross')) friendlyCount++;
+                            }
+                        }
+                        if (owner === 'circle') circleSubCityScore += friendlyCount; else crossSubCityScore += friendlyCount;
+                    }
+                });
+                this.game.stats = { ...this.game.stats, circleKill, crossKill, circleResources, crossResources, circleSubCityScore, crossSubCityScore };
+                const circleTotal = circleKill + circleResources + circleSubCityScore;
+                const crossTotal = crossKill + crossResources + crossSubCityScore;
+                const circleMainCityLost = this.game.state.mainCities.some(city => city.owner === 'circle' && city.lost);
+                const crossMainCityLost = this.game.state.mainCities.some(city => city.owner === 'cross' && city.lost);
+                let winner = '';
+                if (!circleMainCityLost && crossMainCityLost) winner = `◯ 方胜利`;
+                else if (circleMainCityLost && !crossMainCityLost) winner = `✕ 方胜利`;
+                else if (circleTotal > crossTotal) winner = `◯ 方胜利(${circleTotal}:${crossTotal})`;
+                else if (crossTotal > circleTotal) winner = `✕ 方胜利(${crossTotal}:${circleTotal})`;
+                else winner = `平局(${circleTotal}:${crossTotal})`;
+                this.game.ui.refreshEndgameStats({ circleKill, crossKill, circleResources, crossResources, circleSubCityScore, crossSubCityScore, winner });
+            }
+        }
+
+
+
+        // 悬停状态管理类
+        class HoverState {
+            constructor() {
+                this.x = -1;
+                this.y = -1;
+                this.lastX = -1;
+                this.lastY = -1;
+                this.isUpdating = false;
+                this.lastUpdateTime = 0;
+                this.updateInterval = 100;
+            }
+
+            updatePosition(newX, newY) {
+                this.x = newX;
+                this.y = newY;
+            }
+
+            needsUpdate() {
+                const now = performance.now();
+                return !this.isUpdating && now - this.lastUpdateTime > this.updateInterval;
+            }
+
+            startUpdate() {
+                this.isUpdating = true;
+                this.lastUpdateTime = performance.now();
+            }
+
+            finishUpdate() {
+                this.isUpdating = false;
+                this.lastX = this.x;
+                this.lastY = this.y;
+            }
+
+            reset() {
+                this.x = this.y = this.lastX = this.lastY = -1;
+                this.isUpdating = false;
+                this.lastUpdateTime = 0;
+            }
+        }
+
+        // 渲染器类（绘制+闪烁+悬停高亮）
+        class Renderer {
+            // 单元格尺寸常量
+            static CELL_SIZE = CONFIG.cell;
+            static GAP_SIZE = 1;
+            static CELL_STEP = Renderer.CELL_SIZE + Renderer.GAP_SIZE;
+            
+            // 颜色常量（棋盘格点统一配色）
+            static COLORS = {
+                BG: '#f9f4e8',          // 棋盘背景
+                GRID: '#e8d8b8',        // 网格线
+                BORDER: '#b8a888',      // 棋盘边框
+                RESOURCE: '#8b5a2b88',  // 资源点
+                PIECE: '#8b5a2b',       // 棋子描边
+                HOVER: 'rgba(200, 200, 200, 0.3)',  // 悬停高亮（浅灰）
+                SELECTED: 'rgba(128, 200, 255, 0.8)', // 选中高亮（深蓝）
+                PLACE: 'rgba(186, 231, 255, 0.8)',    // 可落子高亮（浅蓝）
+                EAT: 'rgba(255, 204, 199, 0.8)',      // 可吃子高亮（橙红）
+                FLASH: 'rgba(100, 200, 100, 0.5)'        // 行动闪烁（绿）
+            };
+            
+            constructor(game) {
+                this.game = game;
+                // 棋盘画布资产（渲染专属 DOM）
+                this.boardBg = document.getElementById('boardBg');
+                this.ctxBg = this.boardBg.getContext('2d');
+                this.boardCanvas = document.getElementById('board');
+                this.ctx = this.boardCanvas.getContext('2d');
+                this.flashQueue = [];
+                this.flashSchedulerTimer = null;
+                this.lastScheduledExpiry = 0;
+
+                // 视口坐标 → 棋盘格子坐标（pan 由 getBoundingClientRect 实测抵消，与缩放实现解耦）
+                const toCell = (clientX, clientY) => {
+                    const rect = this.boardCanvas.getBoundingClientRect();
+                    return {
+                        x: Math.floor((clientX - rect.left) / appState.zoom / Renderer.CELL_STEP),
+                        y: Math.floor((clientY - rect.top) / appState.zoom / Renderer.CELL_STEP)
+                    };
+                };
+
+                // 点击事件
+                this.clickHandler = (e) => {
+                    if (!this.game.isClick) {
+                        this.game.isClick = true;
+                        return;
+                    }
+                    const { x, y } = toCell(e.clientX, e.clientY);
+                    if (x >= 0 && x < CONFIG.size && y >= 0 && y < CONFIG.size) {
+                        this.game.processCellClick(x, y);
+                    }
+                };
+                this.boardCanvas.addEventListener('click', this.clickHandler);
+
+                // 鼠标移动事件（悬停高亮）
+                this.mouseMoveHandler = (e) => {
+                    const { x, y } = toCell(e.clientX, e.clientY);
+                    if (x >= 0 && x < CONFIG.size && y >= 0 && y < CONFIG.size) {
+                        this.game.hoverState.updatePosition(x, y);
+                    } else {
+                        this.game.hoverState.updatePosition(-1, -1);
+                    }
+                    if (this.game.hoverState.needsUpdate()) {
+                        this.game.hoverState.startUpdate();
+                        requestAnimationFrame(() => {
+                            this.updateHoverHighlight();
+                            this.game.hoverState.finishUpdate();
+                        });
+                    }
+                };
+                this.boardCanvas.addEventListener('mousemove', this.mouseMoveHandler);
+            }
+            
+            // 统一坐标计算：网格坐标 → 像素坐标
+            static getCellPos(x, y) {
+                return {
+                    cellX: x * Renderer.CELL_STEP,
+                    cellY: y * Renderer.CELL_STEP
+                };
+            }
+
+            reset() {
+                this.clearFlashQueue();
+                this.initBoard();
+                this.drawBoard();
+            }
+
+            initBoard() {
+                const dpr = window.devicePixelRatio || 1;
+                const canvasSize = BASE_BOARD_SIZE * dpr;
+                
+                // 设置两个canvas尺寸
+                this.boardBg.width = canvasSize;
+                this.boardBg.height = canvasSize;
+                this.boardCanvas.width = canvasSize;
+                this.boardCanvas.height = canvasSize;
+                
+                // 设置CSS显示尺寸
+                this.boardBg.style.width = `${BASE_BOARD_SIZE}px`;
+                this.boardBg.style.height = `${BASE_BOARD_SIZE}px`;
+                this.boardCanvas.style.width = `${BASE_BOARD_SIZE}px`;
+                this.boardCanvas.style.height = `${BASE_BOARD_SIZE}px`;
+
+                // 设置canvas上下文缩放
+                this.ctxBg.scale(dpr, dpr);
+                this.ctx.scale(dpr, dpr);
+
+                // 绘制背景层
+                this.drawBoardBg();
+            }
+
+            drawBoardBg() {
+                const ctxBg = this.ctxBg;
+                const { CELL_SIZE, CELL_STEP, COLORS } = Renderer;
+                const boardLogicalSize = CONFIG.size * CELL_STEP;
+                
+                ctxBg.clearRect(0, 0, BASE_BOARD_SIZE, BASE_BOARD_SIZE);
+                
+                // 绘制背景
+                ctxBg.fillStyle = COLORS.BG;
+                ctxBg.fillRect(0, 0, BASE_BOARD_SIZE, BASE_BOARD_SIZE);
+                
+                // 绘制网格线
+                ctxBg.strokeStyle = COLORS.GRID;
+                ctxBg.lineWidth = 1;
+                
+                for (let y = 0; y <= CONFIG.size; y++) {
+                    const yPos = y * CELL_STEP;
+                    ctxBg.beginPath();
+                    ctxBg.moveTo(0, yPos);
+                    ctxBg.lineTo(boardLogicalSize, yPos);
+                    ctxBg.stroke();
+                }
+                
+                for (let x = 0; x <= CONFIG.size; x++) {
+                    const xPos = x * CELL_STEP;
+                    ctxBg.beginPath();
+                    ctxBg.moveTo(xPos, 0);
+                    ctxBg.lineTo(xPos, boardLogicalSize);
+                    ctxBg.stroke();
+                }
+                
+                // 最外圈网格线加粗，作为棋盘边框
+                ctxBg.strokeStyle = COLORS.BORDER;
+                ctxBg.lineWidth = 1;
+                ctxBg.strokeRect(1.5, 1.5, boardLogicalSize - 3, boardLogicalSize - 3);
+                
+                // 绘制城池
+                this.drawMainCityBg();
+                this.drawSubCityBg();
+                
+                // 绘制资源点
+                for (let y = 0; y < CONFIG.size; y++) {
+                    for (let x = 0; x < CONFIG.size; x++) {
+                        if (this.game.state.grid[y][x].type === 'resource') {
+                            const { cellX, cellY } = Renderer.getCellPos(x, y);
+                            const cx = cellX + CELL_SIZE/2, cy = cellY + CELL_SIZE/2;
+                            const size = CELL_SIZE * 0.4;
+                            ctxBg.fillStyle = COLORS.RESOURCE;
+                            ctxBg.fillRect(cx - size, cy - size, size * 2, size * 2);
+                        }
+                    }
+                }
+            }
+
+            drawBoard() {
+                const ctx = this.ctx;
+                
+                ctx.clearRect(0, 0, BASE_BOARD_SIZE, BASE_BOARD_SIZE);
+                
+                // 全量重绘所有单元格
+                for (let y = 0; y < CONFIG.size; y++) {
+                    for (let x = 0; x < CONFIG.size; x++) {
+                        this.updateCell(x, y);
+                    }
+                }
+            }
+
+            updateCell(x, y) {
+                const ctx = this.ctx;
+                const { CELL_SIZE, GAP_SIZE, CELL_STEP, COLORS } = Renderer;
+                const cellX = x * CELL_STEP;
+                const cellY = y * CELL_STEP;
+                const clearSize = CELL_SIZE + GAP_SIZE;
+                const state = this.game.state;
+                const cellState = state.grid[y][x];
+                const judge = this.game.judge;
+                
+                // 1. 清除单元格区域（含间隙，防止残留）
+                ctx.clearRect(cellX, cellY, clearSize, clearSize);
+
+                // 2. 绘制高亮底色（闪烁优先作为底色，画在棋子下方）
+                let highlightColor = null;
+                const { selected, buildPhase } = state;
+                
+                if (selected) {
+                    if (selected.x === x && selected.y === y) {
+                        highlightColor = COLORS.SELECTED;
+                    } else if (['x-game', 'o-game', 'choose'].includes(buildPhase) 
+                        && (this.game.stats.circle + this.game.stats.cross) > 1) {
+                        if (judge.canPlaceTo(x, y)) {
+                            highlightColor = COLORS.PLACE;
+                        } else if (judge.canEatAt(x, y)) {
+                            highlightColor = COLORS.EAT;
+                        }
+                    }
+                }
+                
+                // 有未过期闪烁时，闪烁色作为底色（覆盖常驻高亮）
+                if (this.flashQueue.length) {
+                    const now = Date.now();
+                    const entry = this.flashQueue.find(e => e.expiry > now && e.x === x && e.y === y);
+                    if (entry) highlightColor = entry.color || COLORS.FLASH;
+                }
+                
+                if (highlightColor) {
+                    ctx.fillStyle = highlightColor;
+                    ctx.fillRect(cellX, cellY, CELL_SIZE, CELL_SIZE);
+                }
+
+                // 3. 绘制棋子（空单元格跳过）
+                if (cellState.type !== 'empty') {
+                    const centerX = cellX + CELL_SIZE / 2;
+                    const centerY = cellY + CELL_SIZE / 2;
+                    this.drawPiece(ctx, cellState.type, centerX, centerY, CELL_SIZE * 0.4);
+                }
+            }
+
+            drawPiece(ctx, type, x, y, size) {
+                ctx.strokeStyle = Renderer.COLORS.PIECE;
+                ctx.lineWidth = 1;
+                switch(type) {
+                    case 'circle':
+                        ctx.beginPath();
+                        ctx.arc(x, y, size, 0, Math.PI * 2);
+                        ctx.stroke();
+                        break;
+                    case 'cross':
+                        ctx.beginPath();
+                        ctx.moveTo(x - size, y - size);
+                        ctx.lineTo(x + size, y + size);
+                        ctx.moveTo(x + size, y - size);
+                        ctx.lineTo(x - size, y + size);
+                        ctx.stroke();
+                        break;
+                    case 'mix':
+                        ctx.beginPath();
+                        ctx.arc(x, y, size * 0.8, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.moveTo(x - size * 0.6, y - size * 0.6);
+                        ctx.lineTo(x + size * 0.6, y + size * 0.6);
+                        ctx.moveTo(x + size * 0.6, y - size * 0.6);
+                        ctx.lineTo(x - size * 0.6, y + size * 0.6);
+                        ctx.stroke();
+                        break;
+                }
+            }
+
+            updateResourceBg(x, y, isResource) {
+                const ctxBg = this.ctxBg;
+                const { CELL_SIZE, CELL_STEP, COLORS } = Renderer;
+                const cx = x * CELL_STEP + CELL_SIZE / 2;
+                const cy = y * CELL_STEP + CELL_SIZE / 2;
+                const size = CELL_SIZE * 0.4;
+                if (isResource) {
+                    ctxBg.fillStyle = COLORS.RESOURCE;
+                    ctxBg.fillRect(cx - size, cy - size, size * 2, size * 2);
+                } else {
+                    ctxBg.clearRect(cx - size - 1, cy - size - 1, size * 2 + 2, size * 2 + 2);
+                }
+            }
+
+            drawMainCityBg() {
+                const ctxBg = this.ctxBg;
+                const { CELL_STEP, COLORS } = Renderer;
+                
+                ctxBg.strokeStyle = COLORS.PIECE;
+                ctxBg.lineWidth = 2;
+                
+                this.game.state.mainCities.forEach(city => {
+                    const midOffset = Math.floor(CONFIG.MAIN_CITY.OUTER / 2);
+                    const corners = [
+                        {x: city.x - midOffset, y: city.y - midOffset},
+                        {x: city.x + midOffset + 1, y: city.y - midOffset},
+                        {x: city.x - midOffset, y: city.y + midOffset + 1},
+                        {x: city.x + midOffset + 1, y: city.y + midOffset + 1}
+                    ];
+                    
+                    corners.forEach(corner => {
+                        const cornerX = corner.x * CELL_STEP;
+                        const cornerY = corner.y * CELL_STEP;
+                        const hDir = corner.x < city.x ? 1 : -1;
+                        const vDir = corner.y < city.y ? 1 : -1;
+                        ctxBg.beginPath();
+                        ctxBg.moveTo(cornerX, cornerY);
+                        ctxBg.lineTo(cornerX + hDir * CELL_STEP, cornerY);
+                        ctxBg.moveTo(cornerX, cornerY);
+                        ctxBg.lineTo(cornerX, cornerY + vDir * CELL_STEP);
+                        ctxBg.stroke();
+                    });
+
+                    const coreOffset = Math.floor(CONFIG.MAIN_CITY.INNER / 2);
+                    const coreX = (city.x - coreOffset) * CELL_STEP;
+                    const coreY = (city.y - coreOffset) * CELL_STEP;
+                    const coreSize = CONFIG.MAIN_CITY.INNER * CELL_STEP;
+                    
+                    if (city.owner === 'circle') {
+                        ctxBg.beginPath();
+                        ctxBg.arc(city.x * CELL_STEP + CELL_STEP/2, city.y * CELL_STEP + CELL_STEP/2, coreSize/2, 0, Math.PI * 2);
+                        ctxBg.stroke();
+                    } else {
+                        ctxBg.beginPath();
+                        ctxBg.moveTo(coreX, coreY);
+                        ctxBg.lineTo(coreX + coreSize, coreY + coreSize);
+                        ctxBg.moveTo(coreX + coreSize, coreY);
+                        ctxBg.lineTo(coreX, coreY + coreSize);
+                        ctxBg.stroke();
+                    }
+                });
+            }
+
+            drawSubCityBg() {
+                const ctxBg = this.ctxBg;
+                const { CELL_STEP, COLORS } = Renderer;
+                
+                ctxBg.strokeStyle = COLORS.PIECE;
+                ctxBg.lineWidth = 2;
+                
+                this.game.state.subCities.forEach(city => {
+                    const areaOffset = Math.floor(CONFIG.SUB_CITY.AREA / 2);
+                    const areaX = (city.x - areaOffset) * CELL_STEP;
+                    const areaY = (city.y - areaOffset) * CELL_STEP;
+                    const areaSize = CONFIG.SUB_CITY.AREA * CELL_STEP;
+                    
+                    ctxBg.beginPath();
+                    ctxBg.rect(areaX, areaY, areaSize, areaSize);
+                    ctxBg.stroke();
+                });
+            }
+
+            updateValidAreas(x, y) {
+                if (x === undefined || y === undefined) return;
+                const maxRange = Math.max(CONFIG.RANGE.PLACE, CONFIG.RANGE.EAT) + 1;
+                const startX = Math.max(0, x - maxRange);
+                const endX = Math.min(CONFIG.size - 1, x + maxRange);
+                const startY = Math.max(0, y - maxRange);
+                const endY = Math.min(CONFIG.size - 1, y + maxRange);
+                
+                for (let ny = startY; ny <= endY; ny++) {
+                    for (let nx = startX; nx <= endX; nx++) {
+                        this.updateCell(nx, ny);
+                    }
+                }
+            }
+
+            // 悬停高亮
+            updateHoverHighlight() {
+                const { x: hoverX, y: hoverY, lastX, lastY } = this.game.hoverState;
+                if (hoverX === lastX && hoverY === lastY) return;
+                
+                const { CELL_SIZE, COLORS } = Renderer;
+                const ctx = this.ctx;
+                
+                // 清除旧悬停位置
+                if (lastX !== -1 && lastY !== -1) {
+                    this.updateCell(lastX, lastY);
+                }
+                
+                // 绘制新悬停位置
+                if (hoverX !== -1 && hoverY !== -1) {
+                    this.updateCell(hoverX, hoverY);
+                    const { cellX, cellY } = Renderer.getCellPos(hoverX, hoverY);
+                    ctx.fillStyle = COLORS.HOVER;
+                    ctx.fillRect(cellX, cellY, CELL_SIZE, CELL_SIZE);
+                }
+            }
+
+            // 闪烁队列管理
+            flashCell(x, y, color = Renderer.COLORS.FLASH, duration = 2000) {
+                if (x < 0 || y < 0 || x >= CONFIG.size || y >= CONFIG.size) return;
+                const now = Date.now();
+                const expiry = Math.max(now + duration, this.lastScheduledExpiry + 1);
+                this.lastScheduledExpiry = expiry;
+                this.flashQueue.push({ x, y, color, expiry });
+                // 重绘该格（闪烁色作为底色画在棋子下方）
+                this.updateCell(x, y);
+                
+                // 安排清理定时器
+                if (!this.flashSchedulerTimer && this.flashQueue.length > 0) {
+                    const processQueue = () => {
+                        this.flashSchedulerTimer = null;
+                        const now = Date.now();
+                        let removed = [];
+                        while (this.flashQueue.length && this.flashQueue[0].expiry <= now) { 
+                            removed.push(this.flashQueue.shift()); 
+                        }
+                        if (removed.length > 0) {
+                            // 只重绘过期闪烁的格子，恢复原状
+                            requestAnimationFrame(() => {
+                                for (const { x, y } of removed) {
+                                    this.updateCell(x, y);
+                                }
+                            });
+                        }
+                        if (this.flashQueue.length > 0) {
+                            const nextExpiry = this.flashQueue[0].expiry;
+                            this.flashSchedulerTimer = setTimeout(processQueue, Math.max(0, nextExpiry - now) + 1);
+                        } else { 
+                            this.lastScheduledExpiry = 0; 
+                        }
+                    };
+                    const nextExpiry = this.flashQueue[0].expiry;
+                    this.flashSchedulerTimer = setTimeout(processQueue, Math.max(0, nextExpiry - Date.now()) + 1);
+                }
+            }
+
+            flashAction(action, excludeSelect = false) {
+                const { COLORS } = Renderer;
+                if (!action) return;
+                if (action.fromX !== undefined && action.fromY !== undefined)
+                    this.flashCell(action.fromX, action.fromY, COLORS.SELECTED, 3000);
+                if (action.x === undefined || action.y === undefined) return;
+                const color = (action.opt === 'x-eat' || action.opt === 'o-eat') 
+                    ? COLORS.EAT
+                    : ((action.opt !== 'select' || !excludeSelect) ? COLORS.FLASH : null);
+                if (color) this.flashCell(action.x, action.y, color, 3000);
+            }
+
+            clearFlashQueue() {
+                if (this.flashQueue.length > 0) {
+                    // 只重绘闪烁过的格子
+                    requestAnimationFrame(() => {
+                        for (const { x, y } of this.flashQueue) {
+                            this.updateCell(x, y);
+                        }
+                    });
+                }
+                this.flashQueue = [];
+                if (this.flashSchedulerTimer) { 
+                    clearTimeout(this.flashSchedulerTimer); 
+                    this.flashSchedulerTimer = null; 
+                }
+                this.lastScheduledExpiry = 0;
+            }
+        }
+
+        // 视口类（缩放+拖拽）
+        class Viewport {
+            static EDGE_MARGIN = 80; // 棋盘至少保留该宽度（px）在视口内，防止拖丢
+            static MAX_OVER = 80; // 最大越界像素（拖拽弹性与飞界软墙共用，保证回弹手感一致）
+            static clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+            // 线性橡皮筋：越界按固定比例跟手，且视觉越界不超过 MAX_OVER
+            static elastic(v, min, max) {
+                const over = v < min ? min - v : v > max ? v - max : 0;
+                if (!over) return v;
+                const k = Math.min(over * 0.15, Viewport.MAX_OVER);
+                return v < min ? min - k : max + k;
+            }
+
+            constructor(game) {
+                this.game = game;
+
+                // 拖拽平移（自由平移：棋盘边缘可进入视窗内部）
+                let isDragging = false, startX, startY, startPanX, startPanY, dragStartX, dragStartY;
+                let velX = 0, velY = 0, lastX = 0, lastY = 0, lastT = 0; // 松手速度（px/ms），用于惯性滑行
+                const DRAG_THRESHOLD = 6; // 鼠标拖动阈值：低于此位移视为点击（业界共识 4-6px，取 5）
+                this.scrollArea = document.getElementById('scrollArea');
+                const scrollArea = this.scrollArea;
+                const handleMouseDown = (e) => {
+                    this._settleSeq = (this._settleSeq || 0) + 1; // 取消进行中的仿真
+                    isDragging = true; this.game.isClick = true; dragStartX = e.clientX; dragStartY = e.clientY;
+                    startX = e.pageX - scrollArea.getBoundingClientRect().left;
+                    startY = e.pageY - scrollArea.getBoundingClientRect().top;
+                    startPanX = appState.panTarget.x; startPanY = appState.panTarget.y; // 目标坐标，保证仿真中断时仍 1:1
+                    lastT = 0; // 重置速度采样基准，避免复用上一次拖拽的旧值
+                    scrollArea.style.cursor = 'grabbing'; document.body.style.userSelect = 'none';
+                };
+                const handleMouseMove = (e) => {
+                    if (!isDragging) return;
+                    if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > DRAG_THRESHOLD) this.game.isClick = false;
+                    const x = e.pageX - scrollArea.getBoundingClientRect().left, y = e.pageY - scrollArea.getBoundingClientRect().top;
+                    // 记录速度（惯性用）：指数平滑，降低末帧抖动的敏锐度
+                    const now = performance.now();
+                    if (lastT && now - lastT < 100) {
+                        velX = velX * 0.7 + ((x - lastX) / (now - lastT)) * 0.3;
+                        velY = velY * 0.7 + ((y - lastY) / (now - lastT)) * 0.3;
+                    }
+                    lastX = x; lastY = y; lastT = now;
+                    // 1:1 跟手拖动：目标位置不压缩，视觉位置统一由弹性映射（越界压缩且封顶）
+                    const r = this.panRange(appState.zoom);
+                    appState.panTarget.x = startPanX + (x - startX);
+                    appState.panTarget.y = startPanY + (y - startY);
+                    appState.pan.x = Viewport.elastic(appState.panTarget.x, r.x[0], r.x[1]);
+                    appState.pan.y = Viewport.elastic(appState.panTarget.y, r.y[0], r.y[1]);
+                    this.render();
+                };
+                const handleMouseUp = () => {
+                    if (isDragging) {
+                        isDragging = false; scrollArea.style.cursor = 'default'; document.body.style.userSelect = '';
+                        this.simulate(velX, velY);
+                        velX = velY = 0;
+                    }
+                };
+                scrollArea.addEventListener('mousedown', handleMouseDown);
+                document.addEventListener('mousemove', handleMouseMove); document.addEventListener('mouseup', handleMouseUp); document.addEventListener('mouseleave', handleMouseUp);
+
+                // 鼠标滚轮缩放（以光标为中心）
+                scrollArea.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    const rect = scrollArea.getBoundingClientRect();
+                    const dy = Math.max(-100, Math.min(100, e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY));
+                    const newZoom = Viewport.clamp(appState.zoom * Math.pow(1.1, -dy / 100), CONFIG.minZoom, CONFIG.maxZoom);
+                    this.setZoom(newZoom, e.clientX - rect.left, e.clientY - rect.top);
+                }, { passive: false });
+
+                // 触摸手势：单指平移，双指缩放（中心跟随手指）
+                let pinch = null, touchPan = null;
+                const gesture = (e) => {
+                    const rect = scrollArea.getBoundingClientRect(), [t1, t2] = e.touches;
+                    return {
+                        dist: Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY),
+                        x: (t1.clientX + t2.clientX) / 2 - rect.left,
+                        y: (t1.clientY + t2.clientY) / 2 - rect.top
+                    };
+                };
+                const handleTouchStart = (e) => {
+                    this._settleSeq = (this._settleSeq || 0) + 1; // 取消进行中的仿真
+                    this.game.isClick = true; // 防御：个别浏览器 click 与 isClick 复位时序错位
+                    if (e.touches.length === 1) {
+                        pinch = null; // 单指开始时清除双指状态，避免脏基准
+                        const t = e.touches[0];
+                        touchPan = { sx: t.clientX, sy: t.clientY, panX: appState.panTarget.x, panY: appState.panTarget.y, tx: t.clientX, ty: t.clientY, tt: performance.now() };
+                    } else if (e.touches.length === 2) {
+                        touchPan = null; // 双指开始时清除单指状态，避免脏基准
+                        const g = gesture(e);
+                        pinch = { zoom: appState.zoom, dist: g.dist };
+                    }
+                };
+                const handleTouchMove = (e) => {
+                    if (touchPan && e.touches.length === 1) {
+                        const t = e.touches[0];
+                        // 拖动超过容差则视为拖动而非点击（Android 官方 TouchSlop 8dp，按 CSS px 计取 8）
+                        if (Math.hypot(t.clientX - touchPan.sx, t.clientY - touchPan.sy) > 8) this.game.isClick = false;
+                        const now = performance.now();
+                        if (now - touchPan.tt < 100) {
+                            velX = velX * 0.7 + ((t.clientX - touchPan.tx) / (now - touchPan.tt)) * 0.3;
+                            velY = velY * 0.7 + ((t.clientY - touchPan.ty) / (now - touchPan.tt)) * 0.3;
+                        }
+                        touchPan.tx = t.clientX; touchPan.ty = t.clientY; touchPan.tt = now;
+                        // 1:1 跟手拖动：目标位置不压缩，视觉位置统一由弹性映射（越界压缩且封顶）
+                        const r = this.panRange(appState.zoom);
+                        appState.panTarget.x = touchPan.panX + (t.clientX - touchPan.sx);
+                        appState.panTarget.y = touchPan.panY + (t.clientY - touchPan.sy);
+                        appState.pan.x = Viewport.elastic(appState.panTarget.x, r.x[0], r.x[1]);
+                        appState.pan.y = Viewport.elastic(appState.panTarget.y, r.y[0], r.y[1]);
+                        this.render();
+                    } else if (pinch && e.touches.length === 2) {
+                        const g = gesture(e);
+                        this.setZoom(Viewport.clamp(pinch.zoom * (g.dist / pinch.dist), CONFIG.minZoom, CONFIG.maxZoom), g.x, g.y);
+                    }
+                };
+                const handleTouchEnd = () => {
+                    const panEnded = !pinch && touchPan; // 仅单指平移结束时触发仿真
+                    pinch = null; touchPan = null;
+                    if (panEnded) this.simulate(velX, velY);
+                    velX = velY = 0;
+                };
+                scrollArea.addEventListener('touchstart', handleTouchStart);
+                scrollArea.addEventListener('touchmove', handleTouchMove);
+                scrollArea.addEventListener('touchend', handleTouchEnd); scrollArea.addEventListener('touchcancel', handleTouchEnd);
+
+                // 缩放滑块（以视口中心为缩放锚点）
+                let sliderDragging = false;
+                const zoomSlider = this.game.ui.zoomSlider;
+                const zoomThumb = this.game.ui.zoomThumb;
+                const getZoomFromPos = (clientX) => { const rect = zoomSlider.getBoundingClientRect(); return CONFIG.minZoom + (CONFIG.maxZoom - CONFIG.minZoom) * Viewport.clamp((clientX - rect.left) / rect.width, 0, 1); };
+                const zoomAtCenter = (level) => this.setZoom(level, scrollArea.clientWidth / 2, scrollArea.clientHeight / 2);
+                const handleThumbDown = (e) => { sliderDragging = true; zoomThumb.style.cursor = 'grabbing'; document.body.style.userSelect = 'none'; e.preventDefault(); };
+                const handleSliderClick = (e) => { if (e.target !== zoomThumb) zoomAtCenter(getZoomFromPos(e.clientX)); };
+                const handleSliderMouseMove = (e) => { if (sliderDragging) zoomAtCenter(getZoomFromPos(e.clientX)); };
+                const handleSliderMouseUp = () => { if (sliderDragging) { sliderDragging = false; zoomThumb.style.cursor = 'grab'; document.body.style.userSelect = ''; } };
+                zoomThumb.addEventListener('mousedown', handleThumbDown);
+                zoomSlider.addEventListener('mousedown', handleSliderClick);
+                document.addEventListener('mousemove', handleSliderMouseMove); document.addEventListener('mouseup', handleSliderMouseUp); document.addEventListener('touchend', handleSliderMouseUp);
+                zoomThumb.addEventListener('touchstart', (e) => { sliderDragging = true; e.preventDefault(); });
+                document.addEventListener('touchmove', (e) => { if (!sliderDragging) return; e.preventDefault(); zoomAtCenter(getZoomFromPos(e.touches[0].clientX)); }, { passive: false });
+
+                // 窗口尺寸变化：刷新裁剪区域，越界的 pan 由仿真平滑弹回
+                window.addEventListener('resize', () => {
+                    this.render();
+                    appState.panTarget.x = appState.pan.x; appState.panTarget.y = appState.pan.y; // 目标对齐视觉，供弹簧拉回
+                    this.simulate(0, 0);
+                });
+            }
+
+            reset() {
+                this._settleSeq = (this._settleSeq || 0) + 1; // 中断进行中的仿真
+                const vw = this.scrollArea.clientWidth, vh = this.scrollArea.clientHeight;
+                appState.pan.x = (vw - BASE_BOARD_SIZE) / 2;
+                appState.pan.y = (vh - BASE_BOARD_SIZE) / 2;
+                appState.panTarget.x = appState.pan.x; appState.panTarget.y = appState.pan.y; // 同步目标
+                this.applyZoom(1); // 重置缩放并渲染（applyZoom 内部已 render）
+            }
+
+            setZoom(level, centerX, centerY) {
+                level = Viewport.clamp(parseFloat(level.toFixed(2)), CONFIG.minZoom, CONFIG.maxZoom);
+                if (Math.abs(level - appState.zoom) < 0.01) return;
+                const pan = appState.pan, z0 = appState.zoom;
+                if (centerX !== undefined) {
+                    // 缩放锚点：保持视口坐标 (centerX, centerY) 处的棋盘点不动
+                    pan.x = centerX - (centerX - pan.x) * level / z0;
+                    pan.y = centerY - (centerY - pan.y) * level / z0;
+                }
+                // 缩放后直接回正到边界内（而非橡皮筋），避免锚点持续漂移
+                const r = this.panRange(level);
+                pan.x = Viewport.clamp(pan.x, r.x[0], r.x[1]);
+                pan.y = Viewport.clamp(pan.y, r.y[0], r.y[1]);
+                appState.panTarget.x = pan.x; appState.panTarget.y = pan.y; // 同步目标
+                this.applyZoom(level);
+            }
+
+            // 允许的 pan 范围：棋盘四周至少保留 Viewport.EDGE_MARGIN 在视口内（防拖丢）
+            panRange(z) {
+                const vw = this.scrollArea.clientWidth, vh = this.scrollArea.clientHeight;
+                const bw = BASE_BOARD_SIZE * z, bh = BASE_BOARD_SIZE * z;
+                const range = (dim, b) => {
+                    let min = Viewport.EDGE_MARGIN - b, max = dim - Viewport.EDGE_MARGIN;
+                    if (min > max) { const mid = (min + max) / 2; min = max = mid; } // 棋盘比视口小很多时取中点
+                    return [min, max];
+                };
+                return { x: range(vw, bw), y: range(vh, bh) };
+            }
+
+            // 松手后的仿真：统一物理模型——弹簧作用于目标位置，视觉由弹性映射压缩（拖拽与飞界同一算法）
+            simulate(vx, vy) {
+                const r = this.panRange(appState.zoom);
+                const id = this._settleSeq = (this._settleSeq || 0) + 1;
+                const v = { x: vx * 1000, y: vy * 1000 }; // px/ms → px/s
+                const FRICTION = 10, DAMP = 14, SPRING = 40; // 界内摩擦 / 界外阻尼 / 回弹力
+                let lastT = performance.now();
+                const step = (now) => {
+                    if (this._settleSeq !== id) return; // 已被新手势打断
+                    const dt = Math.min(now - lastT, 50) / 1000; // 秒，上限 50ms 防跳帧
+                    lastT = now;
+                    let settled = true; // 两轴是否都基本回到界内
+                    for (const axis of ['x', 'y']) {
+                        const [lo, hi] = r[axis];
+                        const o = appState.panTarget[axis] > hi ? appState.panTarget[axis] - hi : appState.panTarget[axis] < lo ? appState.panTarget[axis] - lo : 0;
+                        if (Math.abs(o) > 0.5) settled = false;
+                        v[axis] -= ((Math.abs(o) > 0.01 ? DAMP : FRICTION) * v[axis] + SPRING * o) * dt; // 阻尼/摩擦 + 弹簧拉回
+                        appState.panTarget[axis] += v[axis] * dt;
+                        appState.pan[axis] = Viewport.elastic(appState.panTarget[axis], lo, hi); // 视觉 = 弹性映射
+                    }
+                    this.render();
+                    if (Math.hypot(v.x, v.y) < 1 && settled) return; // 停稳（elastic 界内恒等，pan 已对齐）
+                    requestAnimationFrame(step);
+                };
+                requestAnimationFrame(step);
+            }
+
+            applyZoom(z) {
+                appState.zoom = z;
+                this.game.ui.refreshZoomSlider(appState.zoom);
+                this.render();
+            }
+
+            // 按当前 zoom+pan 渲染
+            render() {
+                const z = appState.zoom, pan = appState.pan;
+                const t = `translate(${pan.x}px, ${pan.y}px) scale(${z})`;
+                this.game.renderer.boardBg.style.transform = t;
+                this.game.renderer.boardCanvas.style.transform = t;
+            }
+
+            zoomIn() { const a = this.scrollArea; this.setZoom(appState.zoom + 0.1, a.clientWidth / 2, a.clientHeight / 2); }
+            zoomOut() { const a = this.scrollArea; this.setZoom(appState.zoom - 0.1, a.clientWidth / 2, a.clientHeight / 2); }
+        }
+
+        // 用户界面类
+        class UI {
+            constructor(game) {
+                this.game = game;
+                // 侧面板 DOM 缓存
+                this.currentAction = document.getElementById('currentAction');
+                this.circleCount = document.getElementById('circleCount');
+                this.crossCount = document.getElementById('crossCount');
+                this.mixCount = document.getElementById('mixCount');
+                this.mainCircleCount = document.getElementById('mainCircleCount');
+                this.mainCrossCount = document.getElementById('mainCrossCount');
+                this.subCircleCount = document.getElementById('subCircleCount');
+                this.subCrossCount = document.getElementById('subCrossCount');
+                this.undoBtn = document.getElementById('undoBtn');
+                this.randomMapBtn = document.getElementById('randomMapBtn');
+                this.zoomSlider = document.getElementById('zoomSlider');
+                this.zoomFill = document.getElementById('zoomFill');
+                this.zoomThumb = document.getElementById('zoomThumb');
+                this.zoomValue = document.getElementById('zoomValue');
+                this.circleKill = document.getElementById('circleKill');
+                this.crossKill = document.getElementById('crossKill');
+                this.circleResources = document.getElementById('circleResources');
+                this.crossResources = document.getElementById('crossResources');
+                this.circleSubcity = document.getElementById('circleSubcity');
+                this.crossSubcity = document.getElementById('crossSubcity');
+                this.winnerText = document.getElementById('winnerText');
+                this.connectionStatus = document.getElementById('connectionStatus');
+                this.playerRole = document.getElementById('playerRole');
+                this.gameStatus = document.getElementById('gameStatus');
+                this.roomIdInput = document.getElementById('roomIdInput');
+                this.createRoomBtn = document.getElementById('createRoomBtn');
+                this.joinRoomBtn = document.getElementById('joinRoomBtn');
+                this.randomCitiesToggle = document.getElementById('randomCitiesToggle');
+                this.resourceToggle = document.getElementById('resourceToggle');
+                this.historyListEl = document.getElementById('history-list');
+            }
+
+            // 刷新侧面板：棋子/城池计数、当前操作、悔棋按钮、轮次状态
+            refreshPanel() {
+                const game = this.game;
+                const actionMap = { 'x-main': '建✕主城', 'o-main': '建◯主城', 'x-sub': '建副城', 'o-sub': '建副城', 'choose': '选先手', 'x-lay': '✕方置子', 'o-lay': '◯方置子', 'x-game': '✕方', 'o-game': '◯方' };
+                let circle = 0, cross = 0, mix = 0;
+                for (let y = 0; y < CONFIG.size; y++) {
+                    for (let x = 0; x < CONFIG.size; x++) {
+                        switch (game.state.grid[y][x].type) { case 'circle': circle++; break; case 'cross': cross++; break; case 'mix': mix++; break; }
+                    }
+                }
+                game.stats = { ...game.stats, circle, cross, mix };
+                this.currentAction.textContent = actionMap[game.state.buildPhase] || '';
+                const mainCross = game.state.mainCities.filter(city => city.owner === 'cross' && !city.lost).length;
+                const mainCircle = game.state.mainCities.filter(city => city.owner === 'circle' && !city.lost).length;
+                const subCircle = game.state.subCities.filter(city => city.occupied === 'circle' && !city.lost).length;
+                const subCross = game.state.subCities.filter(city => city.occupied === 'cross' && !city.lost).length;
+                this.circleCount.textContent = `◯ ${circle}`;
+                this.crossCount.textContent = `✕ ${cross}`;
+                this.mixCount.textContent = `⨂ ${mix}`;
+                this.mainCircleCount.textContent = `◯ ${mainCircle}`;
+                this.mainCrossCount.textContent = `✕ ${mainCross}`;
+                this.subCircleCount.textContent = `◯ ${subCircle}`;
+                this.subCrossCount.textContent = `✕ ${subCross}`;
+                this.undoBtn.disabled = game.state.history.length <= 1;
+            }
+
+            // 在线对战
+            refreshRoomState() {
+                const net = this.game.network;
+                this.createRoomBtn.disabled = net.roomState === 'creator';
+                this.createRoomBtn.textContent = net.roomState === 'joiner' ? '退出房间' : '创建房间';
+                this.joinRoomBtn.disabled = net.roomState === 'joiner';
+                this.joinRoomBtn.textContent = net.roomState === 'creator' ? '关闭房间' : '加入房间';
+                const roomId = net.roomId || '';
+                this.roomIdInput.value = roomId;
+                this.roomIdInput.disabled = !!roomId;
+            }
+            setConnection(state, addr) {
+                const map = { connected: [`${addr}`, '#4CAF50'], closed: ['未连接', '#f44336'], lost: ['连接断开', '#f44336'], failed: ['连接失败', '#f44336'] };
+                const [text, color] = map[state] || ['未连接', '#f44336'];
+                this.connectionStatus.textContent = text;
+                this.connectionStatus.style.color = color;
+            }
+            setGameStatus(status) {
+                const map = { ready: '准备中', 'waiting-opponent': '等待加入', 'opponent-gone': '对手断线，等待重连...', 'opponent-rejoined': '对手已重连', 'opponent-left': '对手已离开', closed: '房间已关闭', invalid: '房间已失效', 'your-turn': '轮到你', 'opponent-turn': '轮到对方', spectating: '观战中' };
+                this.gameStatus.textContent = map[status] || this.gameStatus.textContent;
+            }
+            setPlayerRole(role) {
+                const map = { none: '未分配', host: '房主', guest: '客人', 'host-waiting': '房主（等待对手）', 'host-rejoin': '房主（重新加入）', 'guest-sync': '客人（等待同步）', spectator: '旁观者' };
+                this.playerRole.textContent = map[role] || this.playerRole.textContent;
+            }
+            setRandomMapEnabled(enabled) { this.randomMapBtn.disabled = !enabled; }
+
+            // 全局通知：网络对局异步弹窗避免阻塞动作发送；单机同步弹窗
+            notify(msg) {
+                if (this.game.network.isNetworkGame) { setTimeout(() => window.alert(msg), 0); }
+                else { window.alert(msg); }
+            }
+            getRoomId() { return this.roomIdInput.value.trim(); }
+
+            // 棋盘状态
+            setMapButtonsEnabled(enabled) {
+                this.randomMapBtn.disabled = !enabled;
+                this.randomCitiesToggle.disabled = !enabled;
+            }
+            setResourceToggleEnabled(enabled) { this.resourceToggle.disabled = !enabled; }
+            setResourceToggleChecked(checked) { this.resourceToggle.checked = checked; }
+            isRandomMapEnabled() { return !this.randomMapBtn.disabled; }
+            isRandomCitiesChecked() { return this.randomCitiesToggle.checked; }
+            isResourceChecked() { return this.resourceToggle.checked; }
+            isResourceEditEnabled() { return this.resourceToggle.checked && !this.resourceToggle.disabled; }
+            resetBoardControls() {
+                this.setMapButtonsEnabled(true);
+                this.setResourceToggleEnabled(true);
+                this.setResourceToggleChecked(true);
+                this.randomCitiesToggle.checked = true;
+            }
+
+            // 战果统计窗口
+            refreshEndgameStats(stats) {
+                this.circleKill.textContent = `◯ ${stats.circleKill}`;
+                this.crossKill.textContent = `✕ ${stats.crossKill}`;
+                this.circleResources.textContent = `◯ ${stats.circleResources}`;
+                this.crossResources.textContent = `✕ ${stats.crossResources}`;
+                this.circleSubcity.textContent = `◯ ${stats.circleSubCityScore}`;
+                this.crossSubcity.textContent = `✕ ${stats.crossSubCityScore}`;
+                this.winnerText.textContent = stats.winner;
+            }
+            resetEndgameStats() {
+                this.refreshEndgameStats({ circleKill: 0, crossKill: 0, circleResources: 0, crossResources: 0, circleSubCityScore: 0, crossSubCityScore: 0, winner: '- 未结算 -' });
+            }
+
+            // 历史列表
+            formatHistoryEntry(action) {
+                if (!action || !action.opt) return '未知操作';
+                const opt = action.opt, x = action.x, y = action.y;
+                switch (opt) {
+                    case 'mainX': return `在(${x}, ${y})建✕主城`; case 'mainO': return `在(${x}, ${y})建◯主城`;
+                    case 'subX': return `在(${x}, ${y})建✕副城`; case 'subO': return `在(${x}, ${y})建◯副城`;
+                    case 'resources': return `资源点 (${(action.resources || []).length}个)`;
+                    case 'res': return `在(${x}, ${y})放置资源点`; case 'eptRes': return `在(${x}, ${y})移除资源点`;
+                    case 'layX': return `✕ 在(${x}, ${y})布子`; case 'layO': return `◯ 在(${x}, ${y})布子`;
+                    case 'choose': return `先手选择 ${action.player || action.firstPlayer || ''} 方`;
+                    case 'x-place': return `✕ 方走子到(${x}, ${y})`; case 'o-place': return `◯ 方走子到(${x}, ${y})`;
+                    case 'x-eat': return `✕ 方吃子于(${x}, ${y})`; case 'o-eat': return `◯ 方吃子于(${x}, ${y})`;
+                    case 'select': return `选中(${x}, ${y})`;
+                    case 'undo': return `请求悔棋`; case 'restart': return `请求重新开局`; case 'calculate': return `请求结算胜负`; case 'export': return `请求导出棋局`;
+                    default: return `${opt} ${x !== undefined && y !== undefined ? `(${x}, ${y})` : ''}`;
+                }
+            }
+            createHistoryItemElement(index, text) {
+                const item = document.createElement('div');
+                item.textContent = `${index}. ${text}`;
+                item.style.padding = '6px 8px';
+                item.style.borderBottom = '1px solid #eee';
+                item.style.cursor = 'pointer';
+                item.dataset.index = index;
+                item.addEventListener('click', (e) => this.handleHistoryItemClick(e));
+                return item;
+            }
+            appendChatMessage(text, from) {
+                if (!this.historyListEl) return;
+                const label = from === 'second_player' ? 'AI' : '对手';
+                const item = document.createElement('div');
+                item.textContent = `${label}: ${text}`;
+                item.style.padding = '6px 8px';
+                item.style.borderBottom = '1px solid #eee';
+                item.style.color = '#8b5a2b';
+                item.style.fontWeight = 'bold';
+                this.historyListEl.insertBefore(item, this.historyListEl.firstChild);
+                this.historyListEl.scrollTop = 0;
+            }
+            handleHistoryItemClick(e) {
+                const index = parseInt(e.target.dataset.index);
+                if (isNaN(index)) return;
+                this.game.renderer.flashAction(this.game.state.history[index]);
+            }
+            appendHistoryItem(action, index) {
+                if (!this.historyListEl) return;
+                this.historyListEl.insertBefore(this.createHistoryItemElement(index, this.formatHistoryEntry(action)), this.historyListEl.firstChild);
+                this.historyListEl.scrollTop = 0;
+            }
+            renderFullHistory() {
+                if (!this.historyListEl) return;
+                this.historyListEl.innerHTML = '';
+                for (let i = this.game.state.history.length - 1; i >= 0; i--) {
+                    this.historyListEl.appendChild(this.createHistoryItemElement(i, this.formatHistoryEntry(this.game.state.history[i])));
+                }
+                this.historyListEl.scrollTop = 0;
+            }
+        
+            // 缩放滑块
+            refreshZoomSlider(zoom) {
+                const percent = ((zoom - CONFIG.minZoom) / (CONFIG.maxZoom - CONFIG.minZoom)) * 100;
+                this.zoomFill.style.width = `${percent}%`;
+                this.zoomThumb.style.left = `${percent}%`;
+                this.zoomValue.textContent = `${Math.round(zoom * 100)}%`;
+            }
+        }
+
+        // 记录器类，历史数据管理
+        class Recorder {
+            constructor(game) {
+                this.game = game;
+            }
+
+            reset() {
+                this.game.ui.renderFullHistory();
+            }
+
+            updateStats() {
+                this.game.ui.refreshPanel();
+            }
+
+            saveHistory(action) {
+                this.game.state.history.push(action);
+                this.game.ui.appendHistoryItem(action, this.game.state.history.length - 1);
+            }
+
+            // 从历史重建棋盘状态（回放不写历史；悔棋/导入/网络同步共用）
+            replayHistory(stepCount) {
+                this.game.resetBoardState();
+                this.game.ui.setMapButtonsEnabled(true);
+                this.game.ui.setResourceToggleEnabled(true);
+                for (let i = 0; i <= stepCount; i++) {
+                    const action = this.game.state.history[i];
+                    if (!action) break;
+                    this.game.applyAction(action, false);
+                }
+            }
+        }
+
+        // 棋局历史压缩编解码（v7）：导出编码为紧凑数组，导入解码回对象；旧 v6 对象格式自动透传
+        const HISTORY_OPT_TO_CODE = { init:'i', res:'r', eptRes:'e', mainX:'mx', mainO:'mo', subX:'sx', subO:'so', layX:'lx', layO:'lo', 'x-place':'px', 'o-place':'po', 'x-eat':'ex', 'o-eat':'eo', choose:'c', resources:'s', select:'sl' };
+        const HISTORY_PLAYER_CODE = { cross:'x', circle:'o' };
+
+        // 文件管理类（导出/导入）
+        class FileManager {
+            constructor(game) {
+                this.game = game;
+            }
+
+            // 内部 history 对象 → 紧凑数组
+            encodeHistory(history) {
+                return history.map(a => {
+                    const code = HISTORY_OPT_TO_CODE[a.opt];
+                    switch (a.opt) {
+                        case 'init': return ['i'];
+                        case 'res': case 'eptRes': case 'mainX': case 'mainO': case 'subX': case 'subO': case 'layX': case 'layO':
+                            return [code, a.x, a.y];
+                        case 'x-place': case 'o-place': case 'x-eat': case 'o-eat':
+                            return [code, a.x, a.y, a.fromX, a.fromY];
+                        case 'choose':
+                            return ['c', HISTORY_PLAYER_CODE[a.player] || a.player, a.x, a.y];
+                        case 'resources':
+                            return ['s', a.resources.map(r => [r.x, r.y])];
+                        case 'select':
+                            return ['sl', a.x, a.y];
+                        default:
+                            return a; // 未知操作保持原样
+                    }
+                });
+            }
+
+            // 紧凑数组 → 内部 history 对象（数组格式解码；对象格式为旧 v6，直接透传）
+            decodeHistory(history) {
+                return history.map(a => {
+                    if (!Array.isArray(a)) return a;
+                    const [code, b, c, d, e] = a;
+                    switch (code) {
+                        case 'i': return { opt: 'init' };
+                        case 'r': return { opt: 'res', x: b, y: c };
+                        case 'e': return { opt: 'eptRes', x: b, y: c };
+                        case 'mx': return { opt: 'mainX', x: b, y: c };
+                        case 'mo': return { opt: 'mainO', x: b, y: c };
+                        case 'sx': return { opt: 'subX', x: b, y: c };
+                        case 'so': return { opt: 'subO', x: b, y: c };
+                        case 'lx': return { opt: 'layX', x: b, y: c };
+                        case 'lo': return { opt: 'layO', x: b, y: c };
+                        case 'px': return { opt: 'x-place', fromX: d, fromY: e, x: b, y: c };
+                        case 'po': return { opt: 'o-place', fromX: d, fromY: e, x: b, y: c };
+                        case 'ex': return { opt: 'x-eat', fromX: d, fromY: e, x: b, y: c };
+                        case 'eo': return { opt: 'o-eat', fromX: d, fromY: e, x: b, y: c };
+                        case 'c': return { opt: 'choose', player: b === 'x' ? 'cross' : b === 'o' ? 'circle' : b, x: c, y: d };
+                        case 's': return { opt: 'resources', resources: b.map(([x, y]) => ({ x, y })) };
+                        case 'sl': return { opt: 'select', x: b, y: c };
+                        default: return a;
+                    }
+                });
+            }
+
+            performExport() {
+                const exportData = { meta: { version: "7", timestamp: new Date().toISOString() }, history: this.encodeHistory(this.game.state.history) };
+                const jsonStr = JSON.stringify(exportData); const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+                const defaultBase = `占城棋_棋局${new Date().getTime()}`; let inputBase = prompt('请输入导出文件名：', defaultBase);
+                if (inputBase === null) return; inputBase = inputBase.trim(); if (inputBase === '') inputBase = defaultBase;
+                inputBase = inputBase.replace(/[\\\/:*?"<>|]/g, '_');
+                const fileName = inputBase.toLowerCase().endsWith('.json') ? inputBase : `${inputBase}.json`;
+                const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fileName;
+                a.rel = 'noopener'; a.style.display = 'none'; document.body.appendChild(a); a.click();
+                setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 30000);
+            }
+
+            importData() {
+                if (this.game.network.isNetworkGame) {
+                    this.game.ui.notify('网络对战中不能载入棋局');
+                    return;
+                }
+                const fileInput = document.createElement("input"); fileInput.type = "file"; fileInput.accept = ".json";
+                fileInput.onchange = (e) => {
+                    const file = e.target.files[0]; if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        try {
+                            const importData = JSON.parse(event.target.result);
+                            if (!this.validateImportData(importData)) { this.game.ui.notify("导入失败：文件格式错误或数据不完整！"); return; }
+                            this.restoreGameState(importData);
+                            this.game.renderer.initBoard(); this.game.renderer.drawBoard();
+                            this.game.recorder.updateStats(); this.game.ui.notify("棋局导入成功！");
+                        } catch (error) { console.error("导入解析失败：", error); this.game.ui.notify(`导入失败：${error.message}`); }
+                    };
+                    reader.readAsText(file);
+                };
+                fileInput.click();
+            }
+
+            validateImportData(data) { if (!data || !data.history) return false; return true; }
+
+            restoreGameState(data) {
+                this.game.state.history = this.decodeHistory(data.history || []);
+                this.game.recorder.replayHistory(this.game.state.history.length - 1);
+                this.game.renderer.clearFlashQueue();
+                this.game.ui.renderFullHistory();
+                const a = this.game.viewport.scrollArea;
+                this.game.viewport.setZoom(1, a.clientWidth / 2, a.clientHeight / 2);
+            }
+        }
+
+        // 网络通信类
+        class Network {
+            constructor(game) {
+                this.game = game;
+                this.ws = null;
+                this.isNetworkGame = false;
+                this.playerRole = null;
+                this.isMyTurn = false;
+                this.serverIp = null;
+                this.serverPort = null;
+                this.roomState = null;
+                this.isHost = false;
+                this.roomId = null;
+                this.opponentGone = false;
+                this.isSpectator = false; // 旁观者：只读看棋，禁言禁操作
+                this._intentionalClose = false;
+                this._reconnectTimer = null;
+            }
+
+            // 重置房间状态与身份显示
+            resetRoom() {
+                this.roomState = null;
+                this.isHost = false;
+                this.isNetworkGame = false;
+                this.isMyTurn = false;
+                this.playerRole = null;
+                this.roomId = null;
+                this.opponentGone = false;
+                this.isSpectator = false;
+                this.game.onRoomChanged();
+                this.game.onGameStatusChanged('ready');
+                this.game.onPlayerRoleChanged('none');
+                this.game.onRandomMapEnabledChanged(true);
+            }
+
+            connectToServer(onConnected) {
+                if (this.ws) { this.game.ui.notify('已经连接到服务器'); return; }
+                const input = prompt('请输入服务器IP及端口:', 'localhost:8080');
+                if (!input) return;
+                let ipPort = input.trim();
+                let serverIp = ipPort, port = 8080;
+                if (ipPort.includes(':')) {
+                    const parts = ipPort.split(':');
+                    serverIp = parts[0];
+                    port = parseInt(parts[1], 10) || 8080;
+                }
+                this.openSocket(serverIp, port, false, onConnected);
+            }
+
+            openSocket(serverIp, port, isReconnect = false, onConnected = null) {
+                this.serverIp = serverIp;
+                this.serverPort = port;
+                this._intentionalClose = false;
+                clearTimeout(this._reconnectTimer);
+                try {
+                    this.ws = new WebSocket(`ws://${serverIp}:${port}`);
+                    this.ws.onopen = () => {
+                        this.game.onConnectionChanged('connected', `${serverIp}:${port}`);
+                        if (onConnected) onConnected();
+                        // 断线重连后自动恢复房间
+                        if (this.roomId) { this.sendWs({ type: 'join_room', roomId: this.roomId }); }
+                    };
+                    this.ws.onmessage = (event) => { try { this.handleWebSocketMessage(JSON.parse(event.data)); } catch (error) { console.error('消息解析错误:', error); } };
+                    this.ws.onclose = () => {
+                        this.ws = null;
+                        if (this._intentionalClose) {
+                            this.game.onConnectionChanged('closed');
+                            this.resetRoom();
+                        } else if (this.serverIp) {
+                            // 非主动断开 → 3 秒后自动重连
+                            this.game.onConnectionChanged('lost');
+                            this._reconnectTimer = setTimeout(() => {
+                                if (!this._intentionalClose && !this.ws && this.serverIp) {
+                                    this.openSocket(this.serverIp, this.serverPort, true);
+                                }
+                            }, 3000);
+                        }
+                    };
+                    this.ws.onerror = (error) => { console.error('WebSocket错误:', error); };
+                } catch (error) { console.error('WebSocket连接失败:', error); this.game.onConnectionChanged('failed'); }
+            }
+
+            disconnectServer() {
+                if (!this.ws && !this.serverIp) { this.game.ui.notify('未连接到服务器'); return; }
+                if (!confirm('确定断开连接吗？')) return;
+                this._intentionalClose = true;
+                clearTimeout(this._reconnectTimer);
+                if (this.ws) { this.ws.close(); this.ws = null; }
+                this.resetRoom();
+                this.game.onConnectionChanged('closed');
+                this.serverIp = null; this.serverPort = null;
+            }
+
+            createRoom() {
+                if (this.roomState === 'joiner') { this.leaveRoom(); return; }
+                if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                    this.sendWs({ type: 'create_room' });
+                } else {
+                    // 首次需先建连，连接成功后自动发送
+                    this.connectToServer(() => this.sendWs({ type: 'create_room' }));
+                }
+            }
+
+            joinRoom() {
+                if (this.roomState === 'creator') { this.closeRoom(); return; }
+                const roomId = this.game.ui.getRoomId();
+                if (!roomId) { this.game.ui.notify('请输入房间ID'); return; }
+                if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                    this.sendWs({ type: 'join_room', roomId: roomId });
+                } else {
+                    // 首次需先建连，连接成功后自动发送
+                    this.connectToServer(() => this.sendWs({ type: 'join_room', roomId: roomId }));
+                }
+            }
+
+            closeRoom() {
+                if (!confirm('确定关闭当前房间吗？')) return;
+                this.sendWs({ type: 'close_room' });
+                this.resetRoom();
+            }
+
+            leaveRoom() {
+                this.sendWs({ type: 'leave_room' });
+                this.resetRoom();
+            }
+
+            // 统一的 WebSocket 发送入口（未连接时不发送）
+            sendWs(obj) {
+                if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                    this.ws.send(JSON.stringify(obj));
+                    return true;
+                }
+                return false;
+            }
+
+            sendGameAction(action) {
+                if (this.isSpectator) { this.game.ui.notify('旁观者不能下棋'); return false; }
+                return this.sendWs({ type: 'game_action', action: action });
+            }
+
+            handleWebSocketMessage(data) {
+                switch (data.type) {
+                    case 'room_created':
+                        this.roomState = 'creator';
+                        this.isHost = true;
+                        this.roomId = data.roomId;
+                        this.game.onRoomChanged();
+                        this.game.onGameStatusChanged('waiting-opponent');
+                        this.game.onPlayerRoleChanged('host-waiting');
+                        this.game.ui.notify(`房间创建成功！房间ID: ${data.roomId}`);
+                        break;
+                    case 'room_joined':
+                        this.roomId = data.roomId;
+                        if (data.isSpectator) {
+                            // 作为旁观者加入：只读观看，等 sync_state 拉取棋局
+                            this.roomState = 'joiner';
+                            this.isHost = false;
+                            this.isSpectator = true;
+                            this.isNetworkGame = true;
+                            this.playerRole = 'spectator';
+                            this.game.onRoomChanged();
+                            this.game.onGameStatusChanged('spectating');
+                            this.game.onPlayerRoleChanged('spectator');
+                            this.game.ui.notify(data.message || '已作为旁观者加入，等待棋局同步');
+                            break;
+                        }
+                        this.roomState = data.isHost ? 'creator' : 'joiner';
+                        this.isHost = data.isHost;
+                        this.game.onRoomChanged();
+                        this.game.onGameStatusChanged('ready');
+                        if (data.role) {
+                            // 断线重连已恢复原角色，直接显示身份
+                            this.playerRole = data.role; this.isNetworkGame = true;
+                            this.game.onPlayerRoleChanged(this.isHost ? 'host' : 'guest');
+                        } else {
+                            // 初次加入（角色待分配/同步）
+                            this.game.onPlayerRoleChanged(this.isHost ? 'host-rejoin' : 'guest-sync');
+                        }
+                        break;
+                    case 'player_joined':
+                        this.opponentGone = false; // 对手已加入，解除等待状态
+                        this.game.onGameStatusChanged('ready'); this.game.ui.notify('对手已加入');
+                        break;
+                    case 'opponent_disconnected':
+                        this.opponentGone = true;
+                        this.game.onGameStatusChanged('opponent-gone');
+                        break;
+                    case 'player_rejoined':
+                        this.opponentGone = false;
+                        this.game.onGameStatusChanged('opponent-rejoined');
+                        this.game.ui.notify('对手已重连');
+                        break;
+                    case 'spectator_joined':
+                        this.game.ui.notify(data.message || '有旁观者加入');
+                        break;
+                    case 'spectator_left':
+                        this.game.ui.notify(data.message || '有旁观者离开');
+                        break;
+                    case 'game_start': this.handleGameStart(data); break;
+                    case 'game_action': this.handleGameAction(data); break;
+                    case 'sync_request':
+                        if (this.isSpectator) break; // 旁观者不回复同步
+                        this.sendWs({ type: 'sync_response', history: this.game.state.history, isMyTurn: !this.isMyTurn });
+                        this.game.onGameStatusChanged(this.isMyTurn ? 'your-turn' : 'opponent-turn');
+                        break;
+                    case 'sync_state': this.handleSyncState(data); break;
+                    case 'chat':
+                        // 对手（AI）发来的消息：toast 提示 + 常驻显示在历史面板顶部
+                        this.game.ui.notify(data.message || '收到新消息');
+                        this.game.ui.appendChatMessage(data.message || '', data.from);
+                        break;
+                    case 'player_left':
+                        // 房间保留：对手离开，留在房间等待新玩家/对手重连
+                        this.game.ui.notify(data.message || '对手离开了游戏');
+                        this.opponentGone = true;
+                        this.game.onGameStatusChanged('opponent-left');
+                        break;
+                    case 'room_closed':
+                        // 房间已关闭：退出对战
+                        this.game.ui.notify(data.message || '房间已关闭');
+                        this.resetRoom();
+                        this.game.onGameStatusChanged('closed');
+                        break;
+                    case 'error':
+                        if (data.message === '房间不存在') {
+                            // 房间已过期（断线重连超时），停止恢复房间
+                            this.resetRoom();
+                            this.game.onGameStatusChanged('invalid');
+                            break;
+                        }
+                        this.game.ui.notify('错误: ' + data.message);
+                        break;
+                    default: break;
+                }
+            }
+
+            handleGameStart(data) {
+                this.playerRole = data.role;
+                this.isNetworkGame = true;
+                if (data.role === 'first_player') { this.isMyTurn = true; this.game.ui.notify('你是先手，请开始游戏'); } else {
+                    this.isMyTurn = false; this.game.ui.notify('你是后手，等待先手操作');
+                }
+                this.game.onPlayerRoleChanged(this.isHost ? 'host' : 'guest');
+                this.game.onGameStatusChanged(this.isMyTurn ? 'your-turn' : 'opponent-turn');
+            }
+
+            handleRequestReply(msg, replyOpt, onAgree, extraReplyFields = {}) {
+                if (confirm(msg)) {
+                    this.sendGameAction({ opt: replyOpt, reply: true, ...extraReplyFields });
+                    onAgree();
+                } else {
+                    this.sendGameAction({ opt: replyOpt, reply: false });
+                }
+            }
+
+            handleGameAction(data) {
+                const action = data.action;
+                if (!action || !action.opt) return;
+                if (this.isSpectator) {
+                    // 旁观者：悔棋/重开答复需同步本地棋盘，否则后续动作叠加在错误历史上；
+                    // 其余请求类（含 undo 征求同意）一律忽略，避免弹窗打扰
+                    if (action.opt === 'undo-reply') {
+                        if (action.reply) { this.game.performUndo(action.historyLength - 1); this.game.recorder.updateStats(); }
+                        return;
+                    }
+                    if (action.opt === 'restart-reply') {
+                        if (action.reply) { this.game.init(); this.game.recorder.updateStats(); }
+                        return;
+                    }
+                    if (['undo', 'restart', 'calculate', 'export', 'calculate-reply', 'export-reply'].includes(action.opt)) return;
+                }
+                switch (action.opt) {
+                    case 'undo':
+                        this.handleRequestReply('对手请求悔棋，是否同意？', 'undo-reply',
+                            () => { this.game.performUndo(action.historyLength - 1); this.isMyTurn = false; },
+                            { historyLength: action.historyLength });
+                        break;
+                    case 'undo-reply':
+                        if (action.reply) { this.game.performUndo(action.historyLength - 1); this.isMyTurn = true; this.game.recorder.updateStats(); } else { this.game.ui.notify('对手拒绝悔棋'); }
+                        break;
+                    case 'restart':
+                        this.handleRequestReply('对手请求重新开局，是否同意？', 'restart-reply',
+                            () => { this.game.init(); this.isMyTurn = this.playerRole === 'first_player'; this.game.recorder.updateStats(); });
+                        break;
+                    case 'restart-reply':
+                        if (action.reply) { this.game.init(); this.isMyTurn = this.playerRole === 'first_player'; this.game.recorder.updateStats(); } else { this.game.ui.notify('对手拒绝重新开局'); }
+                        break;
+                    case 'calculate':
+                        this.handleRequestReply('对手请求结算胜负，是否同意？', 'calculate-reply',
+                            () => { this.game.actionProcessor.calculateEndgame(); });
+                        break;
+                    case 'calculate-reply':
+                        if (action.reply) { this.game.actionProcessor.calculateEndgame(); } else { this.game.ui.notify('对手拒绝结算胜负'); }
+                        break;
+                    case 'export':
+                        this.handleRequestReply('对手请求导出棋局，是否同意？', 'export-reply',
+                            () => { this.game.fileManager.performExport(); });
+                        break;
+                    case 'export-reply':
+                        if (action.reply) { this.game.fileManager.performExport(); } else { this.game.ui.notify('对手拒绝导出棋局'); }
+                        break;
+                    default:
+                        // 棋盘动作统一走 applyAction；此处只维护网络专属的回合归属
+                        this.game.applyAction(action, true);
+                        if (!this.isSpectator) {
+                            if (['mainX', 'mainO', 'subX', 'subO', 'layX', 'choose', 'select'].includes(action.opt)) {
+                                this.isMyTurn = false;
+                            } else if (['layO', 'x-place', 'o-place', 'x-eat', 'o-eat'].includes(action.opt)) {
+                                this.isMyTurn = true;
+                            }
+                        }
+                        this.game.recorder.updateStats();
+                        break;
+                }
+                this.game.renderer.flashAction(action, true);
+                this.game.onGameStatusChanged(this.isSpectator ? 'spectating' : (this.isMyTurn ? 'your-turn' : 'opponent-turn'));
+            }
+
+            handleSyncState(data) {
+                if (data.history) { this.game.state.history = data.history; this.game.recorder.replayHistory(this.game.state.history.length - 1); }
+                if (data.isMyTurn !== undefined && !this.isSpectator) this.isMyTurn = data.isMyTurn;
+                this.isNetworkGame = true;
+                this.game.ui.renderFullHistory();
+                this.game.renderer.initBoard(); this.game.renderer.drawBoard();
+                this.game.recorder.updateStats();
+                // 同步完成，恢复正常状态显示（清除"等待同步"）
+                if (this.isSpectator) {
+                    this.game.onPlayerRoleChanged('spectator');
+                    this.game.onGameStatusChanged('spectating');
+                } else {
+                    this.game.onPlayerRoleChanged(this.isHost ? 'host' : 'guest');
+                    this.game.onGameStatusChanged(this.isMyTurn ? 'your-turn' : 'opponent-turn');
+                }
+            }
+        }
+
+        // 创建全局游戏实例
+        let game;
+        window.onload = function() {
+            game = new Game();
+        };
+    </script>
+</body>
+</html>

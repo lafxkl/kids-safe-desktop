@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>&#21333;&#20154;&#31726;&#29699;</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="basketball.css">
+  </head>
+  <body>
+    <main class="basketball-shell">
+      <section class="basketball-panel" aria-label="&#21333;&#20154;&#31726;&#29699;&#28216;&#25103;">
+        <header class="hud">
+          <div>
+            <h1>&#21333;&#20154;&#31726;&#29699;</h1>
+            <p id="statusText">&#25302;&#21160;&#30644;&#20934;&#65292;&#26494;&#25163;&#25237;&#31726;&#12290;60 &#31186;&#20869;&#30475;&#33021;&#25343;&#22810;&#23569;&#20998;&#12290;</p>
+          </div>
+          <div class="stats" aria-live="polite">
+            <span id="scoreText">&#24471;&#20998; 0</span>
+            <span id="timeText">&#26102;&#38388; 60</span>
+            <span id="streakText">&#36830;&#36827; 0</span>
+          </div>
+        </header>
+
+        <div class="court-wrap">
+          <canvas id="court" width="960" height="540" aria-label="&#31726;&#29699;&#22330;"></canvas>
+          <div class="key-strip" aria-hidden="true">
+            <span>&#40736;&#26631;&#25302;&#21160;</span>
+            <span>Space</span>
+            <span>R</span>
+          </div>
+        </div>
+
+        <div class="controls" aria-label="&#31726;&#29699;&#25805;&#20316;">
+          <button id="aimLeftBtn" class="control-btn" data-action="left" type="button">&#21521;&#24038;</button>
+          <button id="aimRightBtn" class="control-btn" data-action="right" type="button">&#21521;&#21491;</button>
+          <button id="shootBtn" type="button">&#25237;&#31726;</button>
+          <button id="restartBtn" type="button">&#37325;&#24320;</button>
+        </div>
+
+        <div class="actions">
+          <a href="index.html">&#22238;&#21040;&#28216;&#25103;&#21512;&#38598;</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="basketball.js"></script>
+  </body>
+</html>

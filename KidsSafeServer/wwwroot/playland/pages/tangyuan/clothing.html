@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>&#27748;&#22278;&#26381;&#35013;&#24215;</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="clothing.css">
+  </head>
+  <body>
+    <main class="clothing-shell">
+      <section class="atelier" aria-label="&#20570;&#34915;&#26381;&#28216;&#25103;">
+        <header class="topbar">
+          <div>
+            <h1>&#27748;&#22278;&#26381;&#35013;&#24215;</h1>
+            <p id="roundText">&#31532; 1 &#21333;</p>
+          </div>
+          <nav class="links" aria-label="&#28216;&#25103;&#20999;&#25442;">
+            <a href="index.html">&#38383;&#20851;</a>
+            <a href="makeup.html">&#23567;&#29483;&#21270;&#22918;</a>
+            <a href="draw.html">&#38543;&#26426;&#30011;&#30011;</a>
+          </nav>
+        </header>
+
+        <section class="scorebar" aria-label="&#29366;&#24577;">
+          <div>
+            <span>&#26102;&#38388;</span>
+            <strong id="timeText">120</strong>
+          </div>
+          <div>
+            <span>&#25910;&#20837;</span>
+            <strong id="coinText">0</strong>
+          </div>
+          <div>
+            <span>&#25163;&#33402;</span>
+            <strong id="skillText">0</strong>
+          </div>
+          <div>
+            <span>&#36830;&#32988;</span>
+            <strong id="comboText">0</strong>
+          </div>
+        </section>
+
+        <section class="workshop">
+          <aside class="orders" aria-label="&#23458;&#20154;&#35746;&#21333;">
+            <h2>&#20170;&#26085;&#35746;&#21333;</h2>
+            <div id="orderCards" class="order-cards"></div>
+            <button id="newGameBtn" class="wide-btn" type="button">&#37325;&#26032;&#24320;&#22987;</button>
+          </aside>
+
+          <div class="preview-wrap">
+            <canvas id="clothingCanvas" width="900" height="760" aria-label="&#26381;&#35013;&#35774;&#35745;&#30011;&#38754;"></canvas>
+            <div class="sew-meter" aria-label="&#32541;&#32427;&#25163;&#24863;">
+              <span id="meterNeedle"></span>
+              <div class="meter-good"></div>
+            </div>
+            <p id="messageText" class="message" aria-live="polite">&#36873;&#19968;&#24352;&#35746;&#21333;&#65292;&#20877;&#24320;&#22987;&#20570;&#34915;&#26381;&#12290;</p>
+          </div>
+
+          <aside class="tools" aria-label="&#26381;&#35013;&#24037;&#20855;">
+            <div class="tool-group">
+              <h2>&#27454;&#24335;</h2>
+              <div id="styleTools" class="button-grid"></div>
+            </div>
+
+            <div class="tool-group">
+              <h2>&#24067;&#26009;&#39068;&#33394;</h2>
+              <div id="colorTools" class="swatches"></div>
+            </div>
+
+            <div class="tool-group">
+              <h2>&#33457;&#32441;</h2>
+              <div id="patternTools" class="button-grid"></div>
+            </div>
+
+            <div class="tool-group">
+              <h2>&#35013;&#39280;</h2>
+              <div id="trimTools" class="button-grid"></div>
+            </div>
+
+            <div class="process">
+              <button id="cutBtn" type="button">&#35009;&#21098;</button>
+              <button id="sewBtn" type="button">&#32541;&#21046;</button>
+              <button id="deliverBtn" type="button">&#20132;&#20184;</button>
+            </div>
+          </aside>
+        </section>
+      </section>
+    </main>
+
+    <script src="clothing.js"></script>
+  </body>
+</html>

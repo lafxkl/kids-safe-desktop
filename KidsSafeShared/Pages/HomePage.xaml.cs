@@ -42,7 +42,28 @@ public partial class HomePage : ContentPage
         // 按当前时间重算护眼遮罩（定时护眼可能跨入/跨出生效时段）
         EyeCare.Refresh();
         _vm.RefreshEyeCare();
+
+        // 服务端有新版本就提醒一次（放在最后、再等几秒，别跟启动抢带宽和屏幕）
+        _ = PromptUpdateAsync();
     }
+
+    /// <summary>启动后的版本提醒：延迟几秒再问，失败不打扰。</summary>
+    private async Task PromptUpdateAsync()
+    {
+        if (_updatePrompted) return;
+        _updatePrompted = true;
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(6));
+            await UpdatePrompter.PromptIfNeededAsync(this);
+        }
+        catch (Exception ex)
+        {
+            AppLog.W("更新提醒", "首页检查更新失败（已忽略）", ex);
+        }
+    }
+
+    private static bool _updatePrompted;
 
     private static bool _ttsProbed;
 
@@ -121,12 +142,14 @@ public partial class HomePage : ContentPage
         _launcherItems.Clear();
 
         // 内置功能（手机桌面式图标 + 名称）
-        // 游戏乐园：内置小游戏 + 15 款网页小游戏合并为同一个入口（分类在大厅里切换）
+        // 游戏乐园：内置小游戏 + 18 个网页游戏入口合并为同一个入口（分类在大厅里切换）
         AddBuiltIn("🎮", "游戏乐园", "#7E57C2", () => Nav(new GamesHubPage()));
         AddBuiltIn("🎵", "听一听", "#FF8A65", () => Nav(new MediaHubPage()));
         AddBuiltIn("🛡️", "安全知识", "#E53935", () => Nav(new SafetyKnowledgePage()));
         AddBuiltIn("📚", "口诀乐园", "#8E24AA", () => Nav(new MathRhymesPage()));
         AddBuiltIn("📖", "学习天地", "#29B6F6", () => Nav(new LearnWorldPage()));
+        // 题库练习：题在家长服务器上，孩子只做题、看解析；错题本自动收
+        AddBuiltIn("✏️", "题库练习", "#2563EB", () => Nav(new PscgPage()));
         AddBuiltIn("📕", "电子课本", "#00897B", () => Nav(new TextbookShelfPage()));
         AddBuiltIn("📜", "古诗学习", "#8D6E63", () => Nav(new PoemWorldPage()));
         AddBuiltIn("🌙", "星夜故事屋", "#3F51B5", () => Nav(new StoryHousePage()));

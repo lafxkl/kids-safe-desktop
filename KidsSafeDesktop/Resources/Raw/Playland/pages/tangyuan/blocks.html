@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>猫咪搭方块</title>
+    <link rel="stylesheet" href="blocks.css">
+  </head>
+  <body>
+    <main class="blocks-shell">
+      <section class="blocks-panel" aria-label="猫咪搭方块游戏">
+        <div class="topbar">
+          <div>
+            <h1>猫咪搭方块</h1>
+            <p id="tipText">搭稳方块，帮汤圆盖高高的塔</p>
+          </div>
+          <div class="stats">
+            <span id="scoreText">分数 0</span>
+            <span id="levelText">第 1 关</span>
+            <span id="goalText">目标 6 层</span>
+          </div>
+        </div>
+
+        <canvas id="blocksGame" width="960" height="540" aria-label="搭方块游戏画面"></canvas>
+
+        <div class="controls">
+          <button id="leftBtn" type="button">←</button>
+          <button id="dropBtn" type="button">落下</button>
+          <button id="rightBtn" type="button">→</button>
+          <button id="restartBtn" type="button">重来</button>
+          <a href="index.html">闯关</a>
+          <a href="makeup.html">化妆</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="blocks.js"></script>
+  </body>
+</html>

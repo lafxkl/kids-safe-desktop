@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>烟花小镇</title>
+    <link rel="stylesheet" href="fireworks.css">
+  </head>
+  <body>
+    <main class="fireworks-shell">
+      <section class="fireworks-panel" aria-label="烟花小镇游戏">
+        <div class="topbar">
+          <div>
+            <h1>烟花小镇</h1>
+            <p id="tipText">点击夜空，给小镇放一朵烟花</p>
+          </div>
+          <div class="stats">
+            <span id="starText">星星 0</span>
+            <span id="showText">烟花秀 关闭</span>
+          </div>
+        </div>
+
+        <canvas id="fireworksCanvas" width="960" height="540" aria-label="烟花小镇画面"></canvas>
+
+        <div class="controls">
+          <button id="showBtn" type="button">烟花秀</button>
+          <button id="randomBtn" type="button">随机</button>
+          <button id="clearBtn" type="button">清空</button>
+          <select id="shapeSelect" aria-label="烟花形状">
+            <option value="circle">圆形</option>
+            <option value="heart">爱心</option>
+            <option value="star">星星</option>
+            <option value="ring">圆环</option>
+          </select>
+          <select id="colorSelect" aria-label="烟花颜色">
+            <option value="rainbow">彩虹</option>
+            <option value="gold">金色</option>
+            <option value="pink">粉色</option>
+            <option value="blue">蓝色</option>
+            <option value="green">绿色</option>
+          </select>
+          <a href="index.html">首页</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="fireworks.js"></script>
+  </body>
+</html>

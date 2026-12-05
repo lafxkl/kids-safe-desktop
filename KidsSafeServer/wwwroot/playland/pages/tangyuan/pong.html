@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>&#21333;&#20154;&#20050;&#20051;&#29699;</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="pong.css">
+  </head>
+  <body>
+    <main class="pong-shell">
+      <section class="pong-panel" aria-label="&#21333;&#20154;&#20050;&#20051;&#29699;&#28216;&#25103;">
+        <header class="hud">
+          <div>
+            <h1>&#21333;&#20154;&#20050;&#20051;&#29699;</h1>
+            <p id="statusText">&#19978;&#19979;&#31227;&#21160;&#29699;&#25293;&#65292;&#25509;&#20303;&#26469;&#29699;&#65292;&#20808;&#21040; 11 &#20998;&#32988;&#21033;&#12290;</p>
+          </div>
+          <div class="stats" aria-live="polite">
+            <span id="scoreText">0 : 0</span>
+            <span id="rallyText">&#22238;&#21512; 0</span>
+            <span id="speedText">&#29699;&#36895; 1.0x</span>
+          </div>
+        </header>
+
+        <div class="arena">
+          <canvas id="table" width="960" height="540" aria-label="&#20050;&#20051;&#29699;&#26700;"></canvas>
+          <div class="key-strip" aria-hidden="true">
+            <span>W / &#8593;</span>
+            <span>S / &#8595;</span>
+            <span>Space</span>
+            <span>R</span>
+          </div>
+        </div>
+
+        <div class="controls" aria-label="&#20050;&#20051;&#29699;&#25805;&#20316;">
+          <button class="control-btn" data-key="up" type="button">&#21521;&#19978;</button>
+          <button class="control-btn" data-key="down" type="button">&#21521;&#19979;</button>
+          <button id="serveBtn" type="button">&#21457;&#29699;</button>
+          <button id="pauseBtn" type="button">&#26242;&#20572;</button>
+        </div>
+
+        <div class="actions">
+          <button id="restartBtn" type="button">&#37325;&#24320;&#27604;&#36187;</button>
+          <a href="index.html">&#22238;&#21040;&#28216;&#25103;&#21512;&#38598;</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="pong.js"></script>
+  </body>
+</html>

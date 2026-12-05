@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>小猫大胃王比赛</title>
+    <link rel="stylesheet" href="eating.css">
+  </head>
+  <body>
+    <main class="eating-shell">
+      <section class="eating-panel" aria-label="小猫大胃王比赛游戏">
+        <div class="topbar">
+          <div>
+            <h1>小猫大胃王比赛</h1>
+            <p id="tipText">橘猫按 F，蓝猫按 L，食物到嘴边就开吃</p>
+          </div>
+          <div class="stats">
+            <span id="p1Text">橘猫 0</span>
+            <span id="p2Text">蓝猫 0</span>
+            <span id="timeText">45 秒</span>
+          </div>
+        </div>
+
+        <canvas id="eatingGame" width="960" height="540" aria-label="大胃王比赛画面"></canvas>
+
+        <div class="controls">
+          <button id="startBtn" type="button">开始</button>
+          <button id="p1EatBtn" type="button">橘猫吃 F</button>
+          <button id="p2EatBtn" type="button">蓝猫吃 L</button>
+          <button id="restartBtn" type="button">重来</button>
+          <a href="index.html">首页</a>
+          <a href="duo.html">双人</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="eating.js"></script>
+  </body>
+</html>

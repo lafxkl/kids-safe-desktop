@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>题库管理 · 拾光儿童守护</title>
+<style>
+  :root {
+    --brand: #2563eb; --ink: #0f172a; --ink2: #475569; --line: #e2e8f0;
+    --bg: #f5f7fb; --ok: #16a34a; --bad: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; padding: 18px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  .muted { color: var(--ink2); font-size: 13px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 15px; margin-bottom: 12px; color: var(--ink2); font-weight: 600; }
+  .grid { display: grid; gap: 12px; }
+  .stats { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+  .stat { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .stat b { display: block; font-size: 22px; color: var(--brand); }
+  .stat span { font-size: 12px; color: var(--ink2); }
+  input, select, textarea {
+    width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px;
+    font: inherit; color: var(--ink); background: #fff;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #bfdbfe; border-color: var(--brand); }
+  textarea { min-height: 150px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  label { display: block; font-size: 12px; color: var(--ink2); margin-bottom: 4px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  button {
+    border: 0; border-radius: 10px; padding: 9px 16px; font: inherit; cursor: pointer;
+    background: var(--brand); color: #fff;
+  }
+  button.ghost { background: #fff; color: var(--ink2); border: 1px solid var(--line); }
+  button.mini { padding: 5px 10px; font-size: 12px; }
+  button.danger { background: #fee2e2; color: var(--bad); }
+  button:disabled { opacity: .55; cursor: default; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--ink2); font-weight: 600; background: #fafbfc; }
+  td.stem { max-width: 460px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; background: #eff6ff; color: #1d4ed8; }
+  .pill.g { background: #ecfdf5; color: #047857; }
+  .hide { display: none !important; }
+  .flex { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .right { margin-left: auto; }
+  #login { max-width: 420px; margin: 12vh auto 0; }
+  .msg { font-size: 12px; color: var(--ink2); min-height: 18px; }
+  .msg.err { color: var(--bad); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 登录 -->
+  <div class="card hide" id="login">
+    <h1>题库管理</h1>
+    <p class="muted" style="margin:8px 0 14px">
+      输入管理密钥（服务器 <code>appsettings.json</code> 里的 <code>Feedback:AdminKey</code>，
+      和「反馈管理」页是同一把钥匙）。
+    </p>
+    <label>管理密钥</label>
+    <input type="password" id="key-input" placeholder="粘贴密钥后回车">
+    <div class="msg err" id="login-msg" style="margin:8px 0"></div>
+    <button onclick="login()">进入</button>
+  </div>
+
+  <!-- 主体 -->
+  <div id="main" class="hide">
+    <div class="flex" style="margin-bottom:12px">
+      <div>
+        <h1>题库管理</h1>
+        <p class="muted">这里改的题，孩子那台设备的「题库练习」下一次抽题就能看到。</p>
+      </div>
+      <button class="ghost right" onclick="logout()">退出</button>
+    </div>
+
+    <!-- 统计 -->
+    <div class="card">
+      <h2>总览</h2>
+      <div class="grid stats" id="stats"></div>
+    </div>
+
+    <!-- 新增 / 编辑 -->
+    <div class="card">
+      <h2 id="form-title">新增题目</h2>
+      <div class="grid">
+        <div class="row">
+          <div>
+            <label>科目</label>
+            <input id="f-subject" list="subject-list" placeholder="语文 / 数学 / 英语 / 科学 / 通用">
+            <datalist id="subject-list"></datalist>
+          </div>
+          <div>
+            <label>年级（0 = 不分年级）</label>
+            <input id="f-grade" type="number" min="0" max="6" value="0">
+          </div>
+          <div>
+            <label>题型</label>
+            <select id="f-type">
+              <option value="single">单选题</option>
+              <option value="multiple">多选题</option>
+              <option value="judge">判断题</option>
+              <option value="fill">填空题</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label>题干</label>
+          <input id="f-stem" placeholder="例：8 + 7 = ?">
+        </div>
+
+        <div class="row" id="opt-row">
+          <div><label>选项 A</label><input id="f-a"></div>
+          <div><label>选项 B</label><input id="f-b"></div>
+          <div><label>选项 C</label><input id="f-c"></div>
+          <div><label>选项 D</label><input id="f-d"></div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>答案（单选写 A；多选写 ABC；判断 A=对 B=错；填空写原文）</label>
+            <input id="f-answer" placeholder="A">
+          </div>
+          <div>
+            <label>标签（可选，逗号分隔）</label>
+            <input id="f-tags" placeholder="乘法口诀,二年级上">
+          </div>
+        </div>
+
+        <div>
+          <label>解析（可选，答完给孩子看的一句话）</label>
+          <input id="f-analysis" placeholder="8 凑十需要 2，7 拆成 2 和 5，10 + 5 = 15。">
+        </div>
+
+        <div class="flex">
+          <button onclick="save()" id="btn-save">保存</button>
+          <button class="ghost" onclick="resetForm()">清空</button>
+          <span class="msg err" id="form-msg"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 列表 -->
+    <div class="card">
+      <h2>题库（<span id="total">0</span> 道）</h2>
+      <div class="flex" style="margin-bottom:10px">
+        <input id="q-search" placeholder="搜题干或标签" style="max-width:260px" onkeydown="if(event.key==='Enter')loadList(1)">
+        <select id="q-subject" style="max-width:140px" onchange="loadList(1)">
+          <option value="全部">全部科目</option>
+        </select>
+        <button class="ghost" onclick="loadList(1)">查询</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th style="width:70px">科目</th><th style="width:60px">年级</th><th>题干</th><th style="width:90px">答案</th><th style="width:120px">操作</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="flex" style="margin-top:10px">
+        <button class="ghost mini" onclick="loadList(page-1)">上一页</button>
+        <span class="muted" id="page-info"></span>
+        <button class="ghost mini" onclick="loadList(page+1)">下一页</button>
+      </div>
+    </div>
+
+    <!-- 批量导入 -->
+    <div class="card">
+      <h2>批量导入</h2>
+      <p class="muted" style="margin-bottom:8px">
+        支持两种格式：<b>CSV / TSV</b>（一行一题，可从 Excel 直接粘贴）或 <b>JSON 数组</b>。
+        题目的 Id 由「科目+年级+题干」算出来，同一道题重复导入不会存两份。
+      </p>
+      <textarea id="import-text" placeholder="科目,年级,题型,题干,选项A,选项B,选项C,选项D,答案,解析,标签"></textarea>
+      <div class="flex" style="margin-top:10px">
+        <button onclick="doImport(false)">追加导入</button>
+        <button class="ghost" onclick="fillSample()">填入示例</button>
+        <button class="ghost" onclick="exportJson()">导出全部题目</button>
+        <label style="display:flex;gap:6px;align-items:center;margin-left:auto;width:auto">
+          <input type="checkbox" id="import-replace" style="width:auto"> 先清空再导入（危险）
+        </label>
+      </div>
+      <div class="msg" id="import-msg" style="margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = localStorage.getItem('pscg.adminKey') || '';
+  var page = 1, pageSize = 20, editingId = '';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function api(path, options) {
+    options = options || {};
+    options.headers = Object.assign({ 'X-Admin-Key': KEY }, options.headers || {});
+    return fetch(path, options).then(function (r) {
+      if (r.status === 401) { logout(); throw new Error('密钥不对或已失效'); }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  window.login = function () {
+    var v = $('key-input').value.trim();
+    if (!v) { $('login-msg').textContent = '先填密钥'; return; }
+    KEY = v;
+    api('/api/pscg/admin/stats').then(function () {
+      localStorage.setItem('pscg.adminKey', KEY);
+      enter();
+    }).catch(function (e) {
+      $('login-msg').textContent = e.message === 'HTTP 401' ? '密钥不对' : ('连不上服务端：' + e.message);
+    });
+  };
+
+  window.logout = function () {
+    localStorage.removeItem('pscg.adminKey');
+    KEY = '';
+    $('main').classList.add('hide');
+    $('login').classList.remove('hide');
+  };
+
+  function enter() {
+    $('login').classList.add('hide');
+    $('main').classList.remove('hide');
+    loadStats();
+    loadList(1);
+  }
+
+  $('key-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+
+  // ── 统计 ──
+  function loadStats() {
+    api('/api/pscg/admin/stats').then(function (d) {
+      if (!d || !d.ok) return;
+      var box = $('stats');
+      box.innerHTML = '';
+      [
+        { k: '题目', v: d.questions },
+        { k: '使用设备', v: d.devices },
+        { k: '累计答题', v: d.answers },
+        { k: '总正确率', v: d.accuracy + '%' },
+        { k: '近 7 天作答', v: d.last7days }
+      ].forEach(function (it) {
+        var div = document.createElement('div');
+        div.className = 'stat';
+        div.innerHTML = '<b>' + esc(it.v) + '</b><span>' + esc(it.k) + '</span>';
+        box.appendChild(div);
+      });
+
+      var sel = $('q-subject');
+      var dl = $('subject-list');
+      var cur = sel.value;
+      sel.innerHTML = '<option value="全部">全部科目</option>';
+      dl.innerHTML = '';
+      (d.bySubject || []).forEach(function (s) {
+        var o = document.createElement('option');
+        o.value = s.name; o.textContent = s.name + '（' + s.questions + '）';
+        sel.appendChild(o);
+
+        var opt = document.createElement('option');
+        opt.value = s.name;
+        dl.appendChild(opt);
+      });
+      sel.value = cur || '全部';
+    }).catch(function () {});
+  }
+
+  // ── 列表 ──
+  window.loadList = function (p) {
+    if (p < 1) return;
+    page = p;
+    var kw = $('q-search').value.trim();
+    var sub = $('q-subject').value;
+    var url = '/api/pscg/admin/questions?page=' + p + '&size=' + pageSize +
+              '&keyword=' + encodeURIComponent(kw) + '&subject=' + encodeURIComponent(sub);
+
+    api(url).then(function (d) {
+      if (!d || !d.ok) return;
+      $('total').textContent = d.total;
+
+      var tb = $('tbody');
+      tb.innerHTML = '';
+      if (!d.items.length) {
+        tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">没有符合条件的题目</td></tr>';
+      }
+      d.items.forEach(function (q) {
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td><span class="pill">' + esc(q.subject) + '</span></td>' +
+          '<td>' + (q.grade ? q.grade + ' 年级' : '—') + '</td>' +
+          '<td class="stem">' + esc(q.stem) +
+            '<div class="muted">' + typeName(q.type) + ' · 答案 ' + esc(q.answer) + '</div></td>' +
+          '<td>' + esc(q.answer) + '</td>' +
+          '<td><button class="ghost mini" data-act="edit">编辑</button> ' +
+              '<button class="danger mini" data-act="del">删除</button></td>';
+
+        tr.querySelector('[data-act="edit"]').onclick = function () { edit(q); };
+        tr.querySelector('[data-act="del"]').onclick = function () { del(q); };
+        tb.appendChild(tr);
+      });
+
+      var pages = Math.max(1, Math.ceil(d.total / pageSize));
+      $('page-info').textContent = '第 ' + d.page + ' / ' + pages + ' 页';
+    }).catch(function (e) { console.warn(e); });
+  };
+
+  // ── 表单 ──
+  function edit(q) {
+    editingId = q.id;
+    $('form-title').textContent = '编辑题目（' + q.id + '）';
+    $('f-subject').value = q.subject || '';
+    $('f-grade').value = q.grade || 0;
+    $('f-type').value = q.type || 'single';
+    $('f-stem').value = q.stem || '';
+    $('f-answer').value = q.answer || '';
+    $('f-tags').value = q.tags || '';
+    $('f-analysis').value = q.analysis || '';
+
+    var opts = q.options || [];
+    ['a', 'b', 'c', 'd'].forEach(function (k, i) {
+      $('f-' + k).value = opts[i] ? opts[i].text : '';
+    });
+    syncType();
+    $('f-stem').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  window.resetForm = function () {
+    editingId = '';
+    $('form-title').textContent = '新增题目';
+    ['f-subject', 'f-stem', 'f-answer', 'f-tags', 'f-analysis', 'f-a', 'f-b', 'f-c', 'f-d']
+      .forEach(function (id) { $(id).value = ''; });
+    $('f-grade').value = 0;
+    $('f-type').value = 'single';
+    $('form-msg').textContent = '';
+    syncType();
+  };
+
+  function syncType() {
+    var t = $('f-type').value;
+    $('opt-row').classList.toggle('hide', t === 'fill');
+    if (t === 'judge') {
+      ['f-a', 'f-b', 'f-c', 'f-d'].forEach(function (id) { $(id).disabled = true; });
+      $('f-a').placeholder = '对（固定）';
+      $('f-b').placeholder = '错（固定）';
+    } else {
+      ['f-a', 'f-b', 'f-c', 'f-d'].forEach(function (id) { $(id).disabled = false; });
+    }
+  }
+  $('f-type').addEventListener('change', syncType);
+
+  window.save = function () {
+    var t = $('f-type').value;
+    var options = [];
+    if (t !== 'fill' && t !== 'judge') {
+      ['a', 'b', 'c', 'd'].forEach(function (k, i) {
+        var v = $('f-' + k).value.trim();
+        if (v) options.push({ key: String.fromCharCode(65 + i), text: v });
+      });
+    }
+
+    var body = {
+      id: editingId,
+      subject: $('f-subject').value.trim(),
+      grade: parseInt($('f-grade').value, 10) || 0,
+      type: t,
+      stem: $('f-stem').value.trim(),
+      options: options,
+      answer: $('f-answer').value.trim(),
+      analysis: $('f-analysis').value.trim(),
+      tags: $('f-tags').value.trim()
+    };
+
+    if (!body.stem) { $('form-msg').textContent = '题干不能为空'; return; }
+
+    api('/api/pscg/admin/questions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (d) {
+      if (!d || !d.ok) { $('form-msg').textContent = d && d.error ? d.error : '保存失败'; return; }
+      $('form-msg').textContent = '';
+      resetForm();
+      loadStats();
+      loadList(page);
+    }).catch(function (e) { $('form-msg').textContent = '保存失败：' + e.message; });
+  };
+
+  function del(q) {
+    if (!confirm('删除这道题？\n\n' + q.stem)) return;
+    api('/api/pscg/admin/questions/' + encodeURIComponent(q.id), { method: 'DELETE' })
+      .then(function (d) {
+        if (d && d.ok) { loadStats(); loadList(page); }
+        else alert('删除失败');
+      }).catch(function (e) { alert('删除失败：' + e.message); });
+  }
+
+  // ── 导入 / 导出 ──
+  window.fillSample = function () {
+    // 用数组拼而不是手写一整串：CSV 里少一个逗号就会错列，
+    // 这个示例是家长照抄的模板，必须每一行都正好对上表头。
+    var rows = [
+      ['科目', '年级', '题型', '题干', '选项A', '选项B', '选项C', '选项D', '答案', '解析', '标签'],
+      ['数学', '2', 'single', '6 × 7 = ?', '36', '42', '48', '56', 'B', '六七四十二，所以 6×7=42', '乘法口诀'],
+      ['语文', '1', 'judge', '「一去二三里」是古诗。', '', '', '', '', 'A', '邵雍《山村咏怀》，讲的是从一到十的数字。', '古诗'],
+      ['英语', '3', 'fill', '「书」的英文是____。', '', '', '', '', 'book', 'book 是书；复数是 books。', '单词']
+    ];
+    $('import-text').value = rows.map(function (r) { return r.join(','); }).join('\n');
+  };
+
+  window.doImport = function () {
+    var text = $('import-text').value;
+    if (!text.trim()) { $('import-msg').textContent = '先粘贴内容'; return; }
+    var replace = $('import-replace').checked;
+    if (replace && !confirm('会先清空现有题库再导入，确定？')) return;
+
+    api('/api/pscg/admin/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: text, replace: replace })
+    }).then(function (d) {
+      if (!d || !d.ok) { $('import-msg').textContent = '导入失败'; return; }
+      $('import-msg').textContent =
+        '新增 ' + d.added + ' 道，更新 ' + d.updated + ' 道，跳过 ' + d.skipped + ' 条，现在共 ' + d.total + ' 道。';
+      loadStats();
+      loadList(1);
+    }).catch(function (e) { $('import-msg').textContent = '导入失败：' + e.message; });
+  };
+
+  window.exportJson = function () {
+    api('/api/pscg/admin/questions?page=1&size=200&subject=' + encodeURIComponent('全部'))
+      .then(function (d) {
+        var blob = new Blob([JSON.stringify(d.items, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'pscg-questions.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }).catch(function (e) { alert('导出失败：' + e.message); });
+  };
+
+  function typeName(t) {
+    return { single: '单选', multiple: '多选', judge: '判断', fill: '填空' }[t] || '单选';
+  }
+
+  // ── 启动 ──
+  // 也支持 ?key=xxx 直接进来：把链接发给家人/自己书签一下就不用每次粘贴密钥，
+  // 与 /api/feedback/list?key= 的用法保持一致。密钥只存在本机 localStorage。
+  var urlKey = new URLSearchParams(location.search).get('key');
+  if (urlKey) {
+    KEY = urlKey;
+    try { localStorage.setItem('pscg.adminKey', KEY); } catch (e) { /* 隐私模式 */ }
+  }
+
+  if (KEY) {
+    api('/api/pscg/admin/stats').then(enter).catch(function () { logout(); });
+  } else {
+    logout();
+  }
+  syncType();
+})();
+</script>
+</body>
+</html>

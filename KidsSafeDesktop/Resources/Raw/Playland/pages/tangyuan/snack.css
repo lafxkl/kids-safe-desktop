@@ -1,0 +1,172 @@
+:root {
+  color-scheme: light;
+  --ink: #213039;
+  --panel: #fffdf8;
+  --line: #b78650;
+  --cream: #fff1ca;
+  --green: #6dbf8a;
+  --red: #e45b50;
+  --blue: #69aeca;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  color: var(--ink);
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  background:
+    linear-gradient(180deg, #c9effa 0%, #f9e4b0 56%, #b9ddb1 100%);
+}
+
+.snack-shell {
+  width: min(1120px, 100%);
+}
+
+.snack-panel {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 20px 50px rgba(69, 50, 28, 0.18);
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  border-bottom: 3px solid var(--line);
+  background: var(--cream);
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(24px, 4vw, 38px);
+  line-height: 1;
+}
+
+p {
+  margin-top: 6px;
+  color: #65543a;
+  font-weight: 700;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.stats span,
+.controls a,
+button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  background: #ffffff;
+}
+
+.stats span {
+  min-width: 92px;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #acdcea;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(64px, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border-top: 3px solid var(--line);
+  background: var(--cream);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:active,
+button.is-down {
+  transform: translateY(1px);
+  background: #ffe1d8;
+}
+
+#chipsBtn {
+  background: #ffe498;
+}
+
+#cookieBtn {
+  background: #f4cfaa;
+}
+
+#jellyBtn {
+  background: #d9eefb;
+}
+
+#cookBtn {
+  background: #ffd1c9;
+}
+
+#mixBtn {
+  background: #d9f0df;
+}
+
+#packBtn {
+  background: #eadfff;
+}
+
+#startBtn {
+  background: #d4f0e3;
+}
+
+#restartBtn {
+  background: #ffffff;
+}
+
+@media (max-width: 760px) {
+  body {
+    padding: 10px;
+  }
+
+  .hud {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .stats span {
+    flex: 1;
+  }
+
+  .controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

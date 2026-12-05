@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>&#23567;&#29483;&#24033;&#23478;&#28216;&#25103;</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="cat.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="home-scene" id="homeScene" aria-label="cat home">
+        <div class="window">
+          <div class="sky"></div>
+          <div class="sun"></div>
+          <div class="sill"></div>
+        </div>
+
+        <div class="shelf">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+        <button class="toy ball" id="toyBall" type="button" aria-label="toy ball"></button>
+        <button class="toy mouse" id="toyMouse" type="button" aria-label="toy mouse"></button>
+        <div class="fish-layer" id="fishLayer" aria-hidden="true"></div>
+
+        <div class="sofa">
+          <div class="sofa-back"></div>
+          <div class="sofa-seat"></div>
+          <div class="sofa-leg left"></div>
+          <div class="sofa-leg right"></div>
+        </div>
+
+        <button class="cat" id="cat" type="button" aria-label="cat">
+          <span class="cat-shadow"></span>
+          <span class="tail"></span>
+          <span class="body"></span>
+          <span class="head">
+            <span class="ear left"></span>
+            <span class="ear right"></span>
+            <span class="face">
+              <span class="eye left"></span>
+              <span class="eye right"></span>
+              <span class="nose"></span>
+              <span class="mouth"></span>
+            </span>
+          </span>
+          <span class="paw left"></span>
+          <span class="paw right"></span>
+        </button>
+
+        <div class="bowl" aria-hidden="true">
+          <span></span>
+        </div>
+
+        <div class="message" id="message" role="status" aria-live="polite">&#27748;&#22278;&#20934;&#22791;&#22312;&#23478;&#37324;&#24033;&#36923;&#65292;&#20808;&#21435;&#25214;&#40060;&#24178;&#12290;</div>
+      </section>
+
+      <aside class="panel" aria-label="care panel">
+        <header>
+          <p class="eyebrow">Day <span id="day">1</span> · <span id="time">08:00</span></p>
+          <h1>&#23567;&#29483;&#24033;&#23478;&#28216;&#25103;</h1>
+          <p id="moodLine">&#27748;&#22278;&#29616;&#22312;&#24456;&#22909;&#22855;&#65292;&#23614;&#24052;&#36731;&#36731;&#26179;&#30528;&#12290;</p>
+        </header>
+
+        <section class="mission" aria-label="mission">
+          <div>
+            <span>&#40060;&#24178;</span>
+            <strong><span id="fishText">0</span>/8</strong>
+          </div>
+          <p id="goalText">&#24033;&#36923;&#23458;&#21381;&#65292;&#25910;&#38598;&#40060;&#24178;&#65292;&#38752;&#36817;&#29289;&#21697;&#21518;&#21487;&#20114;&#21160;&#12290;</p>
+        </section>
+
+        <section class="stats" aria-label="cat stats">
+          <div class="stat">
+            <div>
+              <span>&#39281;&#33145;</span>
+              <strong id="hungerText">72</strong>
+            </div>
+            <meter id="hunger" min="0" max="100" value="72"></meter>
+          </div>
+          <div class="stat">
+            <div>
+              <span>&#24320;&#24515;</span>
+              <strong id="happyText">66</strong>
+            </div>
+            <meter id="happy" min="0" max="100" value="66"></meter>
+          </div>
+          <div class="stat">
+            <div>
+              <span>&#31934;&#21147;</span>
+              <strong id="energyText">81</strong>
+            </div>
+            <meter id="energy" min="0" max="100" value="81"></meter>
+          </div>
+          <div class="stat">
+            <div>
+              <span>&#20146;&#23494;</span>
+              <strong id="bondText">35</strong>
+            </div>
+            <meter id="bond" min="0" max="100" value="35"></meter>
+          </div>
+        </section>
+
+        <section class="actions" aria-label="actions">
+          <button type="button" data-action="feed">
+            <span>&#21890;&#39135;</span>
+            <small>+&#39281;&#33145;</small>
+          </button>
+          <button type="button" data-action="play">
+            <span>&#36887;&#29609;</span>
+            <small>+&#24320;&#24515;</small>
+          </button>
+          <button type="button" data-action="pet">
+            <span>&#25242;&#25720;</span>
+            <small>+&#20146;&#23494;</small>
+          </button>
+          <button type="button" data-action="nap">
+            <span>&#30561;&#35273;</span>
+            <small>+&#31934;&#21147;</small>
+          </button>
+        </section>
+
+        <section class="inventory" aria-label="items">
+          <h2>&#20170;&#26085;&#29289;&#21697;</h2>
+          <div class="items">
+            <button type="button" data-item="salmon">&#19977;&#25991;&#40060;&#20923;&#24178;</button>
+            <button type="button" data-item="wand">&#32701;&#27611;&#36887;&#29483;&#26834;</button>
+            <button type="button" data-item="box">&#32440;&#31665;&#22478;&#22561;</button>
+          </div>
+        </section>
+
+        <section class="move-pad" aria-label="move controls">
+          <button type="button" data-move="up" aria-label="up">&#8593;</button>
+          <button type="button" data-move="left" aria-label="left">&#8592;</button>
+          <button type="button" data-interact aria-label="interact">&#9679;</button>
+          <button type="button" data-move="right" aria-label="right">&#8594;</button>
+          <button type="button" data-move="down" aria-label="down">&#8595;</button>
+        </section>
+      </aside>
+    </main>
+
+    <script src="cat.js"></script>
+  </body>
+</html>

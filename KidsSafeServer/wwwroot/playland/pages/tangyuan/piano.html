@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>&#27748;&#22278;&#38050;&#29748;&#23460;</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="piano.css">
+  </head>
+  <body>
+    <main class="piano-shell">
+      <section class="piano-panel" aria-label="&#27748;&#22278;&#38050;&#29748;&#23460;">
+        <div class="hud">
+          <div>
+            <h1>&#27748;&#22278;&#38050;&#29748;&#23460;</h1>
+            <p id="moodText">&#31561;&#24453;&#24320;&#28436;</p>
+          </div>
+          <div class="stats" aria-live="polite">
+            <span id="scoreText">&#24471;&#20998; 0</span>
+            <span id="comboText">&#36830;&#20987; 0</span>
+            <span id="timeText">&#26102;&#38388; 60</span>
+          </div>
+        </div>
+
+        <canvas id="pianoGame" width="960" height="540" aria-label="&#38050;&#29748;&#28216;&#25103;&#30011;&#38754;"></canvas>
+
+        <div class="controls" aria-label="&#38050;&#29748;&#25511;&#21046;">
+          <button id="startBtn" type="button">&#24320;&#22987;</button>
+          <button id="restartBtn" type="button">&#37325;&#26469;</button>
+          <a href="index.html">&#38383;&#20851;</a>
+          <a href="go.html">&#22260;&#26827;</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="piano.js"></script>
+  </body>
+</html>
