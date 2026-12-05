@@ -17,6 +17,15 @@ public static class AppEndpoints
     public const string OfficialServer = "https://api.siguangblog.cc";
 
     /// <summary>
+    /// 官网域名。只用于「用浏览器打开一个网页」的场合（更新提醒里的下载页）——
+    /// 接口一律走 <see cref="OfficialServer"/>。
+    /// </summary>
+    public const string OfficialSite = "https://kids.siguangblog.cc";
+
+    /// <summary>官网下载页：不依赖服务端配置，任何时候都能打开。</summary>
+    public const string DownloadPage = OfficialSite + "/download.html";
+
+    /// <summary>
     /// 取一个可用的基地址：用户填了就用用户的，没填就是官方服务器。
     /// 返回的串不带尾部斜杠，可直接拼 <c>"/api/..."</c>。
     /// </summary>

@@ -1,8 +1,8 @@
 把安卓与 Windows 安装包放在这个目录，文件名与官网下载区的链接保持一致：
 
-  KidsSafeDesktop-1.19.apk          ← Android 直装包
-  KidsSafeDesktop-1.19-setup.exe    ← Windows 安装版（开始菜单 + 桌面右键，可卸载）
-  KidsSafeDesktop-1.19-win.zip      ← Windows 免安装版（解压即用，不写注册表，无右键）
+  KidsSafeDesktop-1.23.apk          ← Android 直装包
+  KidsSafeDesktop-1.23-setup.exe    ← Windows 安装版（开始菜单 + 桌面右键，可卸载）
+  KidsSafeDesktop-1.23-win.zip      ← Windows 免安装版（解压即用，不写注册表，无右键）
 
 Windows 两个包的分工：
   · setup.exe 由 build-installer.bat 产出（Inno Setup 6，只装当前用户、不弹 UAC），
@@ -36,4 +36,9 @@ Windows 两个包的分工：
   · 超过约 100 MB 的 apk 不适合长期放在静态站点（部分托管有单文件大小限制），
     可改用对象存储，直接把下载链接换成 CDN 地址；
   · 上传前核对签名指纹，确保与上一版一致（否则老用户无法覆盖安装）；
+  · 服务器 sshd 只接受 aes*-ctr，`scp -c aes128-gcm@openssh.com` 会直接
+    "no matching cipher found"（表现为 `scp: Connection closed`）；上行约 40-60 KB/s，
+    230 MB 直传必断，用 `Scripts/upload-downloads.sh <版本>` 断点续传；
+  · 服务端 `/opt/kidssafe-server/app/wwwroot/downloads` 与本目录是**同一份文件的硬链接**，
+    传一遍就够，但新包要手工 `ln` 过去（脚本收尾会自动做）；
   · 本目录里的 README.txt 不会被下载区列出，可以保留。

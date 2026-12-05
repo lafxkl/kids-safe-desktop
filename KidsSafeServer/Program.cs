@@ -73,9 +73,20 @@ var logs = new LogStore(accountsConn, dataDir);
 // 启动时间：/api/health 用它算运行时长，便于判断「服务是不是刚重启过」
 var startedAt = DateTimeOffset.UtcNow;
 
-// 下载地址：官网 / 应用市场链接，留空表示暂未提供公网下载
-var downloadUrl = builder.Configuration["Site:DownloadUrl"] ?? "";
-var releasePage = builder.Configuration["Site:ReleasePage"] ?? "";
+// 下载页地址：配置里写绝对地址最省事，写相对路径（download.html）也行 —— 这里统一拼成绝对地址。
+// 客户端是用系统浏览器/应用商店打开这个地址的，相对路径在 Launcher 里会直接失败：
+// v1.23 之前 DownloadUrl 留空，家长点「去打下载页」什么都不发生，就是这里的原因。
+static string Absolute(string raw, string siteBase) =>
+    raw.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+    raw.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+        ? raw
+        : siteBase.TrimEnd('/') + "/" + raw.TrimStart('/');
+
+var siteBase = (builder.Configuration["Site:BaseUrl"] ?? "https://kids.siguangblog.cc").TrimEnd('/');
+var rawDownloadUrl = builder.Configuration["Site:DownloadUrl"];
+var rawReleasePage = builder.Configuration["Site:ReleasePage"];
+var downloadUrl = Absolute(string.IsNullOrWhiteSpace(rawDownloadUrl) ? "download.html" : rawDownloadUrl, siteBase);
+var releasePage = Absolute(string.IsNullOrWhiteSpace(rawReleasePage) ? "changelog.html" : rawReleasePage, siteBase);
 
 // ── 身份解析小工具：令牌可以放查询串（老客户端）、Authorization 头（curl / 新客户端） ──
 static string? TokenOf(HttpContext ctx, string? query)

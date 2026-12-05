@@ -113,9 +113,18 @@ public static class UpdatePrompter
 
     private static async Task OpenAsync(string? url)
     {
-        if (string.IsNullOrWhiteSpace(url)) return;
-        try { await Launcher.OpenAsync(url); }
-        catch (Exception ex) { AppLog.W("更新提醒", "打开下载页失败：" + url, ex); }
+        // 服务端没配下载地址时（老服务端 / 自己搭的服务器）不能静默失败：
+        // v1.23 之前 DownloadUrl 为空，家长点「去打下载页」屏幕上什么都不会发生，
+        // 看起来像按钮坏了。这里一律退回官网下载页。
+        var target = string.IsNullOrWhiteSpace(url) ? AppEndpoints.DownloadPage : url.Trim();
+        if (!target.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+            !target.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            target = AppEndpoints.OfficialSite + "/" + target.TrimStart('/');
+        }
+
+        try { await Launcher.OpenAsync(target); }
+        catch (Exception ex) { AppLog.W("更新提醒", "打开下载页失败：" + target, ex); }
     }
 
     // ------------------------------------------------------------------
