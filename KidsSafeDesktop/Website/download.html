@@ -118,22 +118,29 @@
   .dl .btn.alt:hover{background:#F7F2FF;box-shadow:0 8px 18px rgba(214,110,74,.14)}
   .dl .note{font-size:12.5px;color:#9C8371;margin-top:12px;line-height:1.65}
 
-  /* 备用下载：蓝奏云（官网带宽有限时兜底，只有 Android） */
-  .alt-dl{display:flex;gap:24px;align-items:center;margin-top:18px;background:#fff;border:1px solid #F4E5D3;
-          border-radius:20px;padding:20px 24px;box-shadow:0 8px 26px rgba(176,96,54,.07)}
+  /* 备用下载：蓝奏云（官网带宽有限时兜底，Android / Windows 各一条） */
+  .alt-hd{margin:26px 0 12px;font-size:15px;font-weight:800;color:#8C5A3C;display:flex;
+          align-items:center;gap:9px}
+  .alt-hd span{font-size:11.5px;font-weight:700;color:#A98B72;background:#FDF6EC;
+               border:1px solid #F1E2CE;border-radius:999px;padding:2px 10px}
+  .alt-dls{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .alt-dl{display:flex;gap:18px;align-items:center;background:#fff;border:1px solid #F4E5D3;
+          border-radius:20px;padding:18px 20px;box-shadow:0 8px 26px rgba(176,96,54,.07)}
   .alt-qr{flex:0 0 auto;text-align:center}
-  .alt-qr img{width:120px;height:120px;display:block;border-radius:12px;border:1px solid #F0DEC9;background:#fff}
-  .alt-qr span{display:block;margin-top:7px;font-size:11.5px;color:#9C8371}
-  .alt-body{min-width:0}
-  .alt-body h3{font-size:16.5px;margin-bottom:7px}
-  .alt-body p{font-size:13.5px;color:var(--soft);line-height:1.85;margin:0}
-  .alt-pw{margin:10px 0 12px;font-size:13.5px;color:#B4552F;font-weight:700}
+  .alt-qr img{width:112px;height:112px;display:block;border-radius:12px;border:1px solid #F0DEC9;
+              background:#fff;padding:0}
+  .alt-qr span{display:block;margin-top:6px;font-size:11.5px;color:#9C8371}
+  .alt-body{min-width:0;flex:1 1 auto}
+  .alt-body h3{font-size:16px;margin-bottom:6px}
+  .alt-body p{font-size:13px;color:var(--soft);line-height:1.8;margin:0}
+  .alt-pw{margin:9px 0 11px;font-size:13px;color:#B4552F;font-weight:700}
   .alt-pw code{background:#FCEBD7;border:1px solid #F0D5BE;padding:3px 10px;margin-left:4px;
                font-size:14.5px;letter-spacing:1.5px;border-radius:8px;color:#B4552F}
-  .alt-btn{display:inline-block;background:var(--grad);color:#fff;font-weight:800;font-size:14px;
-           padding:10px 20px;border-radius:14px;box-shadow:0 8px 20px rgba(214,110,74,.26)}
+  .alt-btn{display:inline-block;background:var(--grad);color:#fff;font-weight:800;font-size:13.5px;
+           padding:9px 16px;border-radius:13px;box-shadow:0 8px 20px rgba(214,110,74,.26)}
   .alt-btn:hover{transform:translateY(-2px)}
-  .alt-tip{margin-top:9px;font-size:12px;color:#9C8371;line-height:1.7}
+  .alt-tip{margin-top:9px;font-size:11.8px;color:#9C8371;line-height:1.7}
+  .alt-foot{margin-top:12px;font-size:12px;color:#9C8371;line-height:1.7;text-align:center}
 
   .verline{margin:0 0 22px;font-size:14.5px;color:#8C5A3C;background:#fff;border:1px solid #F0DEC9;
            border-radius:16px;padding:12px 18px}
@@ -224,7 +231,7 @@
 
   @media (max-width:820px){
     .hero h1{font-size:28px}
-    .pick,.dls,.grid2{grid-template-columns:1fr}
+    .pick,.dls,.grid2,.alt-dls{grid-template-columns:1fr}
     .nav nav{gap:13px;font-size:13.5px}
     .nav nav a.ext{display:none}
     section{padding:24px 0}
@@ -240,8 +247,8 @@
     .nav nav a{flex:0 0 auto;display:inline-block;background:#fff;border:1px solid #F2E2CE;
                border-radius:999px;padding:5px 12px;line-height:1.5;font-weight:600}
     .nav nav a.on{background:var(--grad);color:#fff;border-color:transparent}
-    .alt-dl{flex-direction:column;text-align:center;padding:22px 18px}
-    .alt-qr img{width:140px;height:140px}
+    .alt-dl{flex-direction:column;text-align:center;padding:20px 16px}
+    .alt-qr img{width:136px;height:136px}
   }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
@@ -418,23 +425,51 @@
       </div>
     </div>
 
-    <div class="alt-dl">
-      <div class="alt-qr">
-        <img src="assets/lanzou-qr.png" alt="蓝奏云备用下载二维码（仅 Android 版），提取密码 fovz" width="360" height="360" decoding="async"/>
-        <span>手机扫码直达</span>
-      </div>
-      <div class="alt-body">
-        <h3>📱 Android 备用下载 · 蓝奏云</h3>
-        <p>
-          官网是本项目自费的小服务器，<b>带宽与存储都有限</b>，同一时间人多下载就会变慢，甚至中途断掉。
-          蓝奏云不限速、免登录、支持断点续传，包体与上面的 APK 完全一致，装不上或者下不动时走这条。
-        </p>
-        <div class="alt-pw">提取密码<code>fovz</code></div>
-        <a class="alt-btn" href="https://kids.lanzouu.com/iW1St4ft5cef" target="_blank" rel="noopener">打开蓝奏云下载页 →</a>
-        <div class="alt-tip">
-          蓝奏云单文件上限 100 MB，两个 Windows 包放不下，所以只有 Android 版；官网直链不会取消，能下就用上面三个。
+    <div class="alt-hd">☁️ 备用下载 · 蓝奏云 <span>不限速 · 免登录 · 断点续传</span></div>
+
+    <div class="alt-dls" id="alt">
+      <div class="alt-dl">
+        <div class="alt-qr">
+          <img src="assets/lanzou-android-qr.png" alt="蓝奏云 Android 备用下载二维码，提取密码 bj07" width="476" height="476" loading="lazy" decoding="async"/>
+          <span>手机扫码直达</span>
+        </div>
+        <div class="alt-body">
+          <h3>📱 Android · 蓝奏云</h3>
+          <p>
+            官网是本项目自费的小服务器，<b>带宽与存储都有限</b>，同一时间人多下载就会变慢，甚至中途断掉。
+            蓝奏云不限速、免登录、支持断点续传，装不上或者下不动时走这条。
+          </p>
+          <div class="alt-pw">提取密码<code>bj07</code></div>
+          <a class="alt-btn" href="https://kids.lanzouu.com/iVAsV4inorqd" target="_blank" rel="noopener">打开蓝奏云下载页 →</a>
+          <div class="alt-tip">
+            密码区分大小写。在微信里打开若提示「已停止访问」，点右上角「···」→ 在浏览器中打开。
+          </div>
         </div>
       </div>
+
+      <div class="alt-dl">
+        <div class="alt-qr">
+          <img src="assets/lanzou-windows-qr.png" alt="蓝奏云 Windows 免安装版下载二维码，提取密码 75pg" width="476" height="476" loading="lazy" decoding="async"/>
+          <span>手机扫码直达</span>
+        </div>
+        <div class="alt-body">
+          <h3>💻 Windows 免安装版 · 蓝奏云</h3>
+          <p>
+            免安装 zip（约 99 MB），解压即用、不写注册表。
+            想要装进「开始菜单」、能正常卸载的<b>安装版</b>（约 74 MB），仍请用上面的官网直链。
+          </p>
+          <div class="alt-pw">提取密码<code>75pg</code></div>
+          <a class="alt-btn" href="https://kids.lanzouu.com/i8R054inoxyh" target="_blank" rel="noopener">打开蓝奏云下载页 →</a>
+          <div class="alt-tip">
+            手机扫码只能先存到手机，再传到电脑解压；电脑上直接点按钮下载更快。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alt-foot">
+      蓝奏云免费空间单文件上限 100 MB，所以这里只放了 Android 与 Windows 免安装版；官网直链不会取消，能下就用上面那三个。
+      两条通道的包来自同一份构建产物，万一版本号对不上，以官网直链为准。
     </div>
 
     <div class="grid2" style="margin-top:24px">
@@ -633,7 +668,7 @@ dotnet out/KidsSafeServer.dll</pre>
     <a href="privacy.html">隐私政策</a>
     <a href="about.html">关于我们</a>
     <a href="https://pd.qq.com/s/doahjnw75" target="_blank" rel="noopener">QQ 频道</a>
-    <a href="https://kids.lanzouu.com/iW1St4ft5cef" target="_blank" rel="noopener">蓝奏云备用下载</a>
+    <a href="#alt">蓝奏云备用下载</a>
     <a href="https://gitee.com/lafxluc/kids-safe-desktop" target="_blank" rel="noopener">Gitee</a>
     <a href="https://github.com/lafxkl/kids-safe-desktop" target="_blank" rel="noopener">GitHub</a>
   </div>
