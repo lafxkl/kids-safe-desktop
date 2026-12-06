@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:KidsSafeDesktop.Models"
+             x:Class="KidsSafeDesktop.Pages.AboutPage"
+             Title="关于"
+             Background="{StaticResource KidPageGradient}">
+
+    <ContentPage.Resources>
+        <!-- 开源清单的一行：图标 / 名称+出处 / 许可证徽章，点进详情页 -->
+        <DataTemplate x:Key="SourceRow" x:DataType="models:OpenSourceItem">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="0,9">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnOpenSourceTapped" />
+                </Grid.GestureRecognizers>
+
+                <Border Grid.Column="0" WidthRequest="34" HeightRequest="34" StrokeThickness="0"
+                        BackgroundColor="#F1F8E9" StrokeShape="RoundRectangle 10"
+                        VerticalOptions="Center">
+                    <Label Text="{Binding Emoji}" FontSize="16" HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                    <Label Text="{Binding Name}" FontSize="13.5" FontAttributes="Bold"
+                           TextColor="#263238" LineBreakMode="TailTruncation" MaxLines="1" />
+                    <Label Text="{Binding Origin}" FontSize="11" TextColor="#90A4AE"
+                           LineBreakMode="TailTruncation" MaxLines="1" />
+                </VerticalStackLayout>
+
+                <Border Grid.Column="2" StrokeThickness="0" Padding="7,2" VerticalOptions="Center"
+                        StrokeShape="RoundRectangle 8">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BackgroundColor" Value="#E0F2F1" />
+                            <Style.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding LicenseTone}" Value="warn">
+                                    <Setter Property="BackgroundColor" Value="#FFF8E1" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Border" Binding="{Binding LicenseTone}" Value="todo">
+                                    <Setter Property="BackgroundColor" Value="#FFEBEE" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Label Text="{Binding License}" FontSize="10">
+                        <Label.Style>
+                            <Style TargetType="Label">
+                                <Setter Property="TextColor" Value="#00695C" />
+                                <Style.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding LicenseTone}" Value="warn">
+                                        <Setter Property="TextColor" Value="#E65100" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Label" Binding="{Binding LicenseTone}" Value="todo">
+                                        <Setter Property="TextColor" Value="#C62828" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Label.Style>
+                    </Label>
+                </Border>
+            </Grid>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- 顶部：与其他二级页保持同一套深绿标题栏 -->
+        <Grid ColumnDefinitions="Auto,*,Auto" Padding="16,12" BackgroundColor="#00695C">
+            <Button Grid.Column="0" Text="← 返回" TextColor="White" BackgroundColor="Transparent"
+                    BorderWidth="0" FontSize="16" Clicked="OnBack" />
+            <Label Grid.Column="1" Text="ℹ️ 关于" TextColor="White" FontSize="19"
+                   FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center" />
+            <Label x:Name="VersionChip" Grid.Column="2" TextColor="#B2DFDB" FontSize="12"
+                   VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1" Padding="18,14,18,36">
+            <VerticalStackLayout Spacing="12">
+
+                <!-- ① 身份：孩子看到的就是这个应用 -->
+                <Border BackgroundColor="#FFFFFF" StrokeThickness="0" Padding="18,20"
+                        StrokeShape="RoundRectangle 24">
+                    <VerticalStackLayout Spacing="7" HorizontalOptions="Center">
+                        <Border WidthRequest="76" HeightRequest="76" StrokeThickness="0"
+                                BackgroundColor="#E0F2F1" StrokeShape="RoundRectangle 38"
+                                HorizontalOptions="Center">
+                            <Label Text="🧒" FontSize="38" HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+                        <Label Text="拾光儿童守护" FontSize="21" FontAttributes="Bold"
+                               TextColor="#004D40" HorizontalOptions="Center" />
+                        <Label x:Name="BuildLabel" FontSize="12" TextColor="#78909C"
+                               HorizontalOptions="Center" />
+                        <Label Text="给孩子的第一块屏幕，先装个护着他们的。"
+                               FontSize="12.5" TextColor="#546E7A" HorizontalOptions="Center"
+                               HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ② 开源引用：家长在应用里能直接看到，不用先去官网 -->
+                <Border BackgroundColor="#FFFFFF" StrokeThickness="0" Padding="16,14"
+                        StrokeShape="RoundRectangle 20">
+                    <VerticalStackLayout Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="📦 开源引用" FontSize="17"
+                                   FontAttributes="Bold" TextColor="#4527A0" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="共 4 项" FontSize="11" TextColor="#B0BEC5"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                        <Label Text="游戏乐园里的汤圆小游戏、占城棋、扫雷，以及首页的「题库练习」，来自下面四个项目。许可证要求署名，所以在这里写清楚：用的是谁的、我们改了什么、欠人家什么。"
+                               FontSize="12" TextColor="#78909C" LineBreakMode="WordWrap" />
+
+                        <BoxView HeightRequest="1" Color="#ECEFF1" Margin="0,2" />
+
+                        <VerticalStackLayout x:Name="SourceHost" Spacing="0" />
+
+                        <Button Text="看完整说明（改了什么 / 必须做到什么）›" FontSize="12.5"
+                                BackgroundColor="Transparent" TextColor="#4527A0" BorderWidth="0"
+                                Padding="0" HeightRequest="36" HorizontalOptions="Start"
+                                Clicked="OnOpenSourcePage" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ③ 常用入口：隐私相关的都在这一页可达 -->
+                <Border BackgroundColor="#FFFFFF" StrokeThickness="0" Padding="16,14"
+                        StrokeShape="RoundRectangle 20">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="合规与支持" FontSize="15" FontAttributes="Bold" TextColor="#00695C" />
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                              ColumnSpacing="10" RowSpacing="10">
+                            <Button Grid.Row="0" Grid.Column="0" Text="📄 隐私政策" FontSize="13.5"
+                                    BackgroundColor="#E0F2F1" TextColor="#00695C" CornerRadius="12"
+                                    HeightRequest="44" Clicked="OnOpenPrivacy" />
+                            <Button Grid.Row="0" Grid.Column="1" Text="🧩 SDK 清单" FontSize="13.5"
+                                    BackgroundColor="#E3F2FD" TextColor="#1565C0" CornerRadius="12"
+                                    HeightRequest="44" Clicked="OnOpenSdk" />
+                            <Button Grid.Row="1" Grid.Column="0" Text="📜 更新日志" FontSize="13.5"
+                                    BackgroundColor="#FFF3E0" TextColor="#E65100" CornerRadius="12"
+                                    HeightRequest="44" Clicked="OnOpenChangelog" />
+                            <Button Grid.Row="1" Grid.Column="1" Text="🌐 官网" FontSize="13.5"
+                                    BackgroundColor="#EDE7F6" TextColor="#4527A0" CornerRadius="12"
+                                    HeightRequest="44" Clicked="OnOpenSite" />
+                        </Grid>
+                        <Button x:Name="CheckButton" Text="🔄 检查更新" FontSize="13.5"
+                                BackgroundColor="#ECEFF1" TextColor="#455A64" CornerRadius="12"
+                                HeightRequest="44" Clicked="OnCheckUpdate" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ④ 立场：不收集、无广告、能离线 -->
+                <Border BackgroundColor="#F1F8E9" StrokeThickness="0" Padding="16,14"
+                        StrokeShape="RoundRectangle 20">
+                    <VerticalStackLayout Spacing="7">
+                        <Label Text="这个应用不做什么" FontSize="15" FontAttributes="Bold"
+                               TextColor="#33691E" />
+                        <Label Text="· 不收集身份信息：没有手机号、没有通讯录、没有位置；孩子的日记和录音只放在这台设备上。"
+                               FontSize="12.5" TextColor="#558B2F" LineBreakMode="WordWrap" />
+                        <Label Text="· 不做广告、不做内容推荐：没有任何广告 SDK，也不根据孩子看过什么推东西。"
+                               FontSize="12.5" TextColor="#558B2F" LineBreakMode="WordWrap" />
+                        <Label Text="· 不联网也能用：游戏乐园、绘本、故事默认离线，联网只用于家长主动开启的在线内容。"
+                               FontSize="12.5" TextColor="#558B2F" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ⑤ 联系与纠错 -->
+                <Border BackgroundColor="#FFFFFF" StrokeThickness="0" Padding="16,14"
+                        StrokeShape="RoundRectangle 20">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="✉️ 写错了、不想被内置？" FontSize="15" FontAttributes="Bold"
+                               TextColor="#4527A0" />
+                        <Label Text="{x:Static models:OpenSourceContent.Contact}" FontSize="12.5"
+                               TextColor="#5E35B1" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ⑥ 页脚：许可边界说清楚，别让人以为内置代码也变成了我们的 MIT -->
+                <Label Text="{x:Static models:OpenSourceContent.Boundary}" FontSize="11"
+                       TextColor="#90A4AE" LineBreakMode="WordWrap" Margin="4,2,4,0" />
+                <Label Text="© 2026 拾光儿童守护 · 本项目自身代码按 MIT 授权"
+                       FontSize="11" TextColor="#B0BEC5" HorizontalOptions="Center"
+                       Margin="0,0,0,6" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

@@ -527,13 +527,14 @@
                 <Button Text="🧸 重新查看新手引导" FontSize="15" BackgroundColor="#ECEFF1" TextColor="#455A64"
                         CornerRadius="14" HeightRequest="46" Clicked="OnReplayOnboarding" />
 
-                <!-- 版本信息 -->
+                <!-- 版本信息 + 关于：开源引用、隐私、SDK 清单都收进「关于」一页，
+                     放一行可点的文字比再摆一个按钮更像「设置」的位置 -->
                 <Label Text="{Binding VersionText}" FontSize="13" TextColor="#90A4AE"
                        HorizontalOptions="Center" Margin="0,4,0,0" />
-                <Label Text="📦 开源引用与许可" FontSize="12.5" TextColor="#7E57C2"
-                       HorizontalOptions="Center" Margin="0,0,0,8">
+                <Label Text="ℹ️ 关于本应用 · 开源引用与许可 ›" FontSize="12.5" TextColor="#7E57C2"
+                       HorizontalOptions="Center" Margin="0,2,0,8">
                     <Label.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnOpenOpenSourceTapped" />
+                        <TapGestureRecognizer Tapped="OnOpenAboutTapped" />
                     </Label.GestureRecognizers>
                 </Label>
 

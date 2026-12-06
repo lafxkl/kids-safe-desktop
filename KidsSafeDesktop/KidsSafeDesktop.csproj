@@ -72,8 +72,8 @@
 		<CodesignProvision Condition="'$(CodesignProvision)' == ''">$(IosCodesignProvision)</CodesignProvision>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>1.24</ApplicationDisplayVersion>
-		<ApplicationVersion>25</ApplicationVersion>
+		<ApplicationDisplayVersion>1.25</ApplicationDisplayVersion>
+		<ApplicationVersion>26</ApplicationVersion>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>

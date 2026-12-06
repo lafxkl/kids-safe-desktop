@@ -303,9 +303,9 @@ public partial class ParentDashboardPage : ContentPage
     private async void OnOpenOpenSource(object sender, EventArgs e)
         => await Navigation.PushGuardedAsync(new OpenSourcePage());
 
-    /// <summary>版本信息下方的同一入口（点击文字）。Tapped 的委托类型与 Clicked 不同，单独一个方法。</summary>
-    private async void OnOpenOpenSourceTapped(object? sender, TappedEventArgs e)
-        => await Navigation.PushGuardedAsync(new OpenSourcePage());
+    /// <summary>版本信息下方那行字：进「关于」页（开源引用、隐私、SDK 清单都在里面）。</summary>
+    private async void OnOpenAboutTapped(object? sender, TappedEventArgs e)
+        => await Navigation.PushGuardedAsync(new AboutPage());
 
     /// <summary>
     /// 撤回授权：按《个人信息保护法》第 15 条，个人有权撤回同意。

@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>拾光儿童守护 更新日志 · 历代版本都改了什么</title>
-<meta name="description" content="拾光儿童守护全部版本的更新记录：从 v1.0 首发到 v1.24，每个版本都写明新增了什么、修了什么、为什么改，包含功能升级与合规改造。" />
+<meta name="description" content="拾光儿童守护全部版本的更新记录：从 v1.0 首发到 v1.25，每个版本都写明新增了什么、修了什么、为什么改，包含功能升级与合规改造。" />
 <style>
   :root{
     --purple:#E2603D; --purple-d:#B4552F; --teal:#2FB8CE;
@@ -189,11 +189,11 @@
   <div class="wrap">
     <h1>更新<span>日志</span></h1>
     <p class="lead">
-      每一个版本改了什么、为什么改，都写在这里。当前版本 <b>v1.24</b>（versionCode 25），
+      每一个版本改了什么、为什么改，都写在这里。当前版本 <b>v1.25</b>（versionCode 26），
       覆盖 Android 与 Windows 两端，两端同版本、同一份更新记录。
     </p>
     <div class="meta-row">
-      <span class="pill">共 25 个版本</span>
+      <span class="pill">共 26 个版本</span>
       <span class="pill">首发 2026-10-31</span>
       <span class="pill">最近更新 2026-12-06</span>
       <span class="pill">Android + Windows</span>
@@ -219,6 +219,27 @@
     </div>
 
     <!-- v1.23 -->
+    <article class="rel" id="v1-25" data-tags="新增 优化">
+      <div class="side">
+        <div class="vno">1.25</div>
+        <div class="date">2026-12-06</div>
+        <div class="code">code 26</div>
+      </div>
+      <div class="body">
+        <h2>「关于」页上线：用了谁的项目、欠什么义务，一页看全</h2>
+        <div class="tags"><span class="tag t-new">新增功能</span><span class="tag t-opt">体验优化</span></div>
+        <ul>
+          <li><b>ℹ️ 新增「关于」页</b>。家长中心最下方「ℹ️ 关于本应用 · 开源引用与许可 ›」点进去，就在版本号那行下面。以前版本号只是一行灰字，想查「你们用了谁的项目」得先知道去隐私卡片里找按钮；现在身份、版本、开源引用、隐私、检查更新收在同一页。</li>
+          <li><b>📦 开源引用直接摆在「关于」页</b>。汤圆小游戏、占城棋、扫雷、题库练习各一行：图标、名称、出处、许可证徽章。哪项是清楚的、哪项还要补授权一眼能看出来——汤圆合集按实情标红「未声明许可」，扫雷橙标 MIT，占城棋 AGPL-3.0，题库练习 CC BY-NC 4.0。点任一行进完整说明，看「我们改了什么、我们必须做到什么」。</li>
+          <li><b>🔄 新增「检查更新」按钮</b>。家长主动点不受「7 天内不再提醒」的限制；服务端没有更新时明确回一句「已是最新版本」，不会再出现点了没反应。有新版本仍走原来那套：有增量补丁自动更新，没有就打开下载页。</li>
+          <li><b>🚫 同一页写了「这个应用不做什么」</b>：不收集身份信息（没有手机号、通讯录、位置，孩子的日记和录音只放在本机）、不做广告也不做内容推荐、不联网也能用（乐园与绘本默认离线）。</li>
+          <li><b>🔧 版本信息写法修正</b>。大标题已经写了应用名，下面那行不再重复「拾光儿童守护 v1.25」，只显示版本号与构建号；Android 显示 versionCode，Windows 显示版本号，两者相同时不显示构建号。</li>
+          <li><b>🧭 合规入口收成 2×2</b>：隐私政策、SDK 清单、更新日志、官网，四个按钮一次点得到。原来隐私卡片里的「📦 开源引用」按钮保留，老路径不会失效。</li>
+        </ul>
+        <div class="warn">本版没有新增系统权限，签名未变（versionCode 26），可以直接覆盖安装。「关于」页全部内置，不联网也能看——只有点「官网」「更新日志」才会打开浏览器。服务端接口无变更（仍是 1.6），自建服务器不需要升级。</div>
+      </div>
+    </article>
+
     <article class="rel" id="v1-24" data-tags="新增 修复">
       <div class="side">
         <div class="vno">1.24</div>
