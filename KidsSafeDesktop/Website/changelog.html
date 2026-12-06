@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>拾光儿童守护 更新日志 · 历代版本都改了什么</title>
-<meta name="description" content="拾光儿童守护全部版本的更新记录：从 v1.0 首发到 v1.23，每个版本都写明新增了什么、修了什么、为什么改，包含功能升级与合规改造。" />
+<meta name="description" content="拾光儿童守护全部版本的更新记录：从 v1.0 首发到 v1.24，每个版本都写明新增了什么、修了什么、为什么改，包含功能升级与合规改造。" />
 <style>
   :root{
     --purple:#E2603D; --purple-d:#B4552F; --teal:#2FB8CE;
@@ -189,13 +189,13 @@
   <div class="wrap">
     <h1>更新<span>日志</span></h1>
     <p class="lead">
-      每一个版本改了什么、为什么改，都写在这里。当前版本 <b>v1.23</b>（versionCode 24），
+      每一个版本改了什么、为什么改，都写在这里。当前版本 <b>v1.24</b>（versionCode 25），
       覆盖 Android 与 Windows 两端，两端同版本、同一份更新记录。
     </p>
     <div class="meta-row">
-      <span class="pill">共 24 个版本</span>
+      <span class="pill">共 25 个版本</span>
       <span class="pill">首发 2026-10-31</span>
-      <span class="pill">最近更新 2026-12-05</span>
+      <span class="pill">最近更新 2026-12-06</span>
       <span class="pill">Android + Windows</span>
     </div>
     <div class="plats">
@@ -219,6 +219,28 @@
     </div>
 
     <!-- v1.23 -->
+    <article class="rel" id="v1-24" data-tags="新增 修复">
+      <div class="side">
+        <div class="vno">1.24</div>
+        <div class="date">2026-12-06</div>
+        <div class="code">code 25</div>
+      </div>
+      <div class="body">
+        <h2>开源引用搬进应用，顺手修好手机上的家长后台</h2>
+        <div class="tags"><span class="tag t-new">新增功能</span><span class="tag t-fix">问题修复</span></div>
+        <ul>
+          <li><b>📦 新增「开源引用」页</b>。家长中心 → 隐私与合规 → 「📦 开源引用」；版本号下面那行「📦 开源引用与许可」点文字也能进去。游戏乐园里的汤圆小游戏、占城棋、扫雷，以及首页「题库练习」的设计来源，一条一条写清楚。</li>
+          <li><b>🧾 每条写五件事</b>：在我们产品里的作用、出处（仓库 / 作者）、许可证、我们改了什么、我们必须做到什么。核实到的上游仓库可以直接点开；没核实到的就如实写「链接未固定」——比如扫雷，作者在 Gitee 上的仓库显示名是「刘普/saolei」，但个人空间路径和显示名不一样，我们不去编一个看起来像真的地址。</li>
+          <li><b>⚖️ 为什么专门做这一页</b>。占城棋是 <b>AGPL-3.0</b>，要求把源码给到使用者；扫雷是 <b>MIT</b>，要求保留版权声明与许可全文；「题库练习」的设计来自 <b>CC BY-NC 4.0</b> 的 PSCG，要求署名且不得商用。这些义务以前只写在官网上，家长在应用里翻不到，等于没履行。</li>
+          <li><b>🍡 有一项我们没敢写「已合规」</b>。汤圆小游戏合集在项目里既没有 LICENSE 文件，也没有作者署名或仓库地址，所以那一栏写的是「未声明许可」。我们的做法是保留原样、不收费、作者一要求就下线，页面上留了纠错邮箱，写明 24 小时内补署名或把合集从安装包里移除。</li>
+          <li><b>📄 页尾的许可边界</b>。本应用自身代码按 MIT 授权，但这条边界只覆盖我们写的部分；把别人的项目打包进应用、或者重新构建了产物，都不会让它变成我们的 MIT。运行环境（.NET / MAUI、WebView2、各平台 SDK）同样按各自上游条款。</li>
+          <li><b>🔧 修：手机上家长后台「允许的应用」整行溢出</b>。4 个输入框加删除按钮加起来比卡片还宽，包名、颜色和 ✕ 被整排挤出屏幕，卡片也被撑破。现在窄屏折成两行：图标 / 名称 / 颜色 / 删除一行，包名单独占一行；电脑上仍是清爽的一行五列。</li>
+          <li><b>🔧 一起修的还有两处窄屏问题</b>：家长后台的「密码框 + 随机」按钮在 320px 屏会被挤出对话框；顶部四个导航链接改成可换行、窄屏居中。</li>
+        </ul>
+        <div class="warn">本版没有新增系统权限，签名未变（versionCode 25），可以直接覆盖安装。「开源引用」整页内容内置，不联网也能看——只有点「查看上游仓库」才会打开浏览器。</div>
+      </div>
+    </article>
+
     <article class="rel" id="v1-23" data-tags="新增 优化 修复">
       <div class="side">
         <div class="vno">1.23</div>
