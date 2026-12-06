@@ -8,8 +8,14 @@ namespace KidsSafeDesktop.Services;
 /// </summary>
 public interface IPluginService
 {
-    /// <summary>插件安装目录（AppData/plugins），家长也可以直接把插件目录拷进来。</summary>
+    /// <summary>
+    /// 插件安装目录。安卓上是 <c>Android/data/&lt;包名&gt;/files/plugins</c>（外部可见，
+    /// 家长可以直接把插件文件夹拷进去）；该目录不可写时退回应用私有目录。
+    /// </summary>
     string RootDirectory { get; }
+
+    /// <summary>插件目录是否外部可见（安卓外部私有目录为 true；退回私有目录为 false）。</summary>
+    bool RootIsExternal { get; }
 
     /// <summary>扫描已安装插件。发现失败也会返回条目，Errors 里写清原因。</summary>
     Task<IReadOnlyList<PluginEntry>> ListAsync(bool refresh = false);

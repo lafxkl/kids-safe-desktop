@@ -5,49 +5,59 @@
              Title="诊断日志"
              BackgroundColor="#F5F7FA">
 
-    <Grid RowDefinitions="Auto,*,Auto" Padding="16" RowSpacing="12">
+    <!-- 布局说明（v1.25 手机端踩过坑，勿改回「Auto,*,Auto」三行）：
+         原来第一行是 Auto，信息卡内容在手机上有 600+ dp 高，比整屏还高；
+         网格把超出的高度硬压给 * 行与底部的 Auto 行，结果日志区高度变 0、
+         底部那排按钮直接压在签名指纹和开关的文字上（截图里「刷新/复制/导出」
+         糊在「实时下发通道」上面就是这么来的）。
+         现在：① 顶部信息卡自己放进 ScrollView（内容再长也只在卡片内滚）；
+               ② 日志区固定占一份星号高度；
+               ③ 底部操作区 Auto，且压缩到两行按钮——永远贴底，不覆盖任何文字。 -->
+    <Grid RowDefinitions="*,1.15*,Auto" Padding="16" RowSpacing="10">
 
-        <!-- ===== 顶部：日志位置 + 推送状态 ===== -->
-        <Border Grid.Row="0" BackgroundColor="White" StrokeThickness="0"
-                StrokeShape="RoundRectangle 16" Padding="14">
-            <VerticalStackLayout Spacing="8">
-                <Label Text="📁 日志文件位置" FontSize="15" FontAttributes="Bold" TextColor="#263238" />
-                <Label x:Name="PathLabel" FontSize="12" TextColor="#546E7A" LineBreakMode="CharacterWrap" />
-                <Label x:Name="PathHintLabel" FontSize="12" TextColor="#EF6C00" LineBreakMode="WordWrap" />
+        <!-- ===== 顶部：日志位置 + 推送状态 + 签名指纹 + 下发通道 + 上传开关 ===== -->
+        <ScrollView Grid.Row="0" VerticalScrollBarVisibility="Never">
+            <Border BackgroundColor="White" StrokeThickness="0"
+                    StrokeShape="RoundRectangle 16" Padding="14">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="📁 日志文件位置" FontSize="15" FontAttributes="Bold" TextColor="#263238" />
+                    <Label x:Name="PathLabel" FontSize="12" TextColor="#546E7A" LineBreakMode="CharacterWrap" />
+                    <Label x:Name="PathHintLabel" FontSize="12" TextColor="#EF6C00" LineBreakMode="WordWrap" />
 
-                <BoxView HeightRequest="1" Color="#ECEFF1" Margin="0,4" />
+                    <BoxView HeightRequest="1" Color="#ECEFF1" Margin="0,4" />
 
-                <Label Text="📡 推送状态（安卓）" FontSize="15" FontAttributes="Bold" TextColor="#263238" />
-                <Label x:Name="PushLabel" FontSize="13" TextColor="#546E7A" LineBreakMode="WordWrap" />
+                    <Label Text="📡 推送状态（安卓）" FontSize="15" FontAttributes="Bold" TextColor="#263238" />
+                    <Label x:Name="PushLabel" FontSize="13" TextColor="#546E7A" LineBreakMode="WordWrap" />
 
-                <BoxView HeightRequest="1" Color="#ECEFF1" Margin="0,4" />
+                    <BoxView HeightRequest="1" Color="#ECEFF1" Margin="0,4" />
 
-                <Label Text="🔑 包名与签名指纹（荣耀平台需一致）" FontSize="15" FontAttributes="Bold" TextColor="#263238" />
-                <Label x:Name="SignLabel" FontSize="12" TextColor="#546E7A" LineBreakMode="CharacterWrap" />
+                    <Label Text="🔑 包名与签名指纹（荣耀平台需一致）" FontSize="15" FontAttributes="Bold" TextColor="#263238" />
+                    <Label x:Name="SignLabel" FontSize="12" TextColor="#546E7A" LineBreakMode="CharacterWrap" />
 
-                <BoxView HeightRequest="1" Color="#ECEFF1" Margin="0,4" />
+                    <BoxView HeightRequest="1" Color="#ECEFF1" Margin="0,4" />
 
-                <Label Text="🔄 实时下发通道（长轮询，不依赖厂商推送）" FontSize="15" FontAttributes="Bold" TextColor="#263238" />
-                <Label x:Name="LiveLabel" FontSize="12" TextColor="#546E7A" LineBreakMode="CharacterWrap" />
+                    <Label Text="🔄 实时下发通道（长轮询，不依赖厂商推送）" FontSize="15" FontAttributes="Bold" TextColor="#263238" />
+                    <Label x:Name="LiveLabel" FontSize="12" TextColor="#546E7A" LineBreakMode="CharacterWrap" />
 
-                <BoxView HeightRequest="1" Color="#ECEFF1" Margin="0,4" />
+                    <BoxView HeightRequest="1" Color="#ECEFF1" Margin="0,4" />
 
-                <Label Text="☁️ 匿名上传运行日志" FontSize="15" FontAttributes="Bold" TextColor="#263238" />
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                    <Label FontSize="12" TextColor="#546E7A" LineBreakMode="WordWrap" VerticalOptions="Center"
-                           Text="只上传本机运行日志（已去掉用户名、令牌、邮箱、IP），约 30 分钟一次，用来定位崩溃与兼容问题。默认关闭。" />
-                    <Switch x:Name="UploadSwitch" Grid.Column="1" OnColor="#00897B"
-                            VerticalOptions="Center" Toggled="OnUploadToggled" />
-                </Grid>
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <Label x:Name="UploadStatusLabel" FontSize="12" TextColor="#2E7D32"
-                           LineBreakMode="WordWrap" VerticalOptions="Center" />
-                    <Button x:Name="UploadNowButton" Grid.Column="1" Text="立即上传" FontSize="12"
-                            Padding="12,0" HeightRequest="32" CornerRadius="9"
-                            BackgroundColor="#ECEFF1" TextColor="#37474F" Clicked="OnUploadNow" />
-                </Grid>
-            </VerticalStackLayout>
-        </Border>
+                    <Label Text="☁️ 匿名上传运行日志" FontSize="15" FontAttributes="Bold" TextColor="#263238" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Label FontSize="12" TextColor="#546E7A" LineBreakMode="WordWrap" VerticalOptions="Center"
+                               Text="只上传本机运行日志（已去掉用户名、令牌、邮箱、IP），约 30 分钟一次，用来定位崩溃与兼容问题。默认关闭。" />
+                        <Switch x:Name="UploadSwitch" Grid.Column="1" OnColor="#00897B"
+                                VerticalOptions="Center" Toggled="OnUploadToggled" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label x:Name="UploadStatusLabel" FontSize="12" TextColor="#2E7D32"
+                               LineBreakMode="WordWrap" VerticalOptions="Center" />
+                        <Button x:Name="UploadNowButton" Grid.Column="1" Text="立即上传" FontSize="12"
+                                Padding="12,0" HeightRequest="32" CornerRadius="9"
+                                BackgroundColor="#ECEFF1" TextColor="#37474F" Clicked="OnUploadNow" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </ScrollView>
 
         <!-- ===== 中间：日志正文（运行日志 / 详细，两个视图切换）===== -->
         <Border Grid.Row="1" BackgroundColor="#263238" StrokeThickness="0"
@@ -61,7 +71,8 @@
                             Padding="12,0" HeightRequest="34" CornerRadius="9"
                             BackgroundColor="#37474F" TextColor="#B0BEC5" Clicked="OnShowDetail" />
                     <Label x:Name="SizeLabel" Grid.Column="2" FontSize="11" TextColor="#78909C"
-                           VerticalOptions="Center" HorizontalTextAlignment="End" />
+                           VerticalOptions="Center" HorizontalTextAlignment="End"
+                           LineBreakMode="TailTruncation" MaxLines="1" />
                     <Button Grid.Column="3" Text="🗑" FontSize="15" Padding="0" WidthRequest="34"
                             HeightRequest="34" CornerRadius="9" BackgroundColor="#37474F"
                             TextColor="#B0BEC5" Clicked="OnClearLog" />
@@ -75,24 +86,23 @@
             </Grid>
         </Border>
 
-        <!-- ===== 底部：操作 ===== -->
-        <VerticalStackLayout Grid.Row="2" Spacing="10">
-            <Label x:Name="StatusLabel" FontSize="13" TextColor="#2E7D32" HorizontalOptions="Center" />
+        <!-- ===== 底部：操作（两行，永远贴底；返回按钮取消，改用标题栏的 ← ）===== -->
+        <VerticalStackLayout Grid.Row="2" Spacing="8">
+            <Label x:Name="StatusLabel" FontSize="13" TextColor="#2E7D32" HorizontalOptions="Center"
+                   LineBreakMode="TailTruncation" MaxLines="1" />
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                 <Button Grid.Column="0" Text="🔄 刷新" FontSize="15" BackgroundColor="#ECEFF1"
-                        TextColor="#37474F" CornerRadius="12" HeightRequest="50" Clicked="OnRefresh" />
+                        TextColor="#37474F" CornerRadius="12" HeightRequest="46" Clicked="OnRefresh" />
                 <Button Grid.Column="1" Text="📋 复制" FontSize="15" BackgroundColor="#00897B"
-                        TextColor="White" CornerRadius="12" HeightRequest="50" Clicked="OnCopy" />
+                        TextColor="White" CornerRadius="12" HeightRequest="46" Clicked="OnCopy" />
                 <Button Grid.Column="2" Text="📤 导出" FontSize="15" BackgroundColor="#5E35B1"
-                        TextColor="White" CornerRadius="12" HeightRequest="50" Clicked="OnExport" />
+                        TextColor="White" CornerRadius="12" HeightRequest="46" Clicked="OnExport" />
             </Grid>
-            <Button x:Name="RetryPushButton" Text="🔁 重新申请推送 token" FontSize="15"
-                    BackgroundColor="#1565C0" TextColor="White" CornerRadius="12" HeightRequest="46"
+            <Button x:Name="RetryPushButton" Text="🔁 重新申请推送 token" FontSize="14"
+                    BackgroundColor="#1565C0" TextColor="White" CornerRadius="12" HeightRequest="44"
                     Clicked="OnRetryPush" />
-            <Label Text="改完荣耀控制台的证书指纹后点这个，不用重启应用（30 秒内只能点一次）"
+            <Label Text="改完荣耀控制台的证书指纹后点上面这个，不用重启应用（30 秒内只能点一次）"
                    FontSize="11" TextColor="#90A4AE" HorizontalTextAlignment="Center" />
-            <Button Text="返回" FontSize="15" BackgroundColor="Transparent" TextColor="#607D8B"
-                    CornerRadius="12" HeightRequest="42" Clicked="OnBack" />
         </VerticalStackLayout>
     </Grid>
 </ContentPage>

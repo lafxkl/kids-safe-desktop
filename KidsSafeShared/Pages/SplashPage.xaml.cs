@@ -54,6 +54,13 @@ public partial class SplashPage : ContentPage
         var steps = new (string Name, Func<Task> Run)[]
         {
             ("读取本地设置", () => ServiceProvider.Get<ISettingsService>().LoadAsync()),
+            // 插件目录要在启动时就建好：家长可以先拷插件、再打开 App。
+            // 以前这一步只在「插件中心」页面里做，从没打开过插件页的机器上永远没有目录。
+            ("准备插件目录", async () =>
+            {
+                var plugins = ServiceProvider.Get<IPluginService>();
+                await plugins.SeedSamplesAsync();
+            }),
             // 语音提示：加载本地语音包（内置冷启动包 + 已下载的全量包），
             // 后台再补齐全量。放在「读取设置」之后，因为它要读三个开关。
             ("准备语音提示", () => KidsSafeDesktop.Helpers.VoiceGuide.InitAsync()),

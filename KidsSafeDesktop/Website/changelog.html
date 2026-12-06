@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>拾光儿童守护 更新日志 · 历代版本都改了什么</title>
-<meta name="description" content="拾光儿童守护全部版本的更新记录：从 v1.0 首发到 v1.25，每个版本都写明新增了什么、修了什么、为什么改，包含功能升级与合规改造。" />
+<meta name="description" content="拾光儿童守护全部版本的更新记录：从 v1.0 首发到 v1.26，每个版本都写明新增了什么、修了什么、为什么改，包含功能升级与合规改造。" />
 <style>
   :root{
     --purple:#E2603D; --purple-d:#B4552F; --teal:#2FB8CE;
@@ -189,11 +189,11 @@
   <div class="wrap">
     <h1>更新<span>日志</span></h1>
     <p class="lead">
-      每一个版本改了什么、为什么改，都写在这里。当前版本 <b>v1.25</b>（versionCode 26），
+      每一个版本改了什么、为什么改，都写在这里。当前版本 <b>v1.26</b>（versionCode 27），
       覆盖 Android 与 Windows 两端，两端同版本、同一份更新记录。
     </p>
     <div class="meta-row">
-      <span class="pill">共 26 个版本</span>
+      <span class="pill">共 27 个版本</span>
       <span class="pill">首发 2026-10-31</span>
       <span class="pill">最近更新 2026-12-06</span>
       <span class="pill">Android + Windows</span>
@@ -219,6 +219,26 @@
     </div>
 
     <!-- v1.23 -->
+    <article class="rel" id="v1-26" data-tags="修复 优化">
+      <div class="side">
+        <div class="vno">1.26</div>
+        <div class="date">2026-12-06</div>
+        <div class="code">code 27</div>
+      </div>
+      <div class="body">
+        <h2>安卓首页图标回来了，诊断页也不再压字</h2>
+        <div class="tags"><span class="tag t-fix">问题修复</span><span class="tag t-opt">体验优化</span></div>
+        <ul>
+          <li><b>🧩 修：安卓上孩子端首页一个图标都不显示</b>。屏幕上只剩一行灰字「Microsoft.Maui.Controls.FlexLayoutMicrosoft.Maui…」。原因不在图标本身：手机端用「横向翻页」放图标，交给翻页控件的却是现成的布局对象而不是数据，控件没有模板可套，就把它当成文字打印出来了。现在改成「数据 + 模板」：每页只放一份图标清单，页面容器按统一模板生成，图标、圆角、名称胶囊、翻页吸附和底部小圆点都照旧。</li>
+          <li><b>🩺 修：诊断日志页的按钮压在文字上</b>。原来整页是三段式（信息卡 / 日志 / 按钮），信息卡在手机上高达 600 多 dp，比整屏还高，网格只好把日志区压成 0 高，底部「刷新 / 复制 / 导出」直接盖在签名指纹、上传开关的文字上，「返回」也糊进了正文。现在信息卡自己在卡片内滚动、日志区固定占一份高度、底部压成两行按钮，返回按钮去掉——标题栏本来就有 ←。</li>
+          <li><b>📁 修：安卓插件目录建不出来、也够不着</b>。以前插件目录在应用私有区（<code>/data/user/0/…</code>），手机上的文件管理器根本进不去，而且只有先进一次「插件中心」才会创建。现在改成 <code>Android/data/&lt;包名&gt;/files/plugins</code>（与运行日志同一套约定），<b>启动时就创建</b>，家长可以用文件管理器或 adb 把插件文件夹拷进去；外部目录不可写的机型自动退回私有目录，功能不中断。</li>
+          <li><b>🧾 插件页把话说明白</b>：直接显示当前目录能不能被外部看到，并给出「把带 <code>plugin.json</code> 的文件夹拷进去 → 点重新扫描目录」的具体做法。</li>
+          <li><b>🔍 顺带</b>：图标尺寸算法抽成一份共用实现，首页与「小游戏乐园 / 学习天地」同一宽度下磁贴永远一样大，不会再一大一小。</li>
+        </ul>
+        <div class="warn">本版没有新增系统权限，签名未变（versionCode 27），可直接覆盖安装。上一版（1.25）在安卓上首页无图标，装过 1.25 的设备建议尽快升到 1.26。服务端接口无变更，自建服务器不需要升级。</div>
+      </div>
+    </article>
+
     <article class="rel" id="v1-25" data-tags="新增 优化">
       <div class="side">
         <div class="vno">1.25</div>

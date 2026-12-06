@@ -2,6 +2,7 @@
 <Grid xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
       xmlns:models="clr-namespace:KidsSafeDesktop.Models"
+      xmlns:controls="clr-namespace:KidsSafeDesktop.Controls"
       x:Class="KidsSafeDesktop.Controls.LauncherGridView"
       RowDefinitions="*,Auto" HorizontalOptions="Fill" VerticalOptions="Fill">
 
@@ -75,10 +76,24 @@
 
     <!-- ② 分页模式（手机）：一页一屏，横向滑动，自带页面吸附，像系统桌面。
          用 CarouselView 而不是 CollectionView：这个版本的 CollectionView 没有
-         SnapPointsType 属性，滑到一半松手会停在两页之间；CarouselView 天生按页吸附。 -->
+         SnapPointsType 属性，滑到一半松手会停在两页之间；CarouselView 天生按页吸附。
+
+         ItemTemplate 必须显式给出（v1.25 的教训）：
+         早先把 FlexLayout 页面直接塞进 ItemsSource，CarouselView 没有模板，
+         就用默认模板把元素 ToString() 出来，孩子端首页变成一行
+         「Microsoft.Maui.Controls.FlexLayout」，一个图标都没有。
+         现在数据是 LauncherPage（纯模型），页面容器由 LauncherPageView 创建。 -->
     <CarouselView x:Name="Pager" Grid.Row="0" IsVisible="False"
                   Loop="False" IsBounceEnabled="True" PeekAreaInsets="0"
-                  HorizontalOptions="Fill" VerticalOptions="Fill" />
+                  HorizontalOptions="Fill" VerticalOptions="Fill">
+        <CarouselView.ItemTemplate>
+            <DataTemplate x:DataType="models:LauncherPage">
+                <controls:LauncherPageView Items="{Binding Items}"
+                                           TileSize="{Binding TileSize}"
+                                           TileTemplate="{StaticResource TileTemplate}" />
+            </DataTemplate>
+        </CarouselView.ItemTemplate>
+    </CarouselView>
 
     <!-- 页码指示点：只在分页模式且多于 1 页时显示 -->
     <IndicatorView x:Name="Dots" Grid.Row="1" IsVisible="False"

@@ -18,7 +18,8 @@ WEBDIR="/www/wwwroot/kids.siguangblog.cc/downloads"
 APPDIR="/opt/kidssafe-server/app/wwwroot/downloads"
 LOCAL="D:/WorkBuddy/KidsSafeDesktop/Website/downloads"
 
-SSHOPTS="-i $KEY -o StrictHostKeyChecking=no -o ServerAliveInterval=15 -o ServerAliveCountMax=6 -o ConnectTimeout=20"
+# 明确指定 aes256-ctr：这台服务器的 sshd 只提供 aes*-ctr，协商 gcm 会直接被拒
+SSHOPTS="-i $KEY -c aes256-ctr -o StrictHostKeyChecking=no -o ServerAliveInterval=15 -o ServerAliveCountMax=6 -o ConnectTimeout=20"
 
 ssh_() { ssh $SSHOPTS $HOST "$@"; }
 

@@ -241,7 +241,7 @@
 
 <p>装 = 把目录拷进 <code>plugins/</code>；卸 = 删掉目录。<strong>密钥不写在目录里</strong>，写在系统的加密存储里，所以复制插件目录给别人不会把密钥一起带走。</p>
 
-<p>App 内路径：<code>{AppDataDirectory}/plugins</code>（插件中心页面顶部会显示实际路径）。随包还带了示例（讯飞星火），首次打开插件中心会自动铺进去，已存在则不覆盖。</p>
+<p>App 内路径（安卓）：<code>Android/data/com.companyname.kidssafedesktop/files/plugins</code>——与运行日志同一套约定，<strong>应用启动时就会创建</strong>，可以用文件管理器或 <code>adb push</code> 直接放进去；外部目录不可写的机型退回 <code>{AppDataDirectory}/plugins</code>。插件中心页面顶部显示的永远是当前真实路径，以它为准。</p><p>随包还带了示例（讯飞星火），启动时会自动铺进插件目录，已存在则不覆盖。</p>
 
 <h2 id="s3"><span class="num">03</span>plugin.json 完整字段</h2>
 

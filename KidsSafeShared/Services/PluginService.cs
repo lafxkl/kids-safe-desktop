@@ -29,11 +29,56 @@ public sealed class PluginService : IPluginService
 
     public PluginService()
     {
-        RootDirectory = Path.Combine(FileSystem.AppDataDirectory, "plugins");
+        (RootDirectory, RootIsExternal) = ResolveRoot();
         _catalog = new PluginCatalog(RootDirectory, () => AppVersion.Version);
+
+        // 目录必须**在应用启动时就存在**：家长想先把插件文件夹拷进去再打开 App，
+        // 以前要先进一次「插件中心」才会 EnsureRoot，等于永远看不到目录。
+        AppLog.I("插件", $"插件目录就绪：{RootDirectory}" +
+                        (RootIsExternal ? "（外部可见，可用文件管理器或 adb 放入插件）"
+                                        : "（应用私有目录，外部不可见）"));
     }
 
     public string RootDirectory { get; }
+
+    /// <summary>插件目录是否落在「外部可见」的位置（安卓外部私有目录为 true，兜底私有目录为 false）。</summary>
+    public bool RootIsExternal { get; }
+
+    /// <summary>
+    /// 选插件根目录。安卓优先用 <c>Android/data/&lt;包名&gt;/files/plugins</c>：
+    /// 与日志目录同一套约定，家长能通过文件管理器 / adb 把插件放进去；
+    /// 内部私有目录（/data/user/0/...）家长根本碰不到，等于「插件功能不可用」。
+    /// 外部目录不可写时退回内部私有目录，功能不中断。
+    /// </summary>
+    private static (string Path, bool External) ResolveRoot()
+    {
+        try
+        {
+#if ANDROID
+            var ext = global::Android.App.Application.Context.GetExternalFilesDir(null);
+            if (ext is not null && !string.IsNullOrEmpty(ext.AbsolutePath))
+            {
+                var dir = Path.Combine(ext.AbsolutePath, "plugins");
+                Directory.CreateDirectory(dir);
+
+                // 真写一次再确认，避免某些机型返回路径但无写权限
+                var probe = Path.Combine(dir, ".probe");
+                File.WriteAllText(probe, "1");
+                File.Delete(probe);
+
+                return (dir, true);
+            }
+#endif
+        }
+        catch (Exception ex)
+        {
+            AppLog.W("插件", "外部插件目录不可用，改用应用私有目录", ex);
+        }
+
+        var fallback = Path.Combine(FileSystem.AppDataDirectory, "plugins");
+        try { Directory.CreateDirectory(fallback); } catch { /* 建不出来只能等 EnsureRoot 再试 */ }
+        return (fallback, false);
+    }
 
     // ── 列插件 ──────────────────────────────────────────────
 

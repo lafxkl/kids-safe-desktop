@@ -27,7 +27,10 @@ public partial class PluginPage : ContentPage
     {
         InitializeComponent();
         NavigationPage.SetHasNavigationBar(this, true);
-        RootLabel.Text = "插件目录：" + _plugins.RootDirectory;
+        RootLabel.Text = "插件目录：" + _plugins.RootDirectory +
+                         (_plugins.RootIsExternal
+                             ? "\n把带 plugin.json 的插件文件夹拷进这个目录，再点「重新扫描目录」。"
+                             : "\n这个目录在应用内部，外部看不到；用电脑 adb 或重新安装应用后再试。");
     }
 
     protected override async void OnAppearing()

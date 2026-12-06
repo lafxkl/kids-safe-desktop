@@ -318,7 +318,7 @@
       只有当你想在另一台设备上远程改设置、看使用情况时才需要。
     </p>
     <div class="pills">
-      <span class="pill live">🆕 最新 v1.25</span>
+      <span class="pill live">🆕 最新 v1.26</span>
       <span class="pill">Android 8.0+</span>
       <span class="pill">Windows 10 / 11</span>
       <span class="pill">服务端 · 源码部署</span>
@@ -361,19 +361,18 @@
     <p class="sec-sub" style="--i:1">手机、平板、Windows 电脑、鸿蒙设备都能装，同一套内容</p>
 
     <div class="verline" style="--i:2">
-      <b>v1.25</b>（versionCode 26）　·　约 47 MB　·　2026-12-06 更新<br/>
+      <b>v1.26</b>（versionCode 27）　·　约 47 MB　·　2026-12-06 更新<br/>
       安卓与 Windows 同版本，签名未变更，可直接覆盖安装；鸿蒙端是独立工程（1.0.0 开发版，见下方 HAP）。
       各端改了什么分别记在 <a href="changelog.html">Windows / Android</a>、<a href="changelog-linux.html">Linux</a>、<a href="changelog-harmony.html">鸿蒙</a>、<a href="changelog-ios.html">iOS</a> 四份日志里。
     </div>
 
     <div class="whatsnew" style="--i:2">
-      <div class="hd">本版更新 <span>v1.25 · 2026-12-06</span></div>
+      <div class="hd">本版更新 <span>v1.26 · 2026-12-06</span></div>
       <ul>
-        <li><b>新增「关于」页</b>：家长中心最下方「ℹ️ 关于本应用」点进去，版本号、开源引用、隐私政策、SDK 清单、更新日志、官网都在这一页。</li>
-        <li><b>开源引用摆在明面上</b>：汤圆合集、占城棋、扫雷、题库练习各一行，出处和许可证徽章一眼可见，点进去看「我们改了什么、必须做到什么」。</li>
-        <li><b>新增「检查更新」按钮</b>：主动点不受 7 天提醒间隔限制，已是最新会明确告诉你，不再点了没反应。</li>
-        <li><b>写清「这个应用不做什么」</b>：不收集身份信息、不做广告与推荐、不联网也能用。</li>
-        <li><b>无新增权限、签名未变</b>，可直接覆盖安装；「关于」页全部内置，不联网也能看。</li>
+        <li><b>修：安卓首页一个图标都不显示</b>，屏幕上只剩一行「Microsoft.Maui.Controls.FlexLayout」。翻页控件里被塞了布局对象而不是数据，现在改成「数据 + 模板」，图标全部回来。</li>
+        <li><b>修：诊断日志页的按钮压在文字上</b>——「刷新 / 复制 / 导出」和「返回」盖住了签名指纹与上传开关。现在信息卡自己滚动、日志区固定占一份高度、底部压成两行。</li>
+        <li><b>修：安卓插件目录建不出来也够不着</b>。改到 <code>Android/data/&lt;包名&gt;/files/plugins</code>，启动时就创建，能用文件管理器或 adb 放插件进去。</li>
+        <li><b>无新增权限、签名未变</b>，可直接覆盖安装；装过 1.25 的设备建议尽快升级。</li>
       </ul>
       <div class="more"><a href="changelog.html">完整更新日志 →</a></div>
     </div>
@@ -383,21 +382,21 @@
         <div class="top"><span class="ico">📱</span><h3>Android</h3></div>
         <div class="sub">手机 / 折叠屏 / 平板 · Android 8.0 及以上</div>
         <div class="meta"><b>约 47 MB</b> · APK</div>
-        <a class="btn" href="downloads/KidsSafeDesktop-1.25.apk">下载 APK</a>
+        <a class="btn" href="downloads/KidsSafeDesktop-1.26.apk">下载 APK</a>
         <div class="note">首次安装需在系统设置里允许「安装未知来源应用」。若之前装过旧签名版本，先卸载再装。</div>
       </div>
       <div class="dl" style="--i:4">
         <div class="top"><span class="ico">💻</span><h3>Windows 安装版</h3></div>
         <div class="sub">Windows 10 / 11 · 64 位 · 可正常卸载</div>
         <div class="meta"><b>约 74 MB</b> · setup.exe</div>
-        <a class="btn" href="downloads/KidsSafeDesktop-1.25-setup.exe">下载安装包</a>
+        <a class="btn" href="downloads/KidsSafeDesktop-1.26-setup.exe">下载安装包</a>
         <div class="note">装进「开始菜单」，并在<b>桌面空白处右键</b>加一个启动项，可从系统设置正常卸载。</div>
       </div>
       <div class="dl" style="--i:5">
         <div class="top"><span class="ico">🗂️</span><h3>Windows 免安装版</h3></div>
         <div class="sub">解压即用 · 不写注册表</div>
         <div class="meta"><b>约 99 MB</b> · zip</div>
-        <a class="btn alt" href="downloads/KidsSafeDesktop-1.25-win.zip">下载压缩包</a>
+        <a class="btn alt" href="downloads/KidsSafeDesktop-1.26-win.zip">下载压缩包</a>
         <div class="note">解压到任意目录后双击主程序；因为不写注册表，所以没有右键启动项。</div>
       </div>
       <div class="dl" style="--i:6">
@@ -658,7 +657,7 @@ dotnet out/KidsSafeServer.dll</pre>
 
 <footer>
   <div class="wrap">
-    © 2026 拾光儿童守护 · v1.25 ·
+    © 2026 拾光儿童守护 · v1.26 ·
     <a href="/">首页</a>
     <a href="download.html">下载部署</a>
     <a href="linux.html">Linux 安装</a>

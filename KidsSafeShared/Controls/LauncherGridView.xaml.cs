@@ -32,8 +32,7 @@ public partial class LauncherGridView : Grid
     private const double DotsHeight = 22;
 
     private readonly List<LauncherItem> _items = new();
-    private readonly ObservableCollection<View> _pages = new();
-    private readonly DataTemplate _tileTemplate;
+    private readonly ObservableCollection<LauncherPage> _pages = new();
 
     /// <summary>是否启用横向分页（仅移动端）。</summary>
     private readonly bool _pagedMode;
@@ -49,8 +48,6 @@ public partial class LauncherGridView : Grid
     public LauncherGridView()
     {
         InitializeComponent();
-
-        _tileTemplate = (DataTemplate)Resources["TileTemplate"];
 
         // 只认移动端：Windows 保持原有的换行 + 纵向滚动观感
         _pagedMode = DeviceInfo.Platform == DevicePlatform.Android
@@ -186,24 +183,9 @@ public partial class LauncherGridView : Grid
             {
                 var chunk = _items.GetRange(start, Math.Min(_capacity, _items.Count - start));
 
-                var page = new FlexLayout
-                {
-                    Wrap = FlexWrap.Wrap,
-                    Direction = FlexDirection.Row,
-                    JustifyContent = FlexJustify.Center,
-                    AlignItems = FlexAlignItems.Start,
-                    AlignContent = FlexAlignContent.Start,
-                    WidthRequest = _pageWidth,
-                    HeightRequest = _pageHeight,
-                    HorizontalOptions = LayoutOptions.Fill,
-                    VerticalOptions = LayoutOptions.Fill,
-                };
-
-                page.ChildAdded += OnTileChildAdded;
-                BindableLayout.SetItemTemplate(page, _tileTemplate);
-                BindableLayout.SetItemsSource(page, chunk);
-
-                _pages.Add(page);
+                // 只放数据，不放 View：模板由 CarouselView.ItemTemplate 提供
+                // （详见 Models/LauncherPage 的注释，v1.25 安卓无图标就是这里踩的坑）
+                _pages.Add(new LauncherPage(chunk, _tileWidth));
             }
         }
         finally
@@ -298,54 +280,8 @@ public partial class LauncherGridView : Grid
     }
 
     /// <summary>
-    /// 把一个磁贴（根 Grid + 内部 Frame/图标/名称）整体缩放到目标宽度。
-    /// 关键：内部 Frame 与图标必须一起缩放，否则 Frame 的固定宽度会把磁贴撑大，
-    /// 导致「算出来 4 列、实际只排得下 3 列」（安卓手机上就是这样挤成 3 列的）。
+    /// 缩放单个磁贴。实现搬到 <see cref="LauncherTile"/>，分页模式的 LauncherPageView 也用它，
+    /// 保证两种模式同一宽度下磁贴一样大。
     /// </summary>
-    private static void ApplyTileSize(View tile, double size)
-    {
-        if (size <= 0) return;
-
-        if (tile is not Grid root) return;
-        root.WidthRequest = size;
-        // 行高锁定成磁贴尺寸：单元格被拉高时图标也不会被拉成竖长条
-        if (root.RowDefinitions.Count > 0)
-            root.RowDefinitions[0].Height = new GridLength(size);
-
-        if (root.Children.Count > 0 && root.Children[0] is Frame frame)
-        {
-            frame.WidthRequest = size;
-            frame.HeightRequest = size;
-            // 33% 圆角 = 现代「squircle」观感（与首页 HomePage 保持一致）
-            frame.CornerRadius = (float)Math.Round(size * 0.33);
-
-            if (frame.Content is Grid inner)
-            {
-                double iconSize = Math.Round(size * 0.62);
-                double emojiSize = Math.Round(size * 0.52);
-                foreach (var e in inner.Children)
-                {
-                    switch (e)
-                    {
-                        case Image img:
-                            img.WidthRequest = iconSize;
-                            img.HeightRequest = iconSize;
-                            break;
-                        case Label lb:
-                            lb.FontSize = emojiSize;
-                            break;
-                    }
-                }
-            }
-        }
-
-        // 名称现在包在圆角 Border（胶囊底）里，需要取到里面的 Label 再调字号
-        if (root.Children.Count > 1)
-        {
-            var nameHost = root.Children[1] as Border;
-            Label? name = root.Children[1] as Label ?? nameHost?.Content as Label;
-            if (name is not null)
-                name.FontSize = Math.Max(10.5, Math.Round(size * 0.145));
-        }
-    }
+    private static void ApplyTileSize(View tile, double size) => LauncherTile.Apply(tile, size);
 }
