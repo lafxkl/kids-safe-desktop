@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把客户端的游戏资源同步到服务端 wwwroot/playland。
+"""把客户端的游戏资源打包为内置 zip，并同步到服务端 wwwroot/playland。
 
 为什么要同步而不是各放一份：网页小游戏的唯一数据源是
 `KidsSafeDesktop/Resources/Raw/Playland/`（开发者改的是这里，也是 Linux 版拷贝的来源）。
 服务端只是「发货仓」，不能自己长出一份会漂移的副本，所以每次改完游戏都跑一次本脚本。
 
-安装包不再内置这批文件（见 KidsSafeDesktop.csproj 里的 MauiAsset Remove），
-客户端改为进入游戏乐园时从 /api/playland/bundle 下载并缓存。
+v1.27 起客户端安装包重新内置这批文件：本脚本会把源目录压成
+`KidsSafeDesktop/Resources/Raw/Playland.zip`（单个 MauiAsset，进入游戏时释放到本地，
+直接 file:// 打开，不联网下载）。同时仍把同样的文件同步到服务端 /api/playland/bundle，
+供 ≤v1.26 的旧客户端按需下载（旧客户端升级完之前不能停）。
 
 用法：
-    python Scripts/sync_playland.py            # 同步 + 生成 manifest.json
+    python Scripts/sync_playland.py            # 生成内置 zip + 同步服务端 + manifest.json
+    python Scripts/sync_playland.py --zip-only # 只生成内置 Playland.zip
     python Scripts/sync_playland.py --check    # 只比较，不写（CI / 发版前用）
 """
 
@@ -21,12 +24,15 @@ import hashlib
 import json
 import shutil
 import sys
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DESKTOP = HERE.parent                      # KidsSafeDesktop
 SRC = DESKTOP / "Resources" / "Raw" / "Playland"
+ZIP = DESKTOP / "Resources" / "Raw" / "Playland.zip"
+ZIP_TOP = "Playland"                       # zip 内部顶层目录（PlaylandAssets.cs 里的 ZipTop）
 SERVER = DESKTOP.parent / "KidsSafeServer" / "wwwroot" / "playland"
 
 MANIFEST = "manifest.json"
@@ -73,14 +79,43 @@ def build_manifest(root: Path) -> dict:
     }
 
 
+def build_zip(root: Path, dest: Path) -> tuple[int, int]:
+    """把源目录压成内置 Playland.zip，返回 (文件数, 字节数)。
+
+    固定时间戳与排序，同样的源文件总得到字节级相同的 zip（避免无意义的 diff）。
+    """
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(".zip.tmp")
+    count = 0
+    total = 0
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for p in walk(root):
+            rel = p.relative_to(root).as_posix()
+            data = p.read_bytes()
+            info = zipfile.ZipInfo(f"{ZIP_TOP}/{rel}", date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            zf.writestr(info, data)
+            count += 1
+            total += len(data)
+    tmp.replace(dest)
+    return count, total
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="只比较，不写入")
+    ap.add_argument("--zip-only", action="store_true", help="只生成内置 Playland.zip，不同步服务端")
     args = ap.parse_args()
 
     if not SRC.is_dir():
         print(f"[X] 源目录不存在：{SRC}")
         return 2
+
+    if args.zip_only:
+        count, total = build_zip(SRC, ZIP)
+        print(f"[OK] 已生成内置 {ZIP.name} · {count} 个文件 · {mb(total)} → {ZIP}")
+        return 0
 
     if not SERVER.parent.is_dir():
         print(f"[X] 服务端目录不存在：{SERVER.parent}")
@@ -126,9 +161,11 @@ def main() -> int:
     (SERVER / MANIFEST).write_bytes(
         (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     )
+    build_zip(SRC, ZIP)
 
     print(f"[OK] 已同步到 {SERVER}")
     print(f"     v{version} · {manifest['files']} 个文件 · {mb(manifest['bytes'])}")
+    print(f"[OK] 已生成内置 {ZIP.name} → {ZIP}")
     return 0
 
 

@@ -118,29 +118,18 @@
   .dl .btn.alt:hover{background:#F7F2FF;box-shadow:0 8px 18px rgba(214,110,74,.14)}
   .dl .note{font-size:12.5px;color:#9C8371;margin-top:12px;line-height:1.65}
 
-  /* 备用下载：蓝奏云（官网带宽有限时兜底，Android / Windows 各一条） */
-  .alt-hd{margin:26px 0 12px;font-size:15px;font-weight:800;color:#8C5A3C;display:flex;
-          align-items:center;gap:9px}
-  .alt-hd span{font-size:11.5px;font-weight:700;color:#A98B72;background:#FDF6EC;
-               border:1px solid #F1E2CE;border-radius:999px;padding:2px 10px}
-  .alt-dls{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .alt-dl{display:flex;gap:18px;align-items:center;background:#fff;border:1px solid #F4E5D3;
-          border-radius:20px;padding:18px 20px;box-shadow:0 8px 26px rgba(176,96,54,.07)}
-  .alt-qr{flex:0 0 auto;text-align:center}
-  .alt-qr img{width:112px;height:112px;display:block;border-radius:12px;border:1px solid #F0DEC9;
-              background:#fff;padding:0}
-  .alt-qr span{display:block;margin-top:6px;font-size:11.5px;color:#9C8371}
-  .alt-body{min-width:0;flex:1 1 auto}
-  .alt-body h3{font-size:16px;margin-bottom:6px}
-  .alt-body p{font-size:13px;color:var(--soft);line-height:1.8;margin:0}
-  .alt-pw{margin:9px 0 11px;font-size:13px;color:#B4552F;font-weight:700}
-  .alt-pw code{background:#FCEBD7;border:1px solid #F0D5BE;padding:3px 10px;margin-left:4px;
-               font-size:14.5px;letter-spacing:1.5px;border-radius:8px;color:#B4552F}
-  .alt-btn{display:inline-block;background:var(--grad);color:#fff;font-weight:800;font-size:13.5px;
-           padding:9px 16px;border-radius:13px;box-shadow:0 8px 20px rgba(214,110,74,.26)}
-  .alt-btn:hover{transform:translateY(-2px)}
-  .alt-tip{margin-top:9px;font-size:11.8px;color:#9C8371;line-height:1.7}
-  .alt-foot{margin-top:12px;font-size:12px;color:#9C8371;line-height:1.7;text-align:center}
+  /* 发布页下载：官网不再托管安装包直链，统一跳到 Gitee / GitHub 的 Release 发布页 */
+  .rel-box{margin:0 0 22px;background:#fff;border:1px solid #F1E2CE;border-radius:20px;
+           padding:20px 22px;box-shadow:0 8px 26px rgba(176,96,54,.07)}
+  .rel-box h3{font-size:18px;margin-bottom:8px}
+  .rel-box p{font-size:14px;color:var(--soft);line-height:1.85;margin:0 0 14px}
+  .rel-btns{display:flex;gap:12px;flex-wrap:wrap}
+  .rel-btn{display:inline-flex;align-items:center;gap:8px;border-radius:14px;padding:11px 20px;
+           font-weight:800;font-size:14.5px;color:#fff;background:var(--grad);
+           box-shadow:0 8px 20px rgba(214,110,74,.24);transition:transform .2s ease}
+  .rel-btn:hover{transform:translateY(-2px)}
+  .rel-btn.gh{background:linear-gradient(135deg,#24292F,#4B5563);box-shadow:0 8px 20px rgba(36,41,47,.22)}
+  .rel-tip{margin-top:12px;font-size:12.5px;color:#9C8371;line-height:1.7}
 
   .verline{margin:0 0 22px;font-size:14.5px;color:#8C5A3C;background:#fff;border:1px solid #F0DEC9;
            border-radius:16px;padding:12px 18px}
@@ -318,7 +307,7 @@
       只有当你想在另一台设备上远程改设置、看使用情况时才需要。
     </p>
     <div class="pills">
-      <span class="pill live">🆕 最新 v1.26</span>
+      <span class="pill live">🆕 最新 v1.27</span>
       <span class="pill">Android 8.0+</span>
       <span class="pill">Windows 10 / 11</span>
       <span class="pill">服务端 · 源码部署</span>
@@ -361,53 +350,69 @@
     <p class="sec-sub" style="--i:1">手机、平板、Windows 电脑、鸿蒙设备都能装，同一套内容</p>
 
     <div class="verline" style="--i:2">
-      <b>v1.26</b>（versionCode 27）　·　约 47 MB　·　2026-12-06 更新<br/>
-      安卓与 Windows 同版本，签名未变更，可直接覆盖安装；鸿蒙端是独立工程（1.0.0 开发版，见下方 HAP）。
+      <b>v1.27</b>（versionCode 28）　·　约 49 MB　·　2026-12-16 更新<br/>
+      安卓与 Windows 同版本，签名未变更，可直接覆盖安装；鸿蒙端是独立工程（1.0.0 开发版，见下方说明）。
       各端改了什么分别记在 <a href="changelog.html">Windows / Android</a>、<a href="changelog-linux.html">Linux</a>、<a href="changelog-harmony.html">鸿蒙</a>、<a href="changelog-ios.html">iOS</a> 四份日志里。
     </div>
 
     <div class="whatsnew" style="--i:2">
-      <div class="hd">本版更新 <span>v1.26 · 2026-12-06</span></div>
+      <div class="hd">本版更新 <span>v1.27 · 2026-12-16</span></div>
       <ul>
-        <li><b>修：安卓首页一个图标都不显示</b>，屏幕上只剩一行「Microsoft.Maui.Controls.FlexLayout」。翻页控件里被塞了布局对象而不是数据，现在改成「数据 + 模板」，图标全部回来。</li>
-        <li><b>修：诊断日志页的按钮压在文字上</b>——「刷新 / 复制 / 导出」和「返回」盖住了签名指纹与上传开关。现在信息卡自己滚动、日志区固定占一份高度、底部压成两行。</li>
-        <li><b>修：安卓插件目录建不出来也够不着</b>。改到 <code>Android/data/&lt;包名&gt;/files/plugins</code>，启动时就创建，能用文件管理器或 adb 放插件进去。</li>
-        <li><b>无新增权限、签名未变</b>，可直接覆盖安装；装过 1.25 的设备建议尽快升级。</li>
+        <li><b>修：首页应用名称显示不全</b>——「游戏乐园」只显示「游戏乐」、「安全知识」只显示「安全知」。现在名称胶囊撑满磁贴宽度、字号按字数自动适配，4~5 个字一行完整显示。</li>
+        <li><b>修：底部（第三行）应用名称被裁掉</b>。按安卓中文字体真实行高重算每行高度预算，放不下时先等比缩小磁贴，再退到两行，底部名称不再被翻页区域切掉。</li>
+        <li><b>关爱中心图标不再太红</b>：底色由偏正红的玫红改为柔和粉，和整套暖色扁平图标更协调。</li>
+        <li><b>网页小游戏重新内置、不再下载</b>：15 款网页小游戏随安装包发布（约 1.8 MB 内置包），打开游戏时直接在应用内释放并加载，第一次进入不用联网、不用等下载进度，断网也能直接玩。</li>
+        <li><b>无新增权限、签名未变</b>，可直接覆盖安装；服务端接口无变更（仍是 1.6），自建服务器不需要升级。</li>
       </ul>
-      <div class="more"><a href="changelog.html">完整更新日志 →</a></div>
+      <div class="more"><a href="changelog.html#v1-27">完整更新日志 →</a></div>
+    </div>
+
+    <div class="rel-box" id="releases" style="--i:2">
+      <h3>⬇️ 安装包下载 · Gitee / GitHub 发布页</h3>
+      <p>
+        <b>官网小服务器不再托管安装包直链</b>（带宽与存储都有限）。每个版本的 Android APK、Windows 安装版与免安装版都作为附件，
+        发布在下面两个 Release 发布页里，任选一个打得开的下载即可——两边是同一份构建产物，也都能翻到历史版本。
+      </p>
+      <div class="rel-btns">
+        <a class="rel-btn" href="https://gitee.com/lafxluc/kids-safe-desktop/releases/tag/v1.27" target="_blank" rel="noopener">🇨🇳 Gitee 发布页（v1.27）→</a>
+        <a class="rel-btn gh" href="https://github.com/lafxkl/kids-safe-desktop/releases/tag/v1.27" target="_blank" rel="noopener">🐙 GitHub 发布页（v1.27）→</a>
+      </div>
+      <div class="rel-tip">
+        国内网络建议先开 Gitee；打不开、下载慢或附件不全时再试 GitHub。应用内「检查更新」打开的就是本页，更新条目不因此改变。
+      </div>
     </div>
 
     <div class="dls">
       <div class="dl" style="--i:3">
         <div class="top"><span class="ico">📱</span><h3>Android</h3></div>
         <div class="sub">手机 / 折叠屏 / 平板 · Android 8.0 及以上</div>
-        <div class="meta"><b>约 47 MB</b> · APK</div>
-        <a class="btn" href="downloads/KidsSafeDesktop-1.26.apk">下载 APK</a>
-        <div class="note">首次安装需在系统设置里允许「安装未知来源应用」。若之前装过旧签名版本，先卸载再装。</div>
+        <div class="meta"><b>约 49 MB</b> · APK · <code>KidsSafeDesktop-1.27.apk</code></div>
+        <a class="btn" href="https://gitee.com/lafxluc/kids-safe-desktop/releases/tag/v1.27" target="_blank" rel="noopener">去发布页下载 APK</a>
+        <div class="note">在发布页展开「Assets / 附件」找到上面的 APK。首次安装需在系统设置里允许「安装未知来源应用」；若之前装过旧签名版本，先卸载再装。</div>
       </div>
       <div class="dl" style="--i:4">
         <div class="top"><span class="ico">💻</span><h3>Windows 安装版</h3></div>
         <div class="sub">Windows 10 / 11 · 64 位 · 可正常卸载</div>
-        <div class="meta"><b>约 74 MB</b> · setup.exe</div>
-        <a class="btn" href="downloads/KidsSafeDesktop-1.26-setup.exe">下载安装包</a>
-        <div class="note">装进「开始菜单」，并在<b>桌面空白处右键</b>加一个启动项，可从系统设置正常卸载。</div>
+        <div class="meta"><b>约 75 MB</b> · setup.exe · <code>KidsSafeDesktop-1.27-setup.exe</code></div>
+        <a class="btn" href="https://gitee.com/lafxluc/kids-safe-desktop/releases/tag/v1.27" target="_blank" rel="noopener">去发布页下载安装包</a>
+        <div class="note">装进「开始菜单」，并在<b>桌面空白处右键</b>加一个启动项，可从系统设置正常卸载。打不开 Gitee 可在顶部改走 GitHub 发布页。</div>
       </div>
       <div class="dl" style="--i:5">
         <div class="top"><span class="ico">🗂️</span><h3>Windows 免安装版</h3></div>
         <div class="sub">解压即用 · 不写注册表</div>
-        <div class="meta"><b>约 99 MB</b> · zip</div>
-        <a class="btn alt" href="downloads/KidsSafeDesktop-1.26-win.zip">下载压缩包</a>
+        <div class="meta"><b>约 101 MB</b> · zip · <code>KidsSafeDesktop-1.27-win.zip</code></div>
+        <a class="btn alt" href="https://gitee.com/lafxluc/kids-safe-desktop/releases/tag/v1.27" target="_blank" rel="noopener">去发布页下载压缩包</a>
         <div class="note">解压到任意目录后双击主程序；因为不写注册表，所以没有右键启动项。</div>
       </div>
       <div class="dl" style="--i:6">
         <div class="top"><span class="ico">🌸</span><h3>HarmonyOS 鸿蒙</h3></div>
         <div class="sub">HarmonyOS 5 / NEXT · 手机 / 平板</div>
         <div class="meta"><b>约 19 MB</b> · hap（开发版）</div>
-        <a class="btn alt" href="downloads/KidsSafeDesktop-1.0.0-harmony.hap">下载 HAP</a>
+        <a class="btn alt" href="https://gitee.com/lafxluc/kids-safe-desktop/releases" target="_blank" rel="noopener">去发布页查看</a>
         <div class="note">
           当前是<b>未签名</b>构建，普通设备不能直接安装：用 DevEco Studio 打开仓库里的
           <code>Harmony/</code> 工程，配置签名（自动签名或 AGC 证书）后重新打包/重签即可。
-          只做内容管理，不含系统级锁机（鸿蒙消费级设备不开放该能力）。
+          HAP 与历史附件在发布页；只做内容管理，不含系统级锁机（鸿蒙消费级设备不开放该能力）。
         </div>
       </div>
       <div class="dl" style="--i:7">
@@ -424,58 +429,15 @@
       </div>
     </div>
 
-    <div class="alt-hd">☁️ 备用下载 · 蓝奏云 <span>不限速 · 免登录 · 断点续传</span></div>
-
-    <div class="alt-dls" id="alt">
-      <div class="alt-dl">
-        <div class="alt-qr">
-          <img src="assets/lanzou-android-qr.png" alt="蓝奏云 Android 备用下载二维码，提取密码 bj07" width="476" height="476" loading="lazy" decoding="async"/>
-          <span>手机扫码直达</span>
-        </div>
-        <div class="alt-body">
-          <h3>📱 Android · 蓝奏云</h3>
-          <p>
-            官网是本项目自费的小服务器，<b>带宽与存储都有限</b>，同一时间人多下载就会变慢，甚至中途断掉。
-            蓝奏云不限速、免登录、支持断点续传，装不上或者下不动时走这条。
-          </p>
-          <div class="alt-pw">提取密码<code>bj07</code></div>
-          <a class="alt-btn" href="https://kids.lanzouu.com/iVAsV4inorqd" target="_blank" rel="noopener">打开蓝奏云下载页 →</a>
-          <div class="alt-tip">
-            密码区分大小写。在微信里打开若提示「已停止访问」，点右上角「···」→ 在浏览器中打开。
-          </div>
-        </div>
-      </div>
-
-      <div class="alt-dl">
-        <div class="alt-qr">
-          <img src="assets/lanzou-windows-qr.png" alt="蓝奏云 Windows 免安装版下载二维码，提取密码 75pg" width="476" height="476" loading="lazy" decoding="async"/>
-          <span>手机扫码直达</span>
-        </div>
-        <div class="alt-body">
-          <h3>💻 Windows 免安装版 · 蓝奏云</h3>
-          <p>
-            免安装 zip（约 99 MB），解压即用、不写注册表。
-            想要装进「开始菜单」、能正常卸载的<b>安装版</b>（约 74 MB），仍请用上面的官网直链。
-          </p>
-          <div class="alt-pw">提取密码<code>75pg</code></div>
-          <a class="alt-btn" href="https://kids.lanzouu.com/i8R054inoxyh" target="_blank" rel="noopener">打开蓝奏云下载页 →</a>
-          <div class="alt-tip">
-            手机扫码只能先存到手机，再传到电脑解压；电脑上直接点按钮下载更快。
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="alt-foot">
-      蓝奏云免费空间单文件上限 100 MB，所以这里只放了 Android 与 Windows 免安装版；官网直链不会取消，能下就用上面那三个。
-      两条通道的包来自同一份构建产物，万一版本号对不上，以官网直链为准。
+    <div class="rel-tip" style="margin-top:0">
+      官网直链已取消：旧版页面里的 <code>/downloads/…</code> 直链不再更新，历史版本的包请到 Gitee / GitHub 发布页的 Releases 列表里按版本号查找。
     </div>
 
     <div class="grid2" style="margin-top:24px">
       <div class="card">
         <h3 style="font-size:18px;margin-bottom:12px">📲 安卓安装步骤</h3>
         <ol class="steps">
-          <li>点「下载 APK」，等浏览器下载完成。</li>
+          <li>打开 Gitee 或 GitHub 发布页，在「Assets / 附件」里点「KidsSafeDesktop-1.27.apk」，等浏览器下载完成。</li>
           <li>在通知栏点开安装包；若提示「禁止安装」，进入设置允许该来源安装。</li>
           <li>打开应用，先阅读并同意隐私政策，再进入儿童桌面。</li>
           <li>家长点右下角「家长」，设置每日时长、可用应用与家长 PIN。</li>
@@ -657,7 +619,7 @@ dotnet out/KidsSafeServer.dll</pre>
 
 <footer>
   <div class="wrap">
-    © 2026 拾光儿童守护 · v1.26 ·
+    © 2026 拾光儿童守护 · v1.27 ·
     <a href="/">首页</a>
     <a href="download.html">下载部署</a>
     <a href="linux.html">Linux 安装</a>
@@ -667,7 +629,7 @@ dotnet out/KidsSafeServer.dll</pre>
     <a href="privacy.html">隐私政策</a>
     <a href="about.html">关于我们</a>
     <a href="https://pd.qq.com/s/doahjnw75" target="_blank" rel="noopener">QQ 频道</a>
-    <a href="#alt">蓝奏云备用下载</a>
+    <a href="#releases">Gitee / GitHub 发布页下载</a>
     <a href="https://gitee.com/lafxluc/kids-safe-desktop" target="_blank" rel="noopener">Gitee</a>
     <a href="https://github.com/lafxkl/kids-safe-desktop" target="_blank" rel="noopener">GitHub</a>
   </div>

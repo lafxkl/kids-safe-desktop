@@ -77,30 +77,14 @@
   .store-card .ver{font-size:13px;color:#A1887F;border-top:1px dashed #F5E7D5;padding-top:12px;width:100%;text-align:center;line-height:1.9}
   .store-card .ver b{color:var(--purple);font-weight:800}
   .store-links{margin-top:18px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-  .store-links a{padding:11px 22px;border-radius:22px;font-weight:700;background:var(--grad);color:#fff}
-  .dl-note{margin-top:16px;font-size:13px;color:#7C6353;max-width:520px;margin-left:auto;margin-right:auto;line-height:1.8}
+  .store-links a{padding:11px 22px;border-radius:22px;font-weight:700;background:var(--grad);color:#fff;display:inline-flex;align-items:center;gap:6px}
+  .store-links a.gh{background:linear-gradient(135deg,#24292F,#4B5563)}
+  .store-links a.soft{background:#fff;color:var(--purple);border:1.5px solid #F0D5BE}
+  .store-links a:hover{transform:translateY(-2px)}
+  .dl-note{margin:16px auto 0;font-size:13px;color:#7C6353;max-width:640px;line-height:1.8;text-align:center}
   .dl-more{margin-top:18px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
   .dl-more a{font-size:13.5px;font-weight:700;color:var(--purple);background:#FDF6EC;border:1px solid #EADDFB;border-radius:20px;padding:8px 16px}
   .dl-more a:hover{background:#F5E7D5;border-color:#F0D5BE}
-  /* 备用下载：蓝奏云（官网带宽有限时兜底，Android / Windows 各一条） */
-  .alt-dls{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:840px;margin:22px auto 0}
-  .alt-dl{display:flex;gap:16px;align-items:center;text-align:left;
-          background:#fff;border:1px solid #F4E5D3;border-radius:22px;padding:18px 20px;
-          box-shadow:0 12px 30px rgba(176,96,54,.10)}
-  .alt-qr{flex:0 0 auto;text-align:center}
-  .alt-qr img{width:104px;height:104px;display:block;border-radius:12px;border:1px solid #F0DEC9;background:#fff}
-  .alt-qr span{display:block;margin-top:7px;font-size:11.5px;color:#9C8371}
-  .alt-body{min-width:0;flex:1 1 auto}
-  .alt-body h3{font-size:15.5px;margin-bottom:7px;color:var(--ink)}
-  .alt-body p{font-size:12.8px;color:var(--soft);line-height:1.8;margin:0}
-  .alt-pw{margin:10px 0 11px;font-size:13px;color:#B4552F;font-weight:700}
-  .alt-pw code{font-family:Consolas,"Courier New",monospace;background:#FCEBD7;border:1px solid #F0D5BE;
-               border-radius:9px;padding:3px 11px;margin-left:4px;font-size:15px;letter-spacing:1.5px}
-  .alt-btn{display:inline-block;background:#E2603D;color:#fff;font-weight:800;font-size:13px;
-           padding:9px 16px;border-radius:20px}
-  .alt-btn:hover{background:#B4552F}
-  .alt-tip{margin-top:10px;font-size:11.5px;color:#9C8371;line-height:1.7}
-  .alt-foot{max-width:840px;margin:12px auto 0;text-align:center;font-size:11.5px;color:#A79BC0;line-height:1.75}
   /* 交流渠道：QQ 群 / QQ 频道 / 微信群 / 公众号 四卡 */
   .chan-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1020px;margin:0 auto}
   .chan{background:#fff;border:1px solid #F4E5D3;border-radius:22px;padding:20px 15px 18px;text-align:center;
@@ -249,12 +233,12 @@
       "applicationCategory": "EducationalApplication",
       "applicationSubCategory": "儿童模式 / 家长管控",
       "operatingSystem": "Android 7.0 及以上、Windows 10 及以上",
-      "softwareVersion": "1.26",
+      "softwareVersion": "1.27",
       "inLanguage": "zh-CN",
       "url": "https://kids.siguangblog.cc/",
       "image": "https://kids.siguangblog.cc/assets/header.png",
       "description": "面向 3–12 岁孩子的桌面式安全学习娱乐应用：图标化入口、家长守护、护眼模式，儿歌故事、趣味学习、科学实验离线可玩，无广告无外链。",
-      "downloadUrl": "https://kids.siguangblog.cc/downloads/KidsSafeDesktop-1.26.apk",
+      "downloadUrl": "https://gitee.com/lafxluc/kids-safe-desktop/releases/tag/v1.27",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
       "publisher": { "@id": "https://kids.siguangblog.cc/#org" },
       "audience": { "@type": "PeopleAudience", "suggestedMinAge": 3, "suggestedMaxAge": 12 },
@@ -344,7 +328,7 @@
         <span class="badge">👨‍👩‍👧 家长守护</span>
         <span class="badge">👁️ 护眼模式</span>
         <span class="badge">🚫 无广告无外链</span>
-        <a class="badge" href="changelog.html" style="color:#B4552F">🆕 最新 v1.26</a>
+        <a class="badge" href="changelog.html" style="color:#B4552F">🆕 最新 v1.27</a>
         <a class="badge" href="https://gitee.com/lafxluc/kids-safe-desktop" target="_blank" rel="noopener" style="color:#C0392B">📖 开源在 Gitee</a>
         <a class="badge" href="https://github.com/lafxkl/kids-safe-desktop" target="_blank" rel="noopener" style="color:#24292F">🐙 开源在 GitHub</a>
       </div>
@@ -450,21 +434,20 @@
     <p class="sec-sub">支持 Android 手机 / 折叠屏 / 平板，Windows 桌面版同步上线</p>
     <div class="store-card">
       <div class="dl-icon">📦</div>
-      <div class="hl">直接下载安装包</div>
-      <div class="sub">下载后传到手机点击安装即可；安装包由开发者直接提供，不经第三方应用市场。</div>
+      <div class="hl">在 Gitee / GitHub 发布页下载</div>
+      <div class="sub">官网不再托管安装包直链：每个版本的 Android APK、Windows 安装版与免安装版，都作为附件发布在 Gitee 与 GitHub 的 Release 发布页，任选一个打得开的下载即可（同一份构建产物）。</div>
       <div class="ver">
-        <b>v1.26</b>（versionCode 27）　·　约 47 MB　·　2026-12-06 更新<br/>
+        <b>v1.27</b>（versionCode 28）　·　约 49 MB　·　2026-12-16 更新<br/>
         安卓与 Windows 同版本；签名未变更，可直接覆盖安装
       </div>
     </div>
     <div class="store-links">
-      <a href="downloads/KidsSafeDesktop-1.26.apk">Android APK</a>
-      <a href="downloads/KidsSafeDesktop-1.26-setup.exe">Windows 安装版</a>
-      <a href="downloads/KidsSafeDesktop-1.26-win.zip">Windows 免安装版</a>
-      <a href="changelog.html">更新日志</a>
+      <a href="https://gitee.com/lafxluc/kids-safe-desktop/releases/tag/v1.27" target="_blank" rel="noopener">🇨🇳 Gitee 发布页</a>
+      <a class="gh" href="https://github.com/lafxkl/kids-safe-desktop/releases/tag/v1.27" target="_blank" rel="noopener">🐙 GitHub 发布页</a>
+      <a class="soft" href="download.html">全部下载与安装说明</a>
+      <a class="soft" href="changelog.html">更新日志</a>
     </div>
     <div class="dl-more">
-      <a href="download.html">📥 全部下载与安装说明</a>
       <a href="download.html#size">📦 比 v1.20 小了一半，为什么</a>
       <a href="download.html#server">🖥️ 服务端部署（可选）</a>
       <a href="https://gitee.com/lafxluc/kids-safe-desktop" target="_blank" rel="noopener">📖 Gitee 源码</a>
@@ -472,49 +455,11 @@
     </div>
 
     <p class="dl-note">
+      发布页附件文件名：<b>KidsSafeDesktop-1.27.apk</b>（Android）、<b>KidsSafeDesktop-1.27-setup.exe</b>（Windows 安装版）、<b>KidsSafeDesktop-1.27-win.zip</b>（Windows 免安装版）。
+      国内网络建议先开 Gitee 发布页；打不开或附件不全时再试 GitHub。<br/>
       安卓首次安装需在系统设置里允许「安装未知来源应用」。若之前装过更早的旧签名的包，请先卸载再安装。<br/>
-      Windows 两个版本内容一样，区别只有一处：<b>安装版</b>（约 74 MB）会装进「开始菜单」，并在<b>桌面空白处右键</b>加一个启动项，可从系统设置正常卸载；<b>免安装版</b>（约 99 MB）解压即用、不写注册表，因此没有右键菜单。
+      Windows 两个版本内容一样，区别只有一处：<b>安装版</b>（约 75 MB）会装进「开始菜单」，并在<b>桌面空白处右键</b>加一个启动项，可从系统设置正常卸载；<b>免安装版</b>（约 101 MB）解压即用、不写注册表，因此没有右键菜单。
     </p>
-
-    <div class="alt-dls" id="alt">
-      <div class="alt-dl">
-        <div class="alt-qr">
-          <img src="assets/lanzou-android-qr.png" alt="蓝奏云 Android 备用下载二维码，提取密码 bj07" width="476" height="476" loading="lazy" decoding="async"/>
-          <span>手机扫码直达</span>
-        </div>
-        <div class="alt-body">
-          <h3>📱 Android · 蓝奏云</h3>
-          <p>
-            官网是自费的小服务器，<b>带宽和存储都有限</b>，人一多就变慢甚至中途断掉。
-            蓝奏云不限速、不用登录、支持断点续传，装不上或者下不动时走这条。
-          </p>
-          <div class="alt-pw">提取密码<code>bj07</code></div>
-          <a class="alt-btn" href="https://kids.lanzouu.com/iVAsV4inorqd" target="_blank" rel="noopener">打开蓝奏云下载页 →</a>
-          <div class="alt-tip">密码区分大小写；微信里打开若提示「已停止访问」，点右上角「···」→ 在浏览器中打开。</div>
-        </div>
-      </div>
-      <div class="alt-dl">
-        <div class="alt-qr">
-          <img src="assets/lanzou-windows-qr.png" alt="蓝奏云 Windows 免安装版下载二维码，提取密码 75pg" width="476" height="476" loading="lazy" decoding="async"/>
-          <span>手机扫码直达</span>
-        </div>
-        <div class="alt-body">
-          <h3>💻 Windows 免安装版 · 蓝奏云</h3>
-          <p>
-            免安装 zip（约 99 MB），解压即用、不写注册表。
-            想要能卸载、带右键启动项的<b>安装版</b>，仍请用上面的官网直链。
-          </p>
-          <div class="alt-pw">提取密码<code>75pg</code></div>
-          <a class="alt-btn" href="https://kids.lanzouu.com/i8R054inoxyh" target="_blank" rel="noopener">打开蓝奏云下载页 →</a>
-          <div class="alt-tip">手机扫码只能先存到手机，再传到电脑解压；电脑上直接点按钮更快。</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="alt-foot">
-      官网直链会一直保留，能下就用直链；蓝奏云单文件上限 100 MB，所以这里只放了 Android 与 Windows 免安装版。
-    </div>
-
   </div>
 </section>
 
@@ -577,7 +522,7 @@
       <a href="about.html">关于我们</a>
       <a href="#community">交流群</a>
       <a href="https://pd.qq.com/s/doahjnw75" target="_blank" rel="noopener">QQ 频道</a>
-      <a href="#alt">蓝奏云备用下载</a>
+      <a href="download.html#releases">Gitee / GitHub 发布页下载</a>
       <a href="privacy.html">隐私政策</a>
       <a href="permissions.html">应用权限说明</a>
       <a href="care-sources.html">关爱中心内容来源</a>
@@ -587,7 +532,7 @@
       <a href="https://github.com/lafxkl/kids-safe-desktop" target="_blank" rel="noopener">GitHub 开源仓库</a>
       <a href="mailto:2279125469@qq.com">联系我们</a>
     </div>
-    <div class="copy">© 2026 拾光儿童守护 · v1.26 · 保留所有权利 · 本页为产品展示页，最终解释权归开发者所有</div>
+    <div class="copy">© 2026 拾光儿童守护 · v1.27 · 保留所有权利 · 本页为产品展示页，最终解释权归开发者所有</div>
   </div>
 </footer>
 <script>

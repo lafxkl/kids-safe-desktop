@@ -51,16 +51,21 @@
                     </Grid>
                 </Frame>
 
-                <!-- 图标下方的名称：圆角胶囊底（随文字宽度） -->
+                <!-- 图标下方的名称：圆角胶囊底。
+                     横向撑满磁贴宽度（左右各留 2dp），给名称留出最大可用宽度：
+                     之前胶囊是「随文字宽度」且子项被父 Grid 挤窄，四个字的名字只能显示三个
+                     （游戏乐园→游戏乐、安全知识→安全知）。字号由 LauncherTile 按「宽度 + 字数」
+                     自适应，保证 4~5 个汉字一行完整显示；超长名字（外部应用）最多换两行。 -->
                 <Border Grid.Row="1" BackgroundColor="#D9FFFFFF" StrokeThickness="0"
-                        StrokeShape="RoundRectangle 11" Padding="8,3" Margin="0,6,0,0"
-                        HorizontalOptions="Center">
+                        StrokeShape="RoundRectangle 11" Padding="4,3" Margin="2,6,2,0"
+                        HorizontalOptions="Fill">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnTileTapped" NumberOfTapsRequired="1" />
                     </Border.GestureRecognizers>
                     <Label Text="{Binding Name}" FontSize="12.5" FontAttributes="Bold"
                            TextColor="#37474F" HorizontalTextAlignment="Center"
-                           LineBreakMode="NoWrap" MaxLines="1" />
+                           HorizontalOptions="Fill" FontAutoScalingEnabled="False"
+                           LineBreakMode="TailTruncation" MaxLines="2" />
                 </Border>
             </Grid>
         </DataTemplate>

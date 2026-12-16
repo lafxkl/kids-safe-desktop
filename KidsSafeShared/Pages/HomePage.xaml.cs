@@ -155,7 +155,8 @@ public partial class HomePage : ContentPage
         AddBuiltIn("🌙", "星夜故事屋", "#3F51B5", () => Nav(new StoryHousePage()));
         AddBuiltIn("✨", "无限想象", "#7B6BFF", () => Nav(new StoryLoomPage()));
         AddBuiltIn("🧹", "家务小英雄", "#F5A623", () => Nav(new ChoreHeroPage()));
-        AddBuiltIn("💗", "关爱中心", "#EC407A", () => Nav(new CareCenterPage()));
+        // 关爱中心：底色用柔和粉（原 #EC407A 太红太扎眼，与整套暖色扁平风格不协调）
+        AddBuiltIn("💗", "关爱中心", "#F48FB1", () => Nav(new CareCenterPage()));
         AddBuiltIn("🔐", "我的日记", "#5E35B1", () => Nav(new DiaryPage()));
         AddBuiltIn("🔤", "英语学习", "#7E57C2", () => Nav(new EnglishWorldPage()));
         AddBuiltIn("🗣️", "语音训练", "#AB47BC", () => Nav(new NsfdPage()));

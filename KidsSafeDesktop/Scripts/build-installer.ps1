@@ -2,7 +2,7 @@
 #  build-installer.ps1 —— 打 Windows 安装包（Inno Setup）
 #
 #  前置：已用 release.bat 构建过 Windows 产物；已安装 Inno Setup 6。
-#  产出：Website\downloads\KidsSafeDesktop-<版本>-setup.exe
+#  产出：dist\KidsSafeDesktop-<版本>-setup.exe（官网直链已取消，不再写进 Website\downloads）
 #
 #  与免安装版的关系：
 #   · 免安装版是 release.bat 打的 -win.zip，解压即用，不写注册表 → 没有桌面右键；
@@ -82,7 +82,9 @@ Write-Host '  lzma2/max 压缩 200MB 左右的内容，通常 1-3 分钟…'
 & $iscc "/DAppVersion=$Version" $Iss
 if ($LASTEXITCODE -ne 0) { Fail 'ISCC 编译失败，往上翻日志找 error' }
 
-$setup = Join-Path $Root "Website\downloads\KidsSafeDesktop-$Version-setup.exe"
+$distDir = Join-Path $Root 'dist'
+if (-not (Test-Path $distDir)) { New-Item -ItemType Directory -Path $distDir -Force | Out-Null }
+$setup = Join-Path $distDir "KidsSafeDesktop-$Version-setup.exe"
 if (-not (Test-Path $setup)) { Fail "没有生成安装包：$setup" }
 
 $len = (Get-Item $setup).Length

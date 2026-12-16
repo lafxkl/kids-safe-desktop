@@ -25,11 +25,16 @@ namespace KidsSafeDesktop.Controls;
 /// </summary>
 public partial class LauncherGridView : Grid
 {
-    /// <summary>名称胶囊 + 磁贴上下 Margin 的估算高度，用于推算「一屏能放几行」。</summary>
-    private const double NameRowExtra = 46;
+    /// <summary>
+    /// 名称胶囊 + 磁贴上下 Margin 的单行高度预算，用于推算「一屏能放几行」。
+    /// 组成：根 Grid 上下 Margin 16 + 名称胶囊上 Margin 6 + 胶囊上下 Padding 6
+    /// + 一行中文文字（安卓中文字体行高约为字号的 2 倍）+ 余量，合计约 54。
+    /// 旧值 46 偏小：孔位按 46 分配，实际一行却要 50+，第三行名称就会被底部裁掉。
+    /// </summary>
+    private const double NameRowExtra = 54;
 
-    /// <summary>底部指示点占用的高度（含上下 Margin），换算可用高度时要扣掉。</summary>
-    private const double DotsHeight = 22;
+    /// <summary>底部指示点占用的高度（含 IndicatorView 自身高度与上下 Margin），换算可用高度时要扣掉。</summary>
+    private const double DotsHeight = 28;
 
     private readonly List<LauncherItem> _items = new();
     private readonly ObservableCollection<LauncherPage> _pages = new();
@@ -215,15 +220,25 @@ public partial class LauncherGridView : Grid
     /// 计算「每页几列几行、磁贴多大」。
     /// 列数沿用 LauncherMetrics（手机 4 列），行数由可用高度推出来（3~6 行），
     /// 若行高放不下，就把磁贴整体缩小 —— 保证一页正好一屏，孩子不会滑到一半卡住。
+    ///
+    /// 名称行预算（NameRowExtra=54）必须按「真实渲染高度」算：
+    /// 以前按 46 分配，图标把高度吃满，第三行名称被 CarouselView 裁掉一半。
+    /// 现在优先保证 3 行（首页观感不变），放不下时先缩磁贴、再退到 2 行，
+    /// 任何情况下都不让名称超出页面可视区域。
     /// </summary>
     private static (int Cols, int Rows, double Tile) ComputeGrid(double width, double height)
     {
         int cols = LauncherMetrics.SpanFor(width);
         double tile = LauncherMetrics.TileFor(width);
+        double minRow = LauncherMetrics.MinTile + NameRowExtra;
 
         int rows = (int)Math.Floor(height / (tile + NameRowExtra));
         rows = Math.Clamp(rows, 3, 6);
+        // 超小可用高度（分屏/横屏小窗）连 3 行最小磁贴都放不下时，退回能放下的行数
+        if (height < 3 * minRow)
+            rows = Math.Max(1, (int)Math.Floor(height / minRow));
 
+        // 按「每行实际总高」反推磁贴边长：宁可图标略小，也不裁掉底部名称
         double fit = Math.Floor(height / rows) - NameRowExtra;
         if (fit < tile) tile = Math.Max(LauncherMetrics.MinTile, fit);
 

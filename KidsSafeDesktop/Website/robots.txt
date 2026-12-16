@@ -1,11 +1,8 @@
 # 拾光儿童守护 · https://kids.siguangblog.cc
-# 全站可抓取；安装包不参与索引，省下爬取预算。
+# 全站可抓取；官网不托管安装包直链（下载走 Gitee / GitHub 发布页）。
 
 User-agent: *
 Allow: /
-Disallow: /downloads/*.apk
-Disallow: /downloads/*.zip
-Disallow: /downloads/README.txt
 # 反馈管理页：页面本身不含数据（要密钥），但没理由让爬虫收录
 Disallow: /feedback-admin.html
 

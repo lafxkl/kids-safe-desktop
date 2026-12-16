@@ -15,8 +15,9 @@ public partial class GamesHubPage : ContentPage
     private enum GameFilter { All, Builtin, Web }
 
     /// <summary>
-    /// 网页小游戏清单（源文件在 Resources/Raw/Playland/pages 下，不进安装包，
-    /// 由 Scripts/sync_playland.py 同步到服务端，客户端首次进入时整包下载）。
+    /// 网页小游戏清单（源文件在 Resources/Raw/Playland/pages 下，打包为内置 Playland.zip，
+    /// 进入时释放到本地直接加载，不联网下载；Scripts/sync_playland.py 仍会把同一份源同步到服务端
+    /// 供旧版客户端按需下载）。
     /// 这份列表决定大厅里显示哪几款，加游戏要同时改这里和 Playland/ 目录。
     /// </summary>
     private static readonly (string File, string Emoji, string Title)[] WebGames =

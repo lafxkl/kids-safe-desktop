@@ -14,11 +14,11 @@
     脚本会自动做：
         1. 校验并写入版本号（KidsSafeDesktop.csproj）
         2. 构建 Android Release（签名 APK）+ Windows Release
-        3. 打包成 KidsSafeDesktop-<版本>.apk / -win.zip
+        3. 打包成 KidsSafeDesktop-<版本>.apk / -win.zip（输出到 KidsSafeDesktop\dist\）
         4. 把上一版安装包归档到 ..\_release\v<旧版本>\
-        5. 复制到 Website/downloads 与 KidsSafeServer/wwwroot/downloads
+        5. 校验官网 index/download 不再残留 /downloads/ 直链（下载统一走 Gitee / GitHub 发布页）
         6. 计算文件大小与 SHA-256
-        7. 回填官网 index.html（徽章 / 版本行 / 大小 / 日期 / 下载链接 / 页脚）
+        7. 回填官网 index.html / download.html（徽章 / 版本行 / 大小 / 日期 / 发布页 tag 链接 / 页脚）
         8. 回填 permissions.html 的「适用版本」
         9. 回填 changelog.html 的「当前版本 / 共 N 个版本 / 最近更新」
        10. 检查 Releases.cs 与 changelog.html 是否漏了本版条目，漏了就警告
@@ -59,13 +59,15 @@ if ($Help) {
     1  版本号，格式「主.次」，如 1.17
     2  versionCode，必须是递增的整数；省略时自动 +1
 
-  会自动完成
-    写版本号 → 双端 Release 构建 → 打包 → 归档旧包 → 复制到官网与服务端
-    → 计算 SHA-256 → 回填 index.html / permissions.html / changelog.html
+    会自动完成
+    写版本号 → 双端 Release 构建 → 打包到 dist\ → 归档旧包
+    → 校验官网不再有直链 → 计算 SHA-256 → 回填 index.html / download.html / permissions.html / changelog.html
     → 检查 Releases.cs 与 changelog 是否漏了本版条目
 
   需要手工补的
     changelog.html 的本版 <article> 段落、Releases.cs 的本版要点
+    把 dist\ 里的 apk / zip / setup.exe 上传到 Gitee 与 GitHub 的 v<版本> 发布页附件
+    发布网站（deploy.bat 不再需要 -WithDownloads）
 
 '@
     exit 0
@@ -79,8 +81,8 @@ $WebsiteDir    = Join-Path $Root 'Website'
 $IndexPath     = Join-Path $WebsiteDir 'index.html'
 $DownloadPath  = Join-Path $WebsiteDir 'download.html'
 $ChangelogPath = Join-Path $WebsiteDir 'changelog.html'
-$DownloadsDir  = Join-Path $WebsiteDir 'downloads'
-$ServerDlDir   = Join-Path (Split-Path -Parent $Root) 'KidsSafeServer\wwwroot\downloads'
+$DistDir       = Join-Path $Root 'dist'                  # 发布产物输出目录（不再写进 Website/downloads）
+$LegacyDlDir   = Join-Path $WebsiteDir 'downloads'       # v1.26 及以前的官网直链目录，仅用于归档旧包
 $ReleasesPath  = Join-Path (Split-Path -Parent $Root) 'KidsSafeServer\Releases.cs'
 $ArchiveRoot   = Join-Path (Split-Path -Parent $Root) '_release'
 
@@ -122,7 +124,7 @@ if (-not (Test-Path $signing)) {
     Ok 'Signing.props 已就位'
 }
 
-if (-not (Test-Path $DownloadsDir)) { New-Item -ItemType Directory -Path $DownloadsDir -Force | Out-Null }
+if (-not (Test-Path $DistDir)) { New-Item -ItemType Directory -Path $DistDir -Force | Out-Null }
 
 # ── 1. 解析与写入版本号 ─────────────────────────────────────
 Step '版本号'
@@ -166,8 +168,8 @@ if ($Version -ne $oldVer -or $Build -ne $oldCode) {
 # ── 2. 构建 ─────────────────────────────────────────────────
 $ApkName = "KidsSafeDesktop-$Version.apk"
 $ZipName = "KidsSafeDesktop-$Version-win.zip"
-$ApkPath = Join-Path $DownloadsDir $ApkName
-$ZipPath = Join-Path $DownloadsDir $ZipName
+$ApkPath = Join-Path $DistDir $ApkName
+$ZipPath = Join-Path $DistDir $ZipName
 
 $AndroidOut = Join-Path $Root 'bin\Release\net10.0-android'
 $WindowsOut = Join-Path $Root 'bin\Release\net10.0-windows10.0.19041.0\win-x64'
@@ -278,44 +280,54 @@ Step '归档旧包'
 
 if ($oldVer -ne $Version) {
     $archiveDir = Join-Path $ArchiveRoot "v$oldVer"
-    $oldApk = Join-Path $DownloadsDir "KidsSafeDesktop-$oldVer.apk"
-    $oldZip = Join-Path $DownloadsDir "KidsSafeDesktop-$oldVer-win.zip"
+    # 旧包可能在 dist\（v1.27 起）或 Website\downloads\（v1.26 及以前的官网直链目录）
+    $oldFiles = @()
+    foreach ($n in @("KidsSafeDesktop-$oldVer.apk", "KidsSafeDesktop-$oldVer-win.zip", "KidsSafeDesktop-$oldVer-setup.exe")) {
+        $c1 = Join-Path $DistDir $n
+        $c2 = Join-Path $LegacyDlDir $n
+        if (Test-Path $c1) { $oldFiles += Get-Item $c1 }
+        elseif (Test-Path $c2) { $oldFiles += Get-Item $c2 }
+    }
 
-    if ((Test-Path $oldApk) -or (Test-Path $oldZip)) {
+    if ($oldFiles.Count -gt 0) {
         if (-not (Test-Path $archiveDir)) { New-Item -ItemType Directory -Path $archiveDir -Force | Out-Null }
-        foreach ($f in @($oldApk, $oldZip)) {
-            if (Test-Path $f) {
-                Move-Item $f (Join-Path $archiveDir (Split-Path $f -Leaf)) -Force
-                Ok ("归档 " + (Split-Path $f -Leaf))
-            }
+        foreach ($f in $oldFiles) {
+            Move-Item $f.FullName (Join-Path $archiveDir $f.Name) -Force
+            Ok ("归档 " + $f.Name)
         }
     } else {
-        Warn "下载目录里没有 v$oldVer 的旧包，跳过归档"
+        Warn "dist\ 与 Website\downloads\ 里都没有 v$oldVer 的旧包，跳过归档"
     }
 } else {
     Ok '版本号未变，不归档'
 }
 
-# ── 5. 同步到服务端下载目录 ─────────────────────────────────
-Step '同步到服务端目录'
+# ── 5. 官网直链检查 ─────────────────────────────────────────
+Step '检查官网下载入口（Gitee / GitHub 发布页）'
 
-if (Test-Path $ServerDlDir) {
-    # 先清掉这个目录里其他版本的包：服务端 /download.html 会把 downloads 下的包全列出来，
-    # 留着旧版就会出现「1.17 和 1.18 同时可下」，家长下错版本。
-    # 旧包此时已经归档到 _release\v旧版本\，删掉不丢东西。
-    $stale = Get-ChildItem $ServerDlDir -File |
-             Where-Object { $_.Name -match '^KidsSafeDesktop-\d+\.\d+(-win)?\.(apk|zip)$' -and
-                            $_.Name -ne $ApkName -and $_.Name -ne $ZipName }
-    if ($stale) {
-        foreach ($f in $stale) { Remove-Item $f.FullName -Force }
-        Ok ("清理服务端目录旧包 " + $stale.Count + " 个：" + (($stale | ForEach-Object { $_.Name }) -join ', '))
+$badLinks = @()
+foreach ($page in @($IndexPath, $DownloadPath)) {
+    if (-not (Test-Path $page)) { continue }
+    $text = Read-Text $page
+    if ($text -match 'downloads/KidsSafeDesktop-') {
+        $badLinks += (Split-Path $page -Leaf)
     }
-
-    Copy-Item $ApkPath (Join-Path $ServerDlDir $ApkName) -Force
-    Copy-Item $ZipPath (Join-Path $ServerDlDir $ZipName) -Force
-    Ok "已复制 2 个文件到 KidsSafeServer\wwwroot\downloads"
+}
+if ($badLinks.Count -gt 0) {
+    Warn ("以下页面仍残留安装包直链，请改成发布页链接：" + ($badLinks -join ', '))
 } else {
-    Warn "没有找到服务端下载目录，跳过：$ServerDlDir"
+    Ok '官网页面没有 /downloads/ 安装包直链'
+}
+
+foreach ($page in @($IndexPath, $DownloadPath)) {
+    if (-not (Test-Path $page)) { continue }
+    $text = Read-Text $page
+    if ($text.Contains("https://gitee.com/lafxluc/kids-safe-desktop/releases/tag/v") -and
+        $text.Contains("https://github.com/lafxkl/kids-safe-desktop/releases/tag/v")) {
+        Ok ((Split-Path $page -Leaf) + " 已指向 Gitee / GitHub 发布页")
+    } else {
+        Warn ((Split-Path $page -Leaf) + " 缺少 Gitee 或 GitHub 发布页链接，请手工检查")
+    }
 }
 
 # ── 6. 计算大小与校验值 ─────────────────────────────────────
@@ -349,10 +361,16 @@ foreach ($page in @(
     $html = $html -replace '🆕 最新 v\d+\.\d+', "🆕 最新 v$Version"
     $html = $html -replace '<b>v\d+\.\d+</b>（versionCode \d+）　·　约 \d+ MB　·　\d{4}-\d{2}-\d{2} 更新',
                            "<b>v$Version</b>（versionCode $Build）　·　约 $sizeMb MB　·　$Today 更新"
-    $html = $html -replace 'downloads/KidsSafeDesktop-\d+\.\d+\.apk',     "downloads/KidsSafeDesktop-$Version.apk"
-    $html = $html -replace 'downloads/KidsSafeDesktop-\d+\.\d+-win\.zip', "downloads/KidsSafeDesktop-$Version-win.zip"
-    # 安装版链接同样跟着版本走（安装包由 build-installer.bat 产出）
-    $html = $html -replace 'downloads/KidsSafeDesktop-\d+\.\d+-setup\.exe', "downloads/KidsSafeDesktop-$Version-setup.exe"
+    $html = $html -replace '本版更新 <span>v\d+\.\d+ · \d{4}-\d{2}-\d{2}</span>',
+                           "本版更新 <span>v$Version · $Today</span>"
+    # 下载入口：官网不再有 /downloads/ 直链，统一指向 Gitee / GitHub 对应版本的发布页
+    $html = [regex]::Replace($html, 'https://gitee\.com/lafxluc/kids-safe-desktop/releases/tag/v\d+\.\d+',
+                             "https://gitee.com/lafxluc/kids-safe-desktop/releases/tag/v$Version")
+    $html = [regex]::Replace($html, 'https://github\.com/lafxkl/kids-safe-desktop/releases/tag/v\d+\.\d+',
+                             "https://github.com/lafxkl/kids-safe-desktop/releases/tag/v$Version")
+    # 页面里展示的附件文件名也跟着版本走（.apk / -win.zip / -setup.exe）
+    $html = [regex]::Replace($html, 'KidsSafeDesktop-\d+\.\d+(?=-win\.zip|-setup\.exe|\.apk)',
+                             "KidsSafeDesktop-$Version")
     $html = $html -replace '© 2026 拾光儿童守护 · v\d+\.\d+ ·',         "© 2026 拾光儿童守护 · v$Version ·"
 
     # 先确认锚点还在：如果连版本行都匹配不到，说明模板被改过，静默跳过最坑人
@@ -495,8 +513,8 @@ if ((Test-Path $AboutPath) -and (Test-Path $ChangelogPath)) {
 }
 
 # ── 12. 汇总 ────────────────────────────────────────────────
-$apkRel = "Website\downloads\$ApkName"
-$zipRel = "Website\downloads\$ZipName"
+$apkRel = "dist\$ApkName"
+$zipRel = "dist\$ZipName"
 
 Write-Host ''
 Write-Host '==========================================' -ForegroundColor Cyan
@@ -515,9 +533,14 @@ if ($script:WarnCount -gt 0) {
     Write-Host '  下一步：'
     Write-Host '    1. 补 changelog.html 的本版 <article>（脚本不会自动写内容）'
     Write-Host '    2. 补 KidsSafeServer/Releases.cs 的本版要点'
-    Write-Host '    3. 真机装上跑一遍验收清单'
+    Write-Host '    3. 再跑 build-installer.bat 产出 setup.exe（同样写进 dist\）'
+    Write-Host "    4. 把 dist\ 的 apk / zip / setup.exe 上传到 Gitee 与 GitHub 的 v$Version 发布页附件"
 } else {
-    Write-Host '  本版条目与发布清单都已就位。建议再在真机上跑一遍验收清单。'
+    Write-Host '  本版条目与发布清单都已就位。'
+    Write-Host '  下一步：'
+    Write-Host '    1. 再跑 build-installer.bat 产出 setup.exe（同样写进 dist\）'
+    Write-Host "    2. 把 dist\ 的 apk / zip / setup.exe 上传到 Gitee 与 GitHub 的 v$Version 发布页附件"
+    Write-Host '    3. 发布网站（deploy.bat，不再需要 -WithDownloads）'
 }
 Write-Host ''
 

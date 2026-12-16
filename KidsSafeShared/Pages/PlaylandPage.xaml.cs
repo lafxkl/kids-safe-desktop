@@ -4,11 +4,11 @@ using Microsoft.Maui.Controls;
 namespace KidsSafeDesktop.Pages;
 
 /// <summary>
-/// 网页小游戏容器：用 WebView 加载已缓存到本地的 HTML。
+/// 网页小游戏容器：用 WebView 加载内置的网页资源。
 ///
-/// 资源不再随安装包发布（见 <see cref="PlaylandAssets"/>），所以这个页面的第一件事
-/// 是「确认本地有没有资源」：有就直接打开（不联网），没有就当场下载并显示进度。
-/// 下载失败时不白屏，把原因和「重试」按钮摆在页面上——孩子看不懂，但家长一眼能处理。
+/// 资源随安装包内置（Resources/Raw/Playland.zip，见 <see cref="PlaylandAssets"/>），
+/// 第一次进入时释放到应用数据目录，之后直接打开本地文件——全程不联网、不需要下载。
+/// 准备失败时不白屏，把原因和「重试」按钮摆在页面上——孩子看不懂，但家长一眼能处理。
 ///
 /// 合并入口后它不再单独出现在首页，而是由「小游戏乐园」大厅点击某一款游戏进入，
 /// 所以构造时要带上网页的相对路径（如 pages/plane_war.html）和显示名。
@@ -43,31 +43,17 @@ public partial class PlaylandPage : ContentPage
     }
 
     /// <summary>
-    /// 准备资源并打开游戏。失败时留在提示页上，等用户点「重试」再走一遍（force 会跳过 12 小时缓存）。
+    /// 准备本地资源并打开游戏。失败时留在提示页上，等用户点「重试」再走一遍（force 会强制重新释放内置资源）。
     /// </summary>
     private async Task LoadAsync(bool force)
     {
         if (_loading) return;
         _loading = true;
 
-        ShowLoading("🎮 正在准备游戏…", hint: null);
+        ShowLoading("🎮 正在打开游戏…", hint: null);
         try
         {
-            var progress = new Progress<PlaylandProgress>(p =>
-            {
-                if (p.Total > 0)
-                {
-                    LoadBar.IsVisible = true;
-                    LoadBar.Progress = Math.Clamp((double)p.Done / p.Total, 0, 1);
-                    LoadingText.Text = $"🎮 首次进入，正在下载游戏资源 {p.Done * 100 / p.Total}%";
-                }
-                else
-                {
-                    LoadingText.Text = $"🎮 正在下载游戏资源（{p.Done / 1024} KB）";
-                }
-            });
-
-            var result = await PlaylandAssets.EnsureAsync(progress, force);
+            var result = await PlaylandAssets.EnsureAsync(force);
             if (!result.Ok || string.IsNullOrEmpty(result.HomeUrl))
             {
                 ShowError(result.Error ?? "游戏资源准备失败");
@@ -76,10 +62,6 @@ public partial class PlaylandPage : ContentPage
 
             GameView.Source = new UrlWebViewSource { Url = ResolveUrl(result.HomeUrl!, _gameFile) };
             _ready = true;
-
-            // 旧缓存能玩但不是最新：不挡着玩，在底部提示一句（这行字在页面加载后仍看得到）
-            if (result.Stale)
-                FooterLabel.Text = "⚠️ 当前是已缓存的版本，联网后会自动更新";
         }
         catch (Exception ex)
         {
@@ -126,7 +108,7 @@ public partial class PlaylandPage : ContentPage
         LoadingText.Text = "😕 " + message;
         LoadBar.IsVisible = false;
 
-        LoadingHint.Text = "需要联网下载一次，之后就一直离线可玩了";
+        LoadingHint.Text = "游戏资源已内置在应用里，点「重试」再打开一次；若仍失败，可重新安装应用";
         LoadingHint.IsVisible = true;
         LoadingHint.TextColor = Color.FromArgb("#C5CAE9");
 

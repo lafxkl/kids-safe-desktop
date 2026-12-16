@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>拾光儿童守护 更新日志 · 历代版本都改了什么</title>
-<meta name="description" content="拾光儿童守护全部版本的更新记录：从 v1.0 首发到 v1.26，每个版本都写明新增了什么、修了什么、为什么改，包含功能升级与合规改造。" />
+<meta name="description" content="拾光儿童守护全部版本的更新记录：从 v1.0 首发到 v1.27，每个版本都写明新增了什么、修了什么、为什么改，包含功能升级与合规改造。" />
 <style>
   :root{
     --purple:#E2603D; --purple-d:#B4552F; --teal:#2FB8CE;
@@ -189,13 +189,13 @@
   <div class="wrap">
     <h1>更新<span>日志</span></h1>
     <p class="lead">
-      每一个版本改了什么、为什么改，都写在这里。当前版本 <b>v1.26</b>（versionCode 27），
+      每一个版本改了什么、为什么改，都写在这里。当前版本 <b>v1.27</b>（versionCode 28），
       覆盖 Android 与 Windows 两端，两端同版本、同一份更新记录。
     </p>
     <div class="meta-row">
-      <span class="pill">共 27 个版本</span>
+      <span class="pill">共 28 个版本</span>
       <span class="pill">首发 2026-10-31</span>
-      <span class="pill">最近更新 2026-12-06</span>
+      <span class="pill">最近更新 2026-12-16</span>
       <span class="pill">Android + Windows</span>
     </div>
     <div class="plats">
@@ -218,7 +218,30 @@
       <button class="fbtn" data-f="合规">隐私合规</button>
     </div>
 
-    <!-- v1.23 -->
+    <!-- v1.27 -->
+    <article class="rel" id="v1-27" data-tags="修复 优化">
+      <div class="side">
+        <div class="vno">1.27</div>
+        <div class="date">2026-12-16</div>
+        <div class="code">code 28</div>
+      </div>
+      <div class="body">
+        <h2>首页名称完整显示、底部不再裁切，关爱中心图标改柔和，网页小游戏内置直玩</h2>
+        <div class="tags"><span class="tag t-fix">问题修复</span><span class="tag t-opt">体验优化</span></div>
+        <ul>
+          <li><b>🏷️ 修：应用名称显示不全</b>。之前首页四个字的名字只显示前三个——「游戏乐园」变「游戏乐」、「安全知识」变「安全知」、「口诀乐园」变「口诀乐」、「学习天地」变「学习天」、「题库练习」变「题库练」、「电子课本」变「电子课」、「古诗学习」变「古诗学」，孩子和家长都只能靠猜。原因是名称胶囊按文字自适应宽度，但可用宽度被父布局挤窄了。现在胶囊横向撑满磁贴宽度（左右各留 2dp），字号再按「磁贴宽度 ÷ 名称字数」自适应，4~5 个汉字一行完整显示；特别长的外部应用名才换到第二行，不再生硬截断。</li>
+          <li><b>📐 修：底部（第三行）应用名称被裁掉</b>。之前一屏三行的高度预算按 46dp 算，比安卓中文字体的真实行高（约 50dp 以上）小，三行排满后第三行名称就被翻页区域切掉，只剩一条白边。现在按真实行高重算（46 → 54），底部页码点的实际占用也留足（22 → 28）；放不下时先等比缩小磁贴、再退到两行，任何情况下都不让名称超出可视区域。</li>
+          <li><b>🔤 名称不再被系统大字模式挤坏</b>：磁贴内的名称字号只跟随磁贴尺寸，不再叠加系统「字体大小」缩放，避免大字号把名称挤出胶囊或把行高撑爆。</li>
+          <li><b>💗 关爱中心图标不再太红</b>：底色从偏正红的玫红（#EC407A）改成柔和粉（#F48FB1），和旁边的暖色扁平图标站在一起更协调，不再一眼扎眼。</li>
+          <li><b>🎮 网页小游戏重新随应用内置，打开即玩</b>：15 款网页小游戏不再走「首次进入联网下载」，约 4.9 MB 的 HTML / CSS / 图片源文件压成约 1.8 MB 的内置包随安装包发布，进入游戏时直接从应用内释放到本地再打开——第一次进入不用联网、不用等下载进度，断网也能直接玩；旧版按需下载留下的缓存会自动清掉。安装包因此只增大约 1.8 MB。</li>
+          <li><b>🧩 子页面同步生效</b>：小游戏乐园、学习天地、英语学习与首页共用同一份名称胶囊和字号算法，这些页面的长名称同样能完整显示。</li>
+          <li><b>⬇️ 官网下载入口改走 Gitee / GitHub 发布页</b>：官网自费小服务器带宽与存储都有限，不再托管安装包直链；每个版本的 Android APK、Windows 安装版与免安装版都作为附件发布在 Gitee 与 GitHub 的 Release 发布页，两边是同一份构建产物。应用内「检查更新」仍打开官网下载页，再点页内按钮跳转发布页。</li>
+        </ul>
+        <div class="warn">本版没有新增系统权限，签名未变（versionCode 28），可直接覆盖安装；服务端接口无变更（仍是 1.6），自建服务器不需要升级。旧版页面里的 /downloads/ 直链不再更新，请收藏 Gitee 或 GitHub 发布页获取后续版本。</div>
+      </div>
+    </article>
+
+    <!-- v1.26 -->
     <article class="rel" id="v1-26" data-tags="修复 优化">
       <div class="side">
         <div class="vno">1.26</div>

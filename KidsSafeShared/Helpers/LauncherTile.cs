@@ -52,13 +52,23 @@ public static class LauncherTile
             }
         }
 
-        // 名称现在包在圆角 Border（胶囊底）里，需要取到里面的 Label 再调字号
-        if (root.Children.Count > 1)
+        // 名称字号：按「磁贴宽度 + 名称字数」自适应。
+        // 以前固定 0.145×边长，加上父布局只给了胶囊不到磁贴宽度的可用空间，
+        // 4 个汉字的名字只能放下 3 个（游戏乐园→游戏乐）。现在胶囊横向撑满磁贴，
+        // 字号再按字数收一点，4~5 个汉字保证一行完整显示；特别长的外部应用名
+        // 才交给 MaxLines=2 换行（下限 8dp，避免小到看不清）。
+        if (root.Children.Count > 1 && root.Children[1] is Border nameHost
+            && nameHost.Content is Label name)
         {
-            var nameHost = root.Children[1] as Border;
-            Label? name = root.Children[1] as Label ?? nameHost?.Content as Label;
-            if (name is not null)
-                name.FontSize = Math.Max(10.5, Math.Round(size * 0.145));
+            double baseFont = Math.Max(9.5, Math.Round(size * 0.135));
+            // 胶囊左右各 2dp 外边距 + 4dp 内边距
+            double innerWidth = Math.Max(24, size - 4 - 8);
+            double units = 0;
+            foreach (char ch in name.Text ?? string.Empty)
+                units += ch >= 0x2E80 ? 1.0 : 0.56;   // 汉字按 1 字宽，字母数字按 0.56 字宽估算
+            if (units > 0.1)
+                baseFont = Math.Min(baseFont, innerWidth / units);
+            name.FontSize = Math.Max(8.0, Math.Floor(baseFont * 2) / 2);
         }
     }
 }

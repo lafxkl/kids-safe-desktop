@@ -7,7 +7,7 @@ rem
 rem  build-installer.bat            use the version in the csproj
 rem  build-installer.bat 1.19       build a specific version
 rem
-rem  Produces  Website\downloads\KidsSafeDesktop-<version>-setup.exe
+rem  Produces  dist\KidsSafeDesktop-<version>-setup.exe
 rem
 rem  Difference between the two Windows packages:
 rem    -win.zip        portable, just unzip and run, writes nothing to the

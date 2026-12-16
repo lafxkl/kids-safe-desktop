@@ -23,13 +23,13 @@
         <!-- 网页游戏容器 -->
         <WebView x:Name="GameView" Grid.Row="1" />
 
-        <!-- 底部提示：从「已内置」改成「按需加载」，免得家长以为没网也能第一次打开 -->
+        <!-- 底部提示：网页游戏随应用内置，不用下载 -->
         <Label x:Name="FooterLabel" Grid.Row="2"
-               Text="💡 18 个网页游戏入口按需加载，首次进入需联网（约 2 MB），之后可离线玩"
+               Text="💡 网页小游戏已内置，无需联网下载，打开即玩"
                FontSize="12" TextColor="#C5CAE9" HorizontalOptions="Center" Margin="12,6,12,8"
                HorizontalTextAlignment="Center" />
 
-        <!-- 首次进入时的下载 / 失败提示：盖住整页，避免露出半张白屏 -->
+        <!-- 首次进入释放资源 / 失败提示：盖住整页，避免露出半张白屏 -->
         <Grid x:Name="LoadingMask" Grid.Row="0" Grid.RowSpan="3"
               BackgroundColor="#EE1A237E" IsVisible="False">
             <VerticalStackLayout Spacing="14" VerticalOptions="Center" HorizontalOptions="Center"
