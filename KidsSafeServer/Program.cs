@@ -32,6 +32,11 @@ var profiles = new ProfileStore(
 // 题库练习：data/pscg/*.json，第一次启动自动落一份种子题（25 道，直接能玩）
 Pscg.Init(dataDir);
 
+// 版本清单：内置 Releases.cs 打底，后台定时从 Gitee 发布页拉 Release 自动检测新版本。
+// 发版只要在 Gitee 建好 Release，服务端不用改代码、不用重启就能把新版本报给客户端。
+ReleaseCatalog.Initialize(builder.Configuration, dataDir);
+ReleaseCatalog.Start();
+
 // 账号存储：配了 ConnectionStrings:Accounts 就走 MySQL 8.0，否则退回 data/accounts.json。
 // 开发机不装 MySQL 也能跑；线上把连接串塞进环境变量即可（见 appsettings.sample.json）。
 var accountsConn = builder.Configuration.GetConnectionString("Accounts");
@@ -150,7 +155,7 @@ app.MapGet("/api/auth/status", () => Results.Ok(new
     pinLoginEnabled = auth.PinLoginEnabled,
     pairCodeMinutes = auth.PairCodeMinutes,
     serverVersion = Releases.ServerVersion,
-    latestAppVersion = Releases.Latest.Version
+    latestAppVersion = ReleaseCatalog.Latest.Version
 }));
 
 // ── 注册：第一个注册的账号是 owner，并接管老配置 / 老设备令牌 ──
@@ -602,8 +607,18 @@ app.MapGet("/api/health", () => Results.Ok(new
     // 客户端日志：只给行数，明细与分析要 owner 令牌（日志里有设备型号与堆栈）
     logLines = logs.Count,
     logStore = logs.Mode,
-    latestAppVersion = Releases.Latest.Version,
-    latestAppVersionCode = Releases.Latest.VersionCode,
+    latestAppVersion = ReleaseCatalog.Latest.Version,
+    latestAppVersionCode = ReleaseCatalog.Latest.VersionCode,
+    // 版本清单来源：正常是「Gitee 发布页」，拉取失败时退回「Gitee 发布页（缓存）」或「内置清单」
+    releaseFeed = new
+    {
+        enabled = ReleaseCatalog.Enabled,
+        provider = "gitee",
+        source = ReleaseCatalog.Source,
+        latest = ReleaseCatalog.Latest.Version,
+        checkedAt = ReleaseCatalog.CheckedAt,
+        lastError = ReleaseCatalog.LastError
+    },
     // 增量补丁发到哪一版了：运维不用登服务器翻目录，看这一行就知道
     patchVersion = new
     {
@@ -617,7 +632,7 @@ app.MapGet("/api/health", () => Results.Ok(new
 }));
 
 // ── 发布信息：给客户端「检查更新」和官网更新日志用的同一份数据 ──
-// 全部来自 Releases.cs，改版本只改那一处。
+// 内置清单来自 Releases.cs，最新版本由 ReleaseCatalog 定时从 Gitee 发布页自动拉取叠加。
 
 // 简版（不含要点），用于列表
 static object Brief(ReleaseNote r) => new
@@ -634,8 +649,10 @@ app.MapGet("/api/app/release", (int? limit) => Results.Ok(new
     ok = true,
     channel = Releases.Channel,
     serverVersion = Releases.ServerVersion,
-    latest = Releases.Latest,
-    history = Releases.Take(limit ?? 0)
+    latest = ReleaseCatalog.Latest,
+    history = ReleaseCatalog.Take(limit ?? 0),
+    releaseSource = ReleaseCatalog.Source,
+    releaseCheckedAt = ReleaseCatalog.CheckedAt
 }));
 
 // 只要最新一版
@@ -643,24 +660,31 @@ app.MapGet("/api/app/release/latest", () => Results.Ok(new
 {
     ok = true,
     channel = Releases.Channel,
-    latest = Releases.Latest,
+    latest = ReleaseCatalog.Latest,
     downloadUrl,
-    releasePage
+    releasePage,
+    releaseSource = ReleaseCatalog.Source,
+    releaseCheckedAt = ReleaseCatalog.CheckedAt
 }));
 
 // 更新日志：默认全量，?limit=5 只看最近 5 版
 app.MapGet("/api/app/changelog", (int? limit) => Results.Ok(new
 {
     ok = true,
-    total = Releases.All.Length,
-    items = Releases.Take(limit ?? 0)
+    total = ReleaseCatalog.Total,
+    items = ReleaseCatalog.Take(limit ?? 0)
 }));
 
 // 客户端检查更新：传入自己的 versionCode，返回是否需要更新
-// signatureChanged=true 表示跨越了签名变更点，不能覆盖安装，必须先卸载
-app.MapGet("/api/app/update-check", (int versionCode, string? platform) =>
+// signatureChanged=true 表示跨越了签名变更点，不能覆盖安装，必须先卸载。
+// 最新版本默认取 ReleaseCatalog 的缓存（后台定时从 Gitee 拉取），延迟很低；
+// 运维/客户端想强制立刻去 Gitee 核对一次，可带 ?refresh=1（有独立超时，失败仍回退到现有清单）。
+app.MapGet("/api/app/update-check", async (int versionCode, string? platform, string? refresh) =>
 {
-    var latest = Releases.Latest;
+    if (refresh is "1" or "true" or "yes")
+        await ReleaseCatalog.RefreshAsync();
+
+    var latest = ReleaseCatalog.Latest;
     var hasUpdate = versionCode < latest.VersionCode;
     return Results.Ok(new
     {
@@ -672,7 +696,10 @@ app.MapGet("/api/app/update-check", (int versionCode, string? platform) =>
         latestHighlights = latest.Highlights,
         signatureChanged = versionCode < Releases.SignatureChangedAt,
         downloadUrl,
-        releasePage
+        releasePage,
+        releaseSource = ReleaseCatalog.Source,
+        releaseCheckedAt = ReleaseCatalog.CheckedAt,
+        releaseError = ReleaseCatalog.LastError
     });
 });
 
@@ -700,7 +727,7 @@ app.MapGet("/api/app/patch", (string? platform, string? from, IWebHostEnvironmen
 // 指定版本的详情（版本号可带 v 前缀）
 app.MapGet("/api/app/release/{version}", (string version) =>
 {
-    var note = Releases.Find(version);
+    var note = ReleaseCatalog.Find(version);
     return note is null
         ? Results.NotFound(new { ok = false, error = "未找到该版本：" + version })
         : Results.Ok(new { ok = true, release = note });
@@ -728,8 +755,8 @@ app.MapGet("/api/download/list", () =>
     return Results.Ok(new
     {
         ok = true,
-        latestAppVersion = Releases.Latest.Version,
-        latestVersionCode = Releases.Latest.VersionCode,
+        latestAppVersion = ReleaseCatalog.Latest.Version,
+        latestVersionCode = ReleaseCatalog.Latest.VersionCode,
         downloadUrl,          // 配置了外部下载地址（应用市场 / 对象存储）时优先用它
         files,
         preferred = new { android = android?.Url, windows = windows?.Url }

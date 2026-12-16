@@ -22,7 +22,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import shutil
 import sys
 import zipfile
 from datetime import datetime, timezone
@@ -142,29 +141,55 @@ def main() -> int:
 
     SERVER.mkdir(parents=True, exist_ok=True)
 
-    # 清空旧文件：删了某个游戏后，残留的 HTML 仍会被客户端一起打进包
-    for p in SERVER.iterdir():
-        if p.name == MANIFEST:
-            continue
-        if p.is_dir():
-            shutil.rmtree(p)
-        else:
-            p.unlink()
+    # 增量同步，不整目录清空：
+    #   · 源目录里已经没有的多余文件要删（删了某个游戏后残留的 HTML 仍会被旧客户端打进包）；
+    #   · 内容相同的文件不重写（重复同步不产生无意义改动，也避免整目录批量删除被安全策略拦下）。
+    wanted = {p.relative_to(SRC).as_posix(): p for p in walk(SRC)}
 
-    for p in walk(SRC):
-        dest = SERVER / p.relative_to(SRC)
+    removed = 0
+    for p in SERVER.rglob("*"):
+        if not p.is_file():
+            continue
+        if p.parent == SERVER and p.name == MANIFEST:
+            continue
+        if p.relative_to(SERVER).as_posix() not in wanted:
+            p.unlink()
+            removed += 1
+    # 顺手清掉删文件后留下的空目录（自底向上）
+    for d in sorted((d for d in SERVER.rglob("*") if d.is_dir()), key=lambda x: len(x.parts), reverse=True):
+        try:
+            d.rmdir()
+        except OSError:
+            pass
+
+    written = 0
+    for rel, src in wanted.items():
+        dest = SERVER / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         # 字节级复制：文本模式在 Windows 上会偷偷把 LF 换成 CRLF，
         # 页面本身没事，但会让「服务端版本」和「源目录版本」永远对不上。
-        dest.write_bytes(p.read_bytes())
+        data = src.read_bytes()
+        if dest.exists() and dest.read_bytes() == data:
+            continue
+        dest.write_bytes(data)
+        written += 1
 
-    (SERVER / MANIFEST).write_bytes(
-        (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    )
+    # manifest 里的 builtAt 每次都会变：版本没变且文件都在时保留旧 manifest，避免无意义的 diff
+    mpath = SERVER / MANIFEST
+    manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    old_version = None
+    if mpath.exists():
+        try:
+            old_version = json.loads(mpath.read_text(encoding="utf-8")).get("version")
+        except Exception:
+            old_version = None
+    if old_version != version or not mpath.exists():
+        mpath.write_bytes(manifest_bytes)
     build_zip(SRC, ZIP)
 
     print(f"[OK] 已同步到 {SERVER}")
-    print(f"     v{version} · {manifest['files']} 个文件 · {mb(manifest['bytes'])}")
+    print(f"     v{version} · {manifest['files']} 个文件 · {mb(manifest['bytes'])}"
+          + (f"（更新 {written} 个，删除 {removed} 个）" if written or removed else "（无变化）"))
     print(f"[OK] 已生成内置 {ZIP.name} → {ZIP}")
     return 0
 

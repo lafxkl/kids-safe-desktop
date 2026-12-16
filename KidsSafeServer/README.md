@@ -49,6 +49,13 @@ dotnet run
 | 设备 | `GET /api/auth/paircode`、`GET /api/auth/devices`、`DELETE /api/auth/devices/{id}` |
 | 配置 | `GET/PUT/POST /api/settings`、`GET /api/watch?since=`（长轮询，挂起 25 秒） |
 | 发布 | `GET /api/app/release`、`/release/latest`、`/release/{version}`、`/changelog`、`/update-check?versionCode=&platform=` |
+
+> 版本清单（发布接口的数据）由 `ReleaseCatalog.cs` 提供：内置 `Releases.cs` 打底，启动时及每
+> `ReleaseFeed:RefreshMinutes`（默认 10）分钟从 Gitee 发布页 `lafxluc/kids-safe-desktop` 拉 Release，
+> 自动识别比内置更新的正式版本并下发给客户端（`versionCode` 取正文 `versionCode N`，没有则顺延）。
+> 配置在 `appsettings.json` 的 `ReleaseFeed` 节；`Token` 可留空匿名调用，线上可用环境变量
+> `ReleaseFeed__Token` / `GITEE_TOKEN` 注入。拉取失败自动回退缓存 `data/release-feed.json` 或内置清单，
+> `/api/app/update-check?refresh=1` 可强制立刻核对一次；`/api/health` 的 `releaseFeed` 字段可看当前来源与错误。
 | 内容 | `GET /api/content/audio`（另有 `video`、`articles`）、`GET /api/books`、`/api/books/{id}` |
 | 故事代理 | `GET /api/story/types`、`…/list`、`…/detail`、`…/search`（第三方密钥只在服务端） |
 | 用户反馈 | `POST /api/feedback/submit`、`GET /api/feedback/stats`、`GET /api/feedback/quotes`；管理端 `GET /api/feedback/list`、`/export.csv`、`DELETE /api/feedback/{id}`（需 `Feedback:AdminKey` 或 owner 令牌） |
