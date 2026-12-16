@@ -84,54 +84,55 @@
         </VerticalStackLayout>
 
         <!-- 问候 + 时钟 + 天气（圆角扁平卡片，尺寸已整体压缩，给下面的图标腾出空间） -->
-        <Frame Grid.Row="1" BackgroundColor="#B3FFFFFF" CornerRadius="24" Padding="14,11"
-               HasShadow="False" BorderColor="Transparent" Margin="20,10,20,0">
-            <VerticalStackLayout Spacing="2">
+        <Frame Grid.Row="1" BackgroundColor="#B3FFFFFF" CornerRadius="22" Padding="12,8"
+               HasShadow="False" BorderColor="Transparent" Margin="16,6,16,0">
+            <VerticalStackLayout Spacing="1">
                 <!-- 彩虹 + 问候合并成一行，省掉一整行高度 -->
-                <HorizontalStackLayout Spacing="6" HorizontalOptions="Center" VerticalOptions="Center">
-                    <Label Text="🌈" FontSize="22" VerticalOptions="Center" />
-                    <Label Text="{Binding Greeting}" FontSize="19" FontAttributes="Bold"
+                <HorizontalStackLayout Spacing="5" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label Text="🌈" FontSize="17" VerticalOptions="Center" />
+                    <Label Text="{Binding Greeting}" FontSize="16" FontAttributes="Bold"
                            TextColor="#5D4037" VerticalOptions="Center" />
                 </HorizontalStackLayout>
 
-                <Label x:Name="ClockLabel" Text="{Binding ClockText}" FontSize="44" FontAttributes="Bold"
-                       TextColor="#7E57C2" HorizontalOptions="Center" Margin="0,-4,0,-2" />
+                <Label x:Name="ClockLabel" Text="{Binding ClockText}" FontSize="38" FontAttributes="Bold"
+                       TextColor="#7E57C2" HorizontalOptions="Center" Margin="0,-3,0,-3" />
 
                 <!-- 天气小卡片：联网定位 + 逐小时预报 + 预警。
                      与图标统一的圆角扁平风格：纯色底、无描边、无投影，圆角按层级递减 -->
-                <Frame BackgroundColor="#E3F2FD" CornerRadius="18" Padding="10,8"
-                       HasShadow="False" BorderColor="Transparent" Margin="0,6,0,0"
+                <Frame BackgroundColor="#E3F2FD" CornerRadius="15" Padding="9,6"
+                       HasShadow="False" BorderColor="Transparent" Margin="0,4,0,0"
                        IsVisible="{Binding WeatherVisible}">
                     <Frame.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnWeatherTapped" NumberOfTapsRequired="1" />
                     </Frame.GestureRecognizers>
-                    <VerticalStackLayout Spacing="6">
+                    <VerticalStackLayout Spacing="4">
                         <!-- 用 Grid 而不是 HorizontalStackLayout：StackLayout 不支持 * 展开，
                              「🔄」会紧贴文字而不是靠到卡片右侧 -->
                         <Grid ColumnDefinitions="Auto,*,Auto">
-                            <Label Grid.Column="0" Text="{Binding WeatherEmoji}" FontSize="21"
-                                   VerticalOptions="Center" Margin="0,0,6,0" />
-                            <Label Grid.Column="1" Text="{Binding WeatherText}" FontSize="14" FontAttributes="Bold"
+                            <Label Grid.Column="0" Text="{Binding WeatherEmoji}" FontSize="16"
+                                   VerticalOptions="Center" Margin="0,0,4,0" />
+                            <Label Grid.Column="1" Text="{Binding WeatherText}" FontSize="13" FontAttributes="Bold"
                                    TextColor="#0277BD" VerticalOptions="Center"
                                    LineBreakMode="TailTruncation" MaxLines="1" />
-                            <Label Grid.Column="2" Text="🔄" FontSize="12" TextColor="#0277BD"
+                            <Label Grid.Column="2" Text="🔄" FontSize="11" TextColor="#0277BD"
                                    VerticalOptions="Center" />
                         </Grid>
 
                         <!-- 预警/提醒 -->
-                        <VerticalStackLayout Spacing="4" IsVisible="{Binding HasWeatherAlerts}">
+                        <VerticalStackLayout Spacing="3" IsVisible="{Binding HasWeatherAlerts}">
                             <BindableLayout.ItemsSource>
                                 <Binding Path="WeatherAlerts" />
                             </BindableLayout.ItemsSource>
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="models:WeatherAlert">
-                                    <Frame Padding="7,3" CornerRadius="11" Margin="0,2"
+                                    <Frame Padding="6,2" CornerRadius="9" Margin="0,1"
                                            BackgroundColor="{Binding Level, Converter={StaticResource AlertBg}}"
                                            HasShadow="False" BorderColor="Transparent">
-                                        <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
-                                            <Label Text="{Binding Emoji}" FontSize="13" />
-                                            <Label Text="{Binding Title}" FontSize="12" FontAttributes="Bold" TextColor="#B71C1C" />
-                                            <Label Text="{Binding Desc}" FontSize="10.5" TextColor="#37474F" />
+                                        <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                                            <Label Text="{Binding Emoji}" FontSize="11" />
+                                            <Label Text="{Binding Title}" FontSize="11" FontAttributes="Bold" TextColor="#B71C1C" />
+                                            <Label Text="{Binding Desc}" FontSize="9.5" TextColor="#37474F"
+                                                   LineBreakMode="TailTruncation" MaxLines="1" />
                                         </HorizontalStackLayout>
                                     </Frame>
                                 </DataTemplate>
@@ -140,21 +141,21 @@
 
                         <!-- 逐小时预报（小卡片：扁平纯白 + 14 圆角，尺寸比之前更紧凑） -->
                         <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
-                            <HorizontalStackLayout Spacing="7" Padding="1,1">
+                            <HorizontalStackLayout Spacing="5" Padding="0,1">
                                 <BindableLayout.ItemsSource>
                                     <Binding Path="WeatherHours" />
                                 </BindableLayout.ItemsSource>
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="models:WeatherHour">
-                                        <Frame WidthRequest="48" HeightRequest="66" CornerRadius="14" Padding="1"
+                                        <Frame WidthRequest="42" HeightRequest="50" CornerRadius="12" Padding="0"
                                                HasShadow="False" BackgroundColor="#FFFFFF" BorderColor="Transparent">
                                             <VerticalStackLayout Spacing="0" VerticalOptions="Center">
-                                                <Label Text="{Binding TimeLabel}" FontSize="10" TextColor="#0277BD"
+                                                <Label Text="{Binding TimeLabel}" FontSize="9" TextColor="#0277BD"
                                                        HorizontalOptions="Center" />
-                                                <Label Text="{Binding Emoji}" FontSize="18" HorizontalOptions="Center" />
-                                                <Label Text="{Binding TempC, StringFormat='{0:0}°'}" FontSize="12"
+                                                <Label Text="{Binding Emoji}" FontSize="14" HorizontalOptions="Center" />
+                                                <Label Text="{Binding TempC, StringFormat='{0:0}°'}" FontSize="11"
                                                        FontAttributes="Bold" TextColor="#01579B" HorizontalOptions="Center" />
-                                                <Label Text="{Binding PrecipProb, StringFormat='{0}%'}" FontSize="9"
+                                                <Label Text="{Binding PrecipProb, StringFormat='{0}%'}" FontSize="8.5"
                                                        TextColor="#0288D1" HorizontalOptions="Center"
                                                        IsVisible="{Binding PrecipProb, Converter={StaticResource HasPrecip}}" />
                                             </VerticalStackLayout>

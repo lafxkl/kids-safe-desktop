@@ -20,15 +20,32 @@ public static class LauncherMetrics
     public const double MinTile = 56;
     public const double MaxTile = 132;
 
-    /// <summary>按可用宽度决定列数：手机 4 列，折叠屏/平板 5~7 列，桌面 8 列。</summary>
-    public static int SpanFor(double contentWidth) => contentWidth switch
+    /// <summary>
+    /// 按可用宽度决定列数：手机 4 列，折叠屏/平板 5~7 列，桌面 8 列。
+    ///
+    /// 窄屏保护：磁贴有最小尺寸 <see cref="MinTile"/>，当系统「显示大小」调大或屏幕很窄，
+    /// 4 列放不下 4 个最小磁贴时，这里主动减列。否则分页容量仍按 4 列 × 行数算，
+    /// 真实排版却每行只放得下 3 个，多出来的一行会超出页面被裁掉半截（v1.27 首页第三行被切）。
+    /// </summary>
+    public static int SpanFor(double contentWidth)
     {
-        < 420 => 4,
-        < 700 => 5,
-        < 980 => 6,
-        < 1360 => 7,
-        _ => 8
-    };
+        if (contentWidth <= 0) return 1;
+
+        int span = contentWidth switch
+        {
+            < 420 => 4,
+            < 700 => 5,
+            < 980 => 6,
+            < 1360 => 7,
+            _ => 8
+        };
+
+        // 多留 2dp 余量，避免「刚好等宽」时 FlexLayout 因浮点误差把最后一个挤到下一行
+        while (span > 1 && span * (MinTile + ItemMarginH) + 2 > contentWidth)
+            span--;
+
+        return span;
+    }
 
     /// <summary>
     /// 由可用宽度算出磁贴边长：让「每行正好 span 个」，

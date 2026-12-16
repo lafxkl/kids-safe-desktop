@@ -93,9 +93,16 @@
                   HorizontalOptions="Fill" VerticalOptions="Fill">
         <CarouselView.ItemTemplate>
             <DataTemplate x:DataType="models:LauncherPage">
-                <controls:LauncherPageView Items="{Binding Items}"
-                                           TileSize="{Binding TileSize}"
-                                           TileTemplate="{StaticResource TileTemplate}" />
+                <!-- 每页包一层纵向 ScrollView 作为兜底：正常一页正好一屏、不产生滚动；
+                     极端小屏或系统字体调得很大时，被挤到下面的图标仍可向上滑动看到，
+                     横向翻页仍由外层 CarouselView 负责（向左滑动切到下一页）。 -->
+                <ScrollView Orientation="Vertical" VerticalScrollBarVisibility="Never"
+                            HorizontalScrollBarVisibility="Never"
+                            HorizontalOptions="Fill" VerticalOptions="Fill">
+                    <controls:LauncherPageView Items="{Binding Items}"
+                                               TileSize="{Binding TileSize}"
+                                               TileTemplate="{StaticResource TileTemplate}" />
+                </ScrollView>
             </DataTemplate>
         </CarouselView.ItemTemplate>
     </CarouselView>

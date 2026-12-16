@@ -117,12 +117,13 @@ public partial class HomePage : ContentPage
             if (double.IsNaN(width) || width <= 0) return;
 
             // 手机竖屏时把大时钟缩小，把屏幕空间让给下面的图标网格
+            // （天气卡片出现时尤其需要：22:34 这一行原来太占高度，把图标顶到底部）
             double clock = width switch
             {
-                < 420 => 32,
-                < 520 => 38,
-                < 720 => 44,
-                _ => 52
+                < 420 => 28,
+                < 520 => 34,
+                < 720 => 40,
+                _ => 48
             };
             if (Math.Abs(clock - _lastClockFont) >= 0.5)
             {
