@@ -75,8 +75,16 @@ public static class PlaylandAssets
     /// <param name="force">忽略版本标记，强制重新释放（「重试」按钮用）。</param>
     public static async Task<PlaylandLoadResult> EnsureAsync(bool force = false, CancellationToken ct = default)
     {
-        if (!await Gate.WaitAsync(0, ct).ConfigureAwait(false))
-            return Fail("游戏正在打开中，请稍候");
+        // 同一时间只允许一次释放：后来者排队等待，而不是直接报「正在打开中」
+        // （连点两下游戏、或刚退出又点另一款时，第一次释放还没结束就会撞上）。
+        try
+        {
+            await Gate.WaitAsync(ct).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            return Fail("游戏打开被取消");
+        }
 
         try
         {

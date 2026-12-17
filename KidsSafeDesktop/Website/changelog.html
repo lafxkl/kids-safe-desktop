@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>拾光儿童守护 更新日志 · 历代版本都改了什么</title>
-<meta name="description" content="拾光儿童守护全部版本的更新记录：从 v1.0 首发到 v1.28，每个版本都写明新增了什么、修了什么、为什么改，包含功能升级与合规改造。" />
+<meta name="description" content="拾光儿童守护全部版本的更新记录：从 v1.0 首发到 v1.29，每个版本都写明新增了什么、修了什么、为什么改，包含功能升级与合规改造。" />
 <style>
   :root{
     --purple:#E2603D; --purple-d:#B4552F; --teal:#2FB8CE;
@@ -189,11 +189,11 @@
   <div class="wrap">
     <h1>更新<span>日志</span></h1>
     <p class="lead">
-      每一个版本改了什么、为什么改，都写在这里。当前版本 <b>v1.28</b>（versionCode 29），
+      每一个版本改了什么、为什么改，都写在这里。当前版本 <b>v1.29</b>（versionCode 30），
       覆盖 Android 与 Windows 两端，两端同版本、同一份更新记录。
     </p>
     <div class="meta-row">
-      <span class="pill">共 29 个版本</span>
+      <span class="pill">共 30 个版本</span>
       <span class="pill">首发 2026-10-31</span>
       <span class="pill">最近更新 2026-12-17</span>
       <span class="pill">Android + Windows</span>
@@ -217,6 +217,25 @@
       <button class="fbtn" data-f="优化">体验优化</button>
       <button class="fbtn" data-f="合规">隐私合规</button>
     </div>
+
+    <!-- v1.29 -->
+    <article class="rel" id="v1-29" data-tags="修复">
+      <div class="side">
+        <div class="vno">1.29</div>
+        <div class="date">2026-12-17</div>
+        <div class="code">code 30</div>
+      </div>
+      <div class="body">
+        <h2>修网页小游戏偶发打不开，补回汤圆小游戏、占城棋、扫雷入口</h2>
+        <div class="tags"><span class="tag t-fix">问题修复</span></div>
+        <ul>
+          <li><b>🎮 修：网页小游戏偶尔显示「网页无法打开 net::ERR_ACCESS_DENIED」</b>：安卓 11 起 WebView 默认不允许读取应用内的本地网页，而页面打开很快时会在「允许读取本地文件」生效之前就开始加载，于是直接报错，时好时坏。现在每次加载前先打开文件访问并套用手机视口参数，多开几次都稳定；万一仍加载失败，会停在「点重试」的中文提示上，不再把英文报错页露给孩子。绘本、科学实验室等其他内置网页页也一并受益。</li>
+          <li><b>🍡 补回三款开源小游戏入口</b>：汤圆小游戏（24 款合集）、占城棋、扫雷之前已经打进内置游戏包，但没登记到「游戏乐园」的网页游戏清单里，所以一个都看不到。现在在网页游戏分类里可以直接进入，共 18 个网页游戏入口，与「开源引用」页写的一致。</li>
+          <li><b>⏳ 连点两下不再弹「游戏正在打开中」</b>：连点两下游戏或快速切换另一款时，后一次打开会排队等前一次内置资源释放完成再继续，而不是直接报错。</li>
+        </ul>
+        <div class="warn">本版没有新增系统权限，签名未变（versionCode 30），可直接覆盖安装 v1.28；服务端接口无变更（仍是 1.6），自建服务器不需要升级。</div>
+      </div>
+    </article>
 
     <!-- v1.28 -->
     <article class="rel" id="v1-28" data-tags="修复 优化">

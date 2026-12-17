@@ -307,7 +307,7 @@
       只有当你想在另一台设备上远程改设置、看使用情况时才需要。
     </p>
     <div class="pills">
-      <span class="pill live">🆕 最新 v1.28</span>
+      <span class="pill live">🆕 最新 v1.29</span>
       <span class="pill">Android 8.0+</span>
       <span class="pill">Windows 10 / 11</span>
       <span class="pill">服务端 · 源码部署</span>
@@ -350,20 +350,20 @@
     <p class="sec-sub" style="--i:1">手机、平板、Windows 电脑、鸿蒙设备都能装，同一套内容</p>
 
     <div class="verline" style="--i:2">
-      <b>v1.28</b>（versionCode 29）　·　约 49 MB　·　2026-12-17 更新<br/>
+      <b>v1.29</b>（versionCode 30）　·　约 49 MB　·　2026-12-17 更新<br/>
       安卓与 Windows 同版本，签名未变更，可直接覆盖安装；鸿蒙端是独立工程（1.0.0 开发版，见下方说明）。
       各端改了什么分别记在 <a href="changelog.html">Windows / Android</a>、<a href="changelog-linux.html">Linux</a>、<a href="changelog-harmony.html">鸿蒙</a>、<a href="changelog-ios.html">iOS</a> 四份日志里。
     </div>
 
     <div class="whatsnew" style="--i:2">
-      <div class="hd">本版更新 <span>v1.28 · 2026-12-17</span></div>
+      <div class="hd">本版更新 <span>v1.29 · 2026-12-17</span></div>
       <ul>
-        <li><b>天气卡片再缩小一圈</b>：外层卡片边距、问候语、大时钟、预警条和逐小时小卡整体收紧，给应用图标区多让出约 40~50dp 高度，图标不再被顶到屏幕最底部。</li>
-        <li><b>修：窄屏下图标第三行被裁掉</b>。系统显示大小调大后每行只排得下 3 个，分页容量却按 4 列算导致溢出一行。现在按可用宽度重新校验列数，分页容量与真实行数一致。</li>
-        <li><b>每页图标支持上下滑动兜底</b>：正常一屏不滚动；极小屏或超大字体时被挤到下方的图标可向上滑动看到，左右滑动仍是翻页。</li>
-        <li><b>无新增权限、签名未变</b>（versionCode 29），可直接覆盖安装 v1.27；服务端接口无变更（仍是 1.6）。</li>
+        <li><b>修：网页小游戏偶发打不开</b>。安卓 11 起 WebView 默认不允许读取应用内的本地网页，页面打开很快时会在「允许读取本地文件」生效前就开始加载，直接报 ERR_ACCESS_DENIED。现在每次加载前先打开文件访问并套用手机视口参数；万一失败会停在中文「点重试」提示上。</li>
+        <li><b>补回三款开源小游戏入口</b>：汤圆小游戏（24 款合集）、占城棋、扫雷已打进内置游戏包，但没登记到游戏乐园清单里。现在网页游戏分类里可直接进入，共 18 个入口。</li>
+        <li><b>连点两下不再弹「游戏正在打开中」</b>：后一次打开会排队等前一次内置资源释放完成再继续。</li>
+        <li><b>无新增权限、签名未变</b>（versionCode 30），可直接覆盖安装 v1.28；服务端接口无变更（仍是 1.6）。</li>
       </ul>
-      <div class="more"><a href="changelog.html#v1-28">完整更新日志 →</a></div>
+      <div class="more"><a href="changelog.html#v1-29">完整更新日志 →</a></div>
     </div>
 
     <div class="rel-box" id="releases" style="--i:2">
@@ -374,8 +374,8 @@
         Windows 免安装版（约 101 MB）超过 Gitee 单附件 100 MB 的限制，只在 GitHub 发布页提供。
       </p>
       <div class="rel-btns">
-        <a class="rel-btn" href="https://gitee.com/lafxluc/kids-safe-desktop/releases/tag/v1.28" target="_blank" rel="noopener">🇨🇳 Gitee 发布页（v1.28）→</a>
-        <a class="rel-btn gh" href="https://github.com/lafxkl/kids-safe-desktop/releases/tag/v1.28" target="_blank" rel="noopener">🐙 GitHub 发布页（v1.28）→</a>
+        <a class="rel-btn" href="https://gitee.com/lafxluc/kids-safe-desktop/releases/tag/v1.29" target="_blank" rel="noopener">🇨🇳 Gitee 发布页（v1.29）→</a>
+        <a class="rel-btn gh" href="https://github.com/lafxkl/kids-safe-desktop/releases/tag/v1.29" target="_blank" rel="noopener">🐙 GitHub 发布页（v1.29）→</a>
       </div>
       <div class="rel-tip">
         国内网络建议先开 Gitee 下载 APK / 安装版；免安装版压缩包请到 GitHub 发布页下载。应用内「检查更新」打开的就是本页，更新条目不因此改变。
@@ -386,22 +386,22 @@
       <div class="dl" style="--i:3">
         <div class="top"><span class="ico">📱</span><h3>Android</h3></div>
         <div class="sub">手机 / 折叠屏 / 平板 · Android 8.0 及以上</div>
-        <div class="meta"><b>约 49 MB</b> · APK · <code>KidsSafeDesktop-1.28.apk</code></div>
-        <a class="btn" href="https://gitee.com/lafxluc/kids-safe-desktop/releases/tag/v1.28" target="_blank" rel="noopener">去发布页下载 APK</a>
+        <div class="meta"><b>约 49 MB</b> · APK · <code>KidsSafeDesktop-1.29.apk</code></div>
+        <a class="btn" href="https://gitee.com/lafxluc/kids-safe-desktop/releases/tag/v1.29" target="_blank" rel="noopener">去发布页下载 APK</a>
         <div class="note">在发布页展开「Assets / 附件」找到上面的 APK。首次安装需在系统设置里允许「安装未知来源应用」；若之前装过旧签名版本，先卸载再装。</div>
       </div>
       <div class="dl" style="--i:4">
         <div class="top"><span class="ico">💻</span><h3>Windows 安装版</h3></div>
         <div class="sub">Windows 10 / 11 · 64 位 · 可正常卸载</div>
-        <div class="meta"><b>约 75 MB</b> · setup.exe · <code>KidsSafeDesktop-1.28-setup.exe</code></div>
-        <a class="btn" href="https://gitee.com/lafxluc/kids-safe-desktop/releases/tag/v1.28" target="_blank" rel="noopener">去发布页下载安装包</a>
+        <div class="meta"><b>约 75 MB</b> · setup.exe · <code>KidsSafeDesktop-1.29-setup.exe</code></div>
+        <a class="btn" href="https://gitee.com/lafxluc/kids-safe-desktop/releases/tag/v1.29" target="_blank" rel="noopener">去发布页下载安装包</a>
         <div class="note">装进「开始菜单」，并在<b>桌面空白处右键</b>加一个启动项，可从系统设置正常卸载。打不开 Gitee 可在顶部改走 GitHub 发布页。</div>
       </div>
       <div class="dl" style="--i:5">
         <div class="top"><span class="ico">🗂️</span><h3>Windows 免安装版</h3></div>
         <div class="sub">解压即用 · 不写注册表</div>
-        <div class="meta"><b>约 101 MB</b> · zip · <code>KidsSafeDesktop-1.28-win.zip</code></div>
-        <a class="btn alt" href="https://github.com/lafxkl/kids-safe-desktop/releases/tag/v1.28" target="_blank" rel="noopener">去 GitHub 发布页下载压缩包</a>
+        <div class="meta"><b>约 101 MB</b> · zip · <code>KidsSafeDesktop-1.29-win.zip</code></div>
+        <a class="btn alt" href="https://github.com/lafxkl/kids-safe-desktop/releases/tag/v1.29" target="_blank" rel="noopener">去 GitHub 发布页下载压缩包</a>
         <div class="note">解压到任意目录后双击主程序；因为不写注册表，所以没有右键启动项。压缩包超过 Gitee 单附件 100 MB 限制，只在 GitHub 发布页提供；打不开 GitHub 时可在顶部改走 <b>Windows 安装版</b>（Gitee 有，约 75 MB）。</div>
       </div>
       <div class="dl" style="--i:6">
@@ -437,7 +437,7 @@
       <div class="card">
         <h3 style="font-size:18px;margin-bottom:12px">📲 安卓安装步骤</h3>
         <ol class="steps">
-          <li>打开 Gitee 或 GitHub 发布页，在「Assets / 附件」里点「KidsSafeDesktop-1.28.apk」，等浏览器下载完成。</li>
+          <li>打开 Gitee 或 GitHub 发布页，在「Assets / 附件」里点「KidsSafeDesktop-1.29.apk」，等浏览器下载完成。</li>
           <li>在通知栏点开安装包；若提示「禁止安装」，进入设置允许该来源安装。</li>
           <li>打开应用，先阅读并同意隐私政策，再进入儿童桌面。</li>
           <li>家长点右下角「家长」，设置每日时长、可用应用与家长 PIN。</li>
@@ -485,7 +485,7 @@
           <b>那剩下的 46 MB 又是什么？</b>26 MB 是 .NET / MAUI 的原生运行时——让程序能在手机上跑起来的底座，这里同时打了两套 CPU 架构（arm64 给真机、x86_64 给模拟器），各占一半；5.3 MB 是程序代码，1.1 MB 是资源索引，6.6 MB 是图标、字体和界面图片，最后 6.9 MB 才是内容本身：语音训练 4 MB、儿歌 1.8 MB、语音提示 0.7 MB。可以压的音频和图片，这一轮已经压到再降就会听出发闷的程度，剩下的基本都是框架本体；只保留 arm64 能再省约 14 MB，但模拟器和少数老设备就装不上了，所以没这么做。
         </p>
         <div class="keep">
-          <b>功能没有删减。</b><b>语音训练和儿歌仍然完全离线</b>，不联网也能打；19 款原生小游戏照旧；网页游戏自 v1.27 起重回内置（约 1.8 MB 内置包），19 款原生 + 15 款网页小游戏全部离线可玩。转码是构建期的一次性工作，装好之后没有任何额外消耗。
+          <b>功能没有删减。</b><b>语音训练和儿歌仍然完全离线</b>，不联网也能打；19 款原生小游戏照旧；网页游戏自 v1.27 起重回内置（约 1.8 MB 内置包），19 款原生 + 18 款网页小游戏全部离线可玩。转码是构建期的一次性工作，装好之后没有任何额外消耗。
         </div>
       </div>
     </details>
@@ -619,7 +619,7 @@ dotnet out/KidsSafeServer.dll</pre>
 
 <footer>
   <div class="wrap">
-    © 2026 拾光儿童守护 · v1.28 ·
+    © 2026 拾光儿童守护 · v1.29 ·
     <a href="/">首页</a>
     <a href="download.html">下载部署</a>
     <a href="linux.html">Linux 安装</a>

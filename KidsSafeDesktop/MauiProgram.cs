@@ -20,6 +20,24 @@ public static class MauiProgram
 		KidsSafeDesktop.Helpers.AppLog.Install();
 
 		var builder = MauiApp.CreateBuilder();
+
+#if ANDROID
+		// 所有 WebView 的兜底：Android 11（targetSdk 30）起 WebSettings.AllowFileAccess 默认是 false，
+		// 而 MAUI 挂 Handler 的顺序是「先按 Source 加载页面，再触发 HandlerChanged」。
+		// 各内置网页（游戏乐园、绘本、科学实验室等）都在 HandlerChanged 里才补 AllowFileAccess=true，
+		// 打开很快时 Source 先于 Handler 设置好，加载那一刻文件访问还是关的，WebView 直接显示
+		// net::ERR_ACCESS_DENIED。把设置挂到 Source 映射之前，保证每次加载前文件访问已经放开。
+		Microsoft.Maui.Handlers.WebViewHandler.Mapper.PrependToMapping("Source", (handler, view) =>
+		{
+			var s = handler.PlatformView.Settings;
+			s.AllowFileAccess = true;
+			s.AllowContentAccess = true;
+			s.JavaScriptEnabled = true;
+			s.DomStorageEnabled = true;
+			s.MediaPlaybackRequiresUserGesture = false;
+		});
+#endif
+
 		builder
 			.UseMauiApp<App>()
 			.ConfigureFonts(fonts =>

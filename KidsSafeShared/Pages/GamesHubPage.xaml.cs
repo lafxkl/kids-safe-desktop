@@ -37,6 +37,11 @@ public partial class GamesHubPage : ContentPage
         ("pictograph_match.html", "🖼️", "象形字翻翻看"),
         ("car_rush.html",         "🚗", "小汽车大冒险"),
         ("light_puzzle.html",     "💡", "光线宝石解谜"),
+        // 三款开源游戏（「开源引用」页里写明的就是它们）：和 index.html 大厅卡片一一对应，
+        // 漏了这里大厅里就永远看不到入口（文件早已打进 Playland.zip）。
+        ("tangyuan/index.html",   "🍡", "汤圆小游戏"),
+        ("occupy.html",           "⚔️", "占城棋"),
+        ("saolei/index.html",     "💣", "扫雷"),
     };
 
     private readonly GamesHubViewModel _vm;
