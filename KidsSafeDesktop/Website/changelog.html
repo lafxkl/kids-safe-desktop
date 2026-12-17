@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>拾光儿童守护 更新日志 · 历代版本都改了什么</title>
-<meta name="description" content="拾光儿童守护全部版本的更新记录：从 v1.0 首发到 v1.27，每个版本都写明新增了什么、修了什么、为什么改，包含功能升级与合规改造。" />
+<meta name="description" content="拾光儿童守护全部版本的更新记录：从 v1.0 首发到 v1.28，每个版本都写明新增了什么、修了什么、为什么改，包含功能升级与合规改造。" />
 <style>
   :root{
     --purple:#E2603D; --purple-d:#B4552F; --teal:#2FB8CE;
@@ -189,13 +189,13 @@
   <div class="wrap">
     <h1>更新<span>日志</span></h1>
     <p class="lead">
-      每一个版本改了什么、为什么改，都写在这里。当前版本 <b>v1.27</b>（versionCode 28），
+      每一个版本改了什么、为什么改，都写在这里。当前版本 <b>v1.28</b>（versionCode 29），
       覆盖 Android 与 Windows 两端，两端同版本、同一份更新记录。
     </p>
     <div class="meta-row">
-      <span class="pill">共 28 个版本</span>
+      <span class="pill">共 29 个版本</span>
       <span class="pill">首发 2026-10-31</span>
-      <span class="pill">最近更新 2026-12-16</span>
+      <span class="pill">最近更新 2026-12-17</span>
       <span class="pill">Android + Windows</span>
     </div>
     <div class="plats">
@@ -217,6 +217,25 @@
       <button class="fbtn" data-f="优化">体验优化</button>
       <button class="fbtn" data-f="合规">隐私合规</button>
     </div>
+
+    <!-- v1.28 -->
+    <article class="rel" id="v1-28" data-tags="修复 优化">
+      <div class="side">
+        <div class="vno">1.28</div>
+        <div class="date">2026-12-17</div>
+        <div class="code">code 29</div>
+      </div>
+      <div class="body">
+        <h2>首页天气卡片再收紧，窄屏图标不再被裁、可上下滑动</h2>
+        <div class="tags"><span class="tag t-fix">问题修复</span><span class="tag t-opt">体验优化</span></div>
+        <ul>
+          <li><b>🌤️ 天气卡片再缩小一圈</b>：天气卡片出现后把图标区顶到屏幕最底部。现在外层卡片边距、问候语、大时钟（手机竖屏默认 28dp）、天气内卡、预警条和逐小时小卡（42×50dp）整体收紧，给应用图标区多让出约 40~50dp 高度，图标明显更靠上。</li>
+          <li><b>📐 修：窄屏下图标第三行被裁掉</b>。系统「显示大小」调大后每行实际只排得下 3 个图标，但分页容量仍按 4 列计算，多出来的一行溢出页面被切掉。现在按可用宽度和最小磁贴尺寸重新校验列数，算出来的列数一定排得进一行，分页容量与真实行数严格一致。</li>
+          <li><b>↕️ 每页图标支持上下滑动兜底</b>：正常屏幕一屏显示不滚动；极小屏幕或超大字体时，被挤到下方的图标可以向上滑动看到，左右滑动仍然是翻页，底部页码指示点同步正常显示。</li>
+        </ul>
+        <div class="warn">本版没有新增系统权限，签名未变（versionCode 29），可直接覆盖安装 v1.27；服务端接口无变更（仍是 1.6），自建服务器不需要升级。</div>
+      </div>
+    </article>
 
     <!-- v1.27 -->
     <article class="rel" id="v1-27" data-tags="修复 优化">
