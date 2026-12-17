@@ -25,7 +25,9 @@ public static class ReleaseCatalog
 {
     private static readonly object Gate = new();
     private static readonly SemaphoreSlim FetchLock = new(1, 1);
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
+    // Gitee 发布页列表在海外机器上返回很慢（29 个版本时约 9.5s），且在持续变慢；
+    // 只取最近 10 个 Release 就够（更早的版本以内置清单为准），超时放宽到 20 秒。
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
 
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
@@ -152,12 +154,12 @@ public static class ReleaseCatalog
     {
         if (!_enabled) return false;
         // 已有一次在拉：等它结束（最多 13 秒，覆盖单次请求的超时），复用它的结果
-        if (!await FetchLock.WaitAsync(TimeSpan.FromSeconds(13))) return false;
+        if (!await FetchLock.WaitAsync(TimeSpan.FromSeconds(23))) return false;
         try
         {
-            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(12));
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(22));
             var releaseUrl = $"{_apiBase}/repos/{Uri.EscapeDataString(_owner)}/{Uri.EscapeDataString(_repo)}/releases" +
-                             "?per_page=50&page=1";
+                             "?per_page=10&page=1";
             if (!string.IsNullOrWhiteSpace(_token))
                 releaseUrl += "&access_token=" + Uri.EscapeDataString(_token);
 

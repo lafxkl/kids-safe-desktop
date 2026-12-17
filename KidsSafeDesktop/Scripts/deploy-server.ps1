@@ -35,7 +35,8 @@ param(
     [string]$RemoteDir = '/opt/kidssafe-server',
     [switch]$SkipPublish,
     [string]$ConfigPath = '',
-    [string]$AdminKey = ''
+    [string]$AdminKey = '',
+    [string]$ReleaseFeedToken = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -53,7 +54,9 @@ if (Test-Path $ConfigPath) {
     if (-not $Server) { $Server = $cfg.server }
     if (-not $Key) { $Key = $cfg.key }
     if ($Port -eq 0) { $Port = if ($cfg.port) { [int]$cfg.port } else { 22 } }
+    if (-not $ReleaseFeedToken -and $cfg.releaseFeedToken) { $ReleaseFeedToken = $cfg.releaseFeedToken }
 }
+if (-not $ReleaseFeedToken -and $env:GITEE_TOKEN) { $ReleaseFeedToken = $env:GITEE_TOKEN }
 if ($Port -eq 0) { $Port = 22 }
 if (-not $Server) { Fail '没给服务器地址：-Server root@1.2.3.4，或在 deploy.config.json 里配 server' }
 if (-not $Key) { Fail '没给 SSH 私钥：-Key C:\path\id_rsa' }
@@ -115,6 +118,9 @@ Step '解压并重启容器'
 # 不给就沿用服务器 appsettings.json 里已有的 Feedback:AdminKey。
 $envArgs = '-e ASPNETCORE_URLS=http://0.0.0.0:5180 -e ASPNETCORE_ENVIRONMENT=Production'
 if ($AdminKey) { $envArgs += " -e Feedback__AdminKey=$AdminKey" }
+# Gitee 匿名 API 会按 IP 限流（403 Rate Limit Exceeded），发布页自动检测要靠 token 才稳定。
+# 只放进运行容器的环境变量，不写进仓库；本机来源优先级：-ReleaseFeedToken > 环境变量 GITEE_TOKEN > deploy.config.json。
+if ($ReleaseFeedToken) { $envArgs += " -e ReleaseFeed__Token=$ReleaseFeedToken" }
 
 $remote = @'
 set -e
